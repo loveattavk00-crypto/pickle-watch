@@ -4,14 +4,16 @@
     "name": "비트코인 (업비트)",
     "source": "upbit",
     "symbol": "KRW-BTC",
-    "unit": "원"
+    "unit": "원",
+    "stop": 59500000.0
   },
   {
     "key": "UPBIT_AVAX",
     "name": "아발란체 (업비트)",
     "source": "upbit",
     "symbol": "KRW-AVAX",
-    "unit": "원"
+    "unit": "원",
+    "stop": 7600.0
   },
   {
     "key": "GLOBAL_BTC",
@@ -32,7 +34,8 @@
     "name": "엔비디아 (NVDA)",
     "source": "yahoo",
     "symbol": "NVDA",
-    "unit": "$"
+    "unit": "$",
+    "stop": 121.0
   },
   {
     "key": "SAMSUNG",
@@ -118,6 +121,7 @@
     "name": "아이온큐 (IONQ)",
     "source": "yahoo",
     "symbol": "IONQ",
-    "unit": "$"
+    "unit": "$",
+    "stop": 28.5
   }
 ]
