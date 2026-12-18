@@ -58,7 +58,8 @@
     "name": "코스피 (KOSPI)",
     "source": "yahoo",
     "symbol": "^KS11",
-    "unit": ""
+    "unit": "",
+    "stop": 4870.0
   },
   {
     "key": "GOLD",
