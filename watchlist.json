@@ -42,14 +42,16 @@
     "name": "삼성전자 (005930)",
     "source": "yahoo",
     "symbol": "005930.KS",
-    "unit": "원"
+    "unit": "원",
+    "stop": 165600.0
   },
   {
     "key": "SAMSUNG_PREF",
     "name": "삼성전자우 (005935)",
     "source": "yahoo",
     "symbol": "005935.KS",
-    "unit": "원"
+    "unit": "원",
+    "stop": 141800.0
   },
   {
     "key": "KOSPI",
