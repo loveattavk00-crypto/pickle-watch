@@ -1,17 +1,123 @@
 [
-  {"key": "UPBIT_BTC", "name": "비트코인 (업비트)", "source": "upbit", "symbol": "KRW-BTC", "unit": "원"},
-  {"key": "UPBIT_AVAX", "name": "아발란체 (업비트)", "source": "upbit", "symbol": "KRW-AVAX", "unit": "원"},
-  {"key": "GLOBAL_BTC", "name": "비트코인 (글로벌 USD)", "source": "yahoo", "symbol": "BTC-USD", "unit": "$"},
-  {"key": "VIX", "name": "미국 VIX (공포지수)", "source": "yahoo", "symbol": "^VIX", "unit": ""},
-  {"key": "NVDA", "name": "엔비디아 (NVDA)", "source": "yahoo", "symbol": "NVDA", "unit": "$"},
-  {"key": "SAMSUNG", "name": "삼성전자 (005930)", "source": "yahoo", "symbol": "005930.KS", "unit": "원"},
-  {"key": "SAMSUNG_PREF", "name": "삼성전자우 (005935)", "source": "yahoo", "symbol": "005935.KS", "unit": "원"},
-  {"key": "KOSPI", "name": "코스피 (KOSPI)", "source": "yahoo", "symbol": "^KS11", "unit": ""},
-  {"key": "GOLD", "name": "금 선물 (GC=F)", "source": "yahoo", "symbol": "GC=F", "unit": "$"},
-  {"key": "USDKRW", "name": "원/달러 환율", "source": "yahoo", "symbol": "KRW=X", "unit": "원"},
-  {"key": "HD_ELEC", "name": "HD현대일렉트릭 (267260)", "source": "yahoo", "symbol": "267260.KS", "unit": "원", "target": 615000.0, "stop": 528000.0},
-  {"key": "LG_CNS", "name": "LG씨엔에스 (064400)", "source": "yahoo", "symbol": "064400.KS", "unit": "원", "target": 105000.0, "stop": 93500.0},
-  {"key": "ALTEOGEN", "name": "알테오젠 (196170)", "source": "yahoo", "symbol": "196170.KQ", "unit": "원", "target": 202000.0, "stop": 176000.0},
-  {"key": "APR", "name": "에이피알 (278470)", "source": "yahoo", "symbol": "278470.KS", "unit": "원", "target": 330000.0, "stop": 260000.0},
-  {"key": "SOXS", "name": "SOXS (반도체3배인버스)", "source": "yahoo", "symbol": "SOXS", "unit": "$", "alert_pct_below": -5.0}
+  {
+    "key": "UPBIT_BTC",
+    "name": "비트코인 (업비트)",
+    "source": "upbit",
+    "symbol": "KRW-BTC",
+    "unit": "원"
+  },
+  {
+    "key": "UPBIT_AVAX",
+    "name": "아발란체 (업비트)",
+    "source": "upbit",
+    "symbol": "KRW-AVAX",
+    "unit": "원"
+  },
+  {
+    "key": "GLOBAL_BTC",
+    "name": "비트코인 (글로벌 USD)",
+    "source": "yahoo",
+    "symbol": "BTC-USD",
+    "unit": "$"
+  },
+  {
+    "key": "VIX",
+    "name": "미국 VIX (공포지수)",
+    "source": "yahoo",
+    "symbol": "^VIX",
+    "unit": ""
+  },
+  {
+    "key": "NVDA",
+    "name": "엔비디아 (NVDA)",
+    "source": "yahoo",
+    "symbol": "NVDA",
+    "unit": "$"
+  },
+  {
+    "key": "SAMSUNG",
+    "name": "삼성전자 (005930)",
+    "source": "yahoo",
+    "symbol": "005930.KS",
+    "unit": "원"
+  },
+  {
+    "key": "SAMSUNG_PREF",
+    "name": "삼성전자우 (005935)",
+    "source": "yahoo",
+    "symbol": "005935.KS",
+    "unit": "원"
+  },
+  {
+    "key": "KOSPI",
+    "name": "코스피 (KOSPI)",
+    "source": "yahoo",
+    "symbol": "^KS11",
+    "unit": ""
+  },
+  {
+    "key": "GOLD",
+    "name": "금 선물 (GC=F)",
+    "source": "yahoo",
+    "symbol": "GC=F",
+    "unit": "$"
+  },
+  {
+    "key": "USDKRW",
+    "name": "원/달러 환율",
+    "source": "yahoo",
+    "symbol": "KRW=X",
+    "unit": "원"
+  },
+  {
+    "key": "HD_ELEC",
+    "name": "HD현대일렉트릭 (267260)",
+    "source": "yahoo",
+    "symbol": "267260.KS",
+    "unit": "원",
+    "target": 615000.0,
+    "stop": 528000.0
+  },
+  {
+    "key": "LG_CNS",
+    "name": "LG씨엔에스 (064400)",
+    "source": "yahoo",
+    "symbol": "064400.KS",
+    "unit": "원",
+    "target": 105000.0,
+    "stop": 93500.0
+  },
+  {
+    "key": "ALTEOGEN",
+    "name": "알테오젠 (196170)",
+    "source": "yahoo",
+    "symbol": "196170.KQ",
+    "unit": "원",
+    "target": 202000.0,
+    "stop": 176000.0
+  },
+  {
+    "key": "APR",
+    "name": "에이피알 (278470)",
+    "source": "yahoo",
+    "symbol": "278470.KS",
+    "unit": "원",
+    "target": 330000.0,
+    "stop": 260000.0
+  },
+  {
+    "key": "SOXS",
+    "name": "SOXS (반도체3배인버스)",
+    "source": "yahoo",
+    "symbol": "SOXS",
+    "unit": "$",
+    "alert_pct_below": -5.0
+  },
+  {
+    "key": "IONQ",
+    "name": "아이온큐 (IONQ)",
+    "source": "yahoo",
+    "symbol": "IONQ",
+    "unit": "$"
+  }
 ]
