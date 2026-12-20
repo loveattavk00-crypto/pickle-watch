@@ -27,7 +27,8 @@
     "name": "미국 VIX (공포지수)",
     "source": "yahoo",
     "symbol": "^VIX",
-    "unit": ""
+    "unit": "",
+    "invert_wave": true
   },
   {
     "key": "NVDA",
@@ -126,5 +127,12 @@
     "symbol": "IONQ",
     "unit": "$",
     "stop": 28.5
+  },
+  {
+    "key": "ANT",
+    "name": "앤트로픽 (ANT)",
+    "source": "yahoo",
+    "symbol": "ANT",
+    "unit": "$"
   }
 ]
