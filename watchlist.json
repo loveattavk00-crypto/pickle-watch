@@ -170,5 +170,14 @@
     "unit": "원",
     "target": 78500.0,
     "stop": 73000.0
+  },
+  {
+    "key": "KBANK",
+    "name": "케이뱅크 (279570)",
+    "source": "yahoo",
+    "symbol": "279570.KS",
+    "unit": "원",
+    "target": 5070.0,
+    "stop": 4400.0
   }
 ]
