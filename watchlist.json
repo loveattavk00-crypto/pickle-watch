@@ -77,15 +77,6 @@
     "unit": "원"
   },
   {
-    "key": "HD_ELEC",
-    "name": "HD현대일렉트릭 (267260)",
-    "source": "yahoo",
-    "symbol": "267260.KS",
-    "unit": "원",
-    "target": 615000.0,
-    "stop": 528000.0
-  },
-  {
     "key": "ALTEOGEN",
     "name": "알테오젠 (196170)",
     "source": "yahoo",
@@ -179,5 +170,12 @@
     "unit": "원",
     "target": 5070.0,
     "stop": 4400.0
+  },
+  {
+    "key": "KODEX_INVERSE",
+    "name": "KODEX 인버스 (114800)",
+    "source": "yahoo",
+    "symbol": "114800.KS",
+    "unit": "원"
   }
 ]
