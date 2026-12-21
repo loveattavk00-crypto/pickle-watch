@@ -86,15 +86,6 @@
     "stop": 528000.0
   },
   {
-    "key": "LG_CNS",
-    "name": "LG씨엔에스 (064400)",
-    "source": "yahoo",
-    "symbol": "064400.KS",
-    "unit": "원",
-    "target": 105000.0,
-    "stop": 93500.0
-  },
-  {
     "key": "ALTEOGEN",
     "name": "알테오젠 (196170)",
     "source": "yahoo",
@@ -141,6 +132,7 @@
     "source": "yahoo",
     "symbol": "003230.KS",
     "unit": "원",
+    "target": 1240000.0,
     "stop": 1058000.0
   },
   {
@@ -149,20 +141,25 @@
     "source": "yahoo",
     "symbol": "214450.KQ",
     "unit": "원",
-    "stop": 213900.0
+    "target": 258000.0,
+    "stop": 214000.0
   },
   {
     "key": "SK_SQUARE",
     "name": "SK스퀘어 (402340)",
     "source": "yahoo",
     "symbol": "402340.KS",
-    "unit": "원"
+    "unit": "원",
+    "target": 780000.0,
+    "stop": 665000.0
   },
   {
     "key": "JUSUNG",
     "name": "주성엔지니어링 (036930)",
     "source": "yahoo",
     "symbol": "036930.KQ",
-    "unit": "원"
+    "unit": "원",
+    "target": 171000.0,
+    "stop": 142000.0
   }
 ]
