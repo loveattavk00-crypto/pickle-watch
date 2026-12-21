@@ -178,5 +178,14 @@
     "source": "yahoo",
     "symbol": "114800.KS",
     "unit": "원"
+  },
+  {
+    "key": "TTC",
+    "name": "토로 (TTC)",
+    "source": "yahoo",
+    "symbol": "TTC",
+    "unit": "$",
+    "target": 99.0,
+    "stop": 84.5
   }
 ]
