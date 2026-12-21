@@ -134,5 +134,35 @@
     "source": "yahoo",
     "symbol": "ANT",
     "unit": "$"
+  },
+  {
+    "key": "SAMYANG",
+    "name": "삼양식품 (003230)",
+    "source": "yahoo",
+    "symbol": "003230.KS",
+    "unit": "원",
+    "stop": 1058000.0
+  },
+  {
+    "key": "PHARMA_RESEARCH",
+    "name": "파마리서치 (214450)",
+    "source": "yahoo",
+    "symbol": "214450.KQ",
+    "unit": "원",
+    "stop": 213900.0
+  },
+  {
+    "key": "SK_SQUARE",
+    "name": "SK스퀘어 (402340)",
+    "source": "yahoo",
+    "symbol": "402340.KS",
+    "unit": "원"
+  },
+  {
+    "key": "JUSUNG",
+    "name": "주성엔지니어링 (036930)",
+    "source": "yahoo",
+    "symbol": "036930.KQ",
+    "unit": "원"
   }
 ]
