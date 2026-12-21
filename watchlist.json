@@ -161,5 +161,14 @@
     "unit": "원",
     "target": 171000.0,
     "stop": 142000.0
+  },
+  {
+    "key": "YUHAN",
+    "name": "유한양행 (000100)",
+    "source": "yahoo",
+    "symbol": "000100.KS",
+    "unit": "원",
+    "target": 78500.0,
+    "stop": 73000.0
   }
 ]
