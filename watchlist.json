@@ -115,7 +115,8 @@
     "name": "앤트로픽 (ANT)",
     "source": "yahoo",
     "symbol": "ANT",
-    "unit": "$"
+    "unit": "$",
+    "stop": 120.0
   },
   {
     "key": "SAMYANG",
