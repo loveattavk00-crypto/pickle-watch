@@ -86,15 +86,6 @@
     "stop": 176000.0
   },
   {
-    "key": "APR",
-    "name": "에이피알 (278470)",
-    "source": "yahoo",
-    "symbol": "278470.KS",
-    "unit": "원",
-    "target": 330000.0,
-    "stop": 260000.0
-  },
-  {
     "key": "SOXS",
     "name": "SOXS (반도체3배인버스)",
     "source": "yahoo",
@@ -119,15 +110,6 @@
     "stop": 120.0
   },
   {
-    "key": "SAMYANG",
-    "name": "삼양식품 (003230)",
-    "source": "yahoo",
-    "symbol": "003230.KS",
-    "unit": "원",
-    "target": 1240000.0,
-    "stop": 1058000.0
-  },
-  {
     "key": "PHARMA_RESEARCH",
     "name": "파마리서치 (214450)",
     "source": "yahoo",
@@ -144,15 +126,6 @@
     "unit": "원",
     "target": 780000.0,
     "stop": 665000.0
-  },
-  {
-    "key": "JUSUNG",
-    "name": "주성엔지니어링 (036930)",
-    "source": "yahoo",
-    "symbol": "036930.KQ",
-    "unit": "원",
-    "target": 171000.0,
-    "stop": 142000.0
   },
   {
     "key": "YUHAN",
