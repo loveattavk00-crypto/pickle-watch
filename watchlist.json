@@ -8,14 +8,6 @@
     "stop": 59500000.0
   },
   {
-    "key": "UPBIT_AVAX",
-    "name": "아발란체 (업비트)",
-    "source": "upbit",
-    "symbol": "KRW-AVAX",
-    "unit": "원",
-    "stop": 7600.0
-  },
-  {
     "key": "GLOBAL_BTC",
     "name": "비트코인 (글로벌 USD)",
     "source": "yahoo",
