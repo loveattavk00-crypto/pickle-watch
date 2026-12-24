@@ -119,15 +119,6 @@
     "stop": 214000.0
   },
   {
-    "key": "SK_SQUARE",
-    "name": "SK스퀘어 (402340)",
-    "source": "yahoo",
-    "symbol": "402340.KS",
-    "unit": "원",
-    "target": 780000.0,
-    "stop": 665000.0
-  },
-  {
     "key": "YUHAN",
     "name": "유한양행 (000100)",
     "source": "yahoo",
