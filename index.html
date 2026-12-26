@@ -748,7 +748,7 @@ button { font-family: inherit; }
 
     var footTxt = '';
     if (cfg.src === 'upbit') footTxt += fmtNum(q.price, 0) + '원 · ';
-    footTxt += (q.srcName || '') + ' ' + (q.timeText || '') + (q.closed ? ' 종가' : '');
+    footTxt += (q.srcName || '') + ' ' + (q.timeText || '');
     foot.textContent = footTxt;
   }
 
