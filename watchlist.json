@@ -5,14 +5,19 @@
     "source": "upbit",
     "symbol": "KRW-BTC",
     "unit": "원",
-    "stop": 59500000.0
+    "stop": 59500000.0,
+    "wave_mode": "trend",
+    "wave_note": "고≥100 20봉 +5.74%(승55.7%) vs 저≤0 -0.84%(42.2%) · 2017-09~ 3,380봉"
   },
   {
-    "key": "GLOBAL_BTC",
-    "name": "비트코인 (글로벌 USD)",
-    "source": "yahoo",
-    "symbol": "BTC-USD",
-    "unit": "$"
+    "key": "UPBIT_AVAX",
+    "name": "아발란체 (업비트)",
+    "source": "upbit",
+    "symbol": "KRW-AVAX",
+    "unit": "원",
+    "stop": 7600.0,
+    "wave_mode": "trend",
+    "wave_note": "고 +8.82%(48.9%) vs 저 -5.58%(27.3%) · 2022-02~ 1,783봉, 이탈=칼날"
   },
   {
     "key": "VIX",
@@ -20,7 +25,18 @@
     "source": "yahoo",
     "symbol": "^VIX",
     "unit": "",
-    "invert_wave": true
+    "invert_wave": true,
+    "wave_mode": "reversion",
+    "wave_note": "invert_wave 반전표시 기준: 표시≥100(VIX바닥=안심극단)=과열, 표시≤0(공포극단)→VIX 20봉 -9.24%(승25.2%)·S&P +1.40% 되돌림"
+  },
+  {
+    "key": "TNX",
+    "name": "미국 10년물 금리 (^TNX)",
+    "source": "yahoo",
+    "symbol": "^TNX",
+    "unit": "%",
+    "wave_mode": "reversion",
+    "wave_note": "금리 상단(≥100)=과열·주식/배당/코인 악재(이후 S&P 20봉 +0.75%, KOSPI 승률 44.9%). 10봉 고 +0.32% vs 저 +1.99%, 20봉 +1.56% vs +1.22%(평균은 미세 trend, 되돌림 우위)"
   },
   {
     "key": "NVDA",
@@ -28,7 +44,9 @@
     "source": "yahoo",
     "symbol": "NVDA",
     "unit": "$",
-    "stop": 121.0
+    "stop": 121.0,
+    "wave_mode": "reversion",
+    "wave_note": "고 +3.44%(61.0%) vs 저 +4.95%(69.8%)"
   },
   {
     "key": "SAMSUNG",
@@ -36,7 +54,9 @@
     "source": "yahoo",
     "symbol": "005930.KS",
     "unit": "원",
-    "stop": 165600.0
+    "stop": 165600.0,
+    "wave_mode": "trend",
+    "wave_note": "고 +2.82%(62.8%) vs 저 +1.35%(52.5%)"
   },
   {
     "key": "SAMSUNG_PREF",
@@ -44,7 +64,9 @@
     "source": "yahoo",
     "symbol": "005935.KS",
     "unit": "원",
-    "stop": 141800.0
+    "stop": 141800.0,
+    "wave_mode": "reversion",
+    "wave_note": "고 +2.48% vs 저 +2.86% (차이 미세)"
   },
   {
     "key": "KOSPI",
@@ -52,21 +74,46 @@
     "source": "yahoo",
     "symbol": "^KS11",
     "unit": "",
-    "stop": 4870.0
+    "stop": 4870.0,
+    "wave_mode": "trend",
+    "wave_note": "고 +1.58%(55.7%) vs 저 +0.56%(57.9%)"
+  },
+  {
+    "key": "SOX",
+    "name": "필라델피아 반도체지수 (SOX)",
+    "source": "yahoo",
+    "symbol": "^SOX",
+    "unit": "",
+    "wave_mode": "reversion",
+    "wave_note": "고 +1.50%(56.0%) vs 저 +5.60%(승75.6%, 60봉 +14.24%/82.4%) · 반도체 급락 뒤 반등 강함"
   },
   {
     "key": "GOLD",
     "name": "금 선물 (GC=F)",
     "source": "yahoo",
     "symbol": "GC=F",
-    "unit": "$"
+    "unit": "$",
+    "wave_mode": "trend",
+    "wave_note": "고 +1.27% vs 저 +0.97% (차이 미세)"
   },
   {
     "key": "USDKRW",
     "name": "원/달러 환율",
     "source": "yahoo",
     "symbol": "KRW=X",
-    "unit": "원"
+    "unit": "원",
+    "wave_mode": "trend",
+    "wave_note": "고 +0.27% vs 저 -0.03% (엣지 미미)"
+  },
+  {
+    "key": "HYG",
+    "name": "하이일드 채권 ETF (HYG)",
+    "source": "yahoo",
+    "symbol": "HYG",
+    "unit": "$",
+    "alert_pct_below": -1.0,
+    "wave_mode": "reversion",
+    "wave_note": "신용 스트레스 감시용. 고 -0.15% vs 저 -0.09%(웨이브 엣지 미미) · 가격 하락=신용 위험, alert_pct_below -1%"
   },
   {
     "key": "ALTEOGEN",
@@ -75,7 +122,9 @@
     "symbol": "196170.KQ",
     "unit": "원",
     "target": 202000.0,
-    "stop": 176000.0
+    "stop": 176000.0,
+    "wave_mode": "reversion",
+    "wave_note": "고 +7.57%(51.1%) vs 저 +10.81%(76.6%)"
   },
   {
     "key": "SOXS",
@@ -83,7 +132,9 @@
     "source": "yahoo",
     "symbol": "SOXS",
     "unit": "$",
-    "alert_pct_below": -5.0
+    "alert_pct_below": -5.0,
+    "wave_mode": "reversion",
+    "wave_note": "3배 인버스 감쇠(기준선 20봉 -8.19%). 고 -19.19%(19.7%) vs 저 -4.34% · SOXS 급등=SOX 공포극단→되돌림"
   },
   {
     "key": "IONQ",
@@ -91,7 +142,9 @@
     "source": "yahoo",
     "symbol": "IONQ",
     "unit": "$",
-    "stop": 28.5
+    "stop": 28.5,
+    "wave_mode": "trend",
+    "wave_note": "고 +9.89% vs 저 +7.05% (평균은 trend이나 승률 고 38.8% vs 저 64.1%로 변동성 큼)"
   },
   {
     "key": "ANT",
@@ -99,7 +152,9 @@
     "source": "yahoo",
     "symbol": "ANT",
     "unit": "$",
-    "stop": 120.0
+    "stop": 120.0,
+    "wave_mode": "reversion",
+    "wave_note": "상장 초기(2026-11-19~, 25봉) 표본 부족 → 하위호환 기본값"
   },
   {
     "key": "PHARMA_RESEARCH",
@@ -108,7 +163,9 @@
     "symbol": "214450.KQ",
     "unit": "원",
     "target": 258000.0,
-    "stop": 214000.0
+    "stop": 214000.0,
+    "wave_mode": "reversion",
+    "wave_note": "고 +0.92%(57.6%) vs 저 +3.50%(55.6%)"
   },
   {
     "key": "YUHAN",
@@ -117,7 +174,9 @@
     "symbol": "000100.KS",
     "unit": "원",
     "target": 78500.0,
-    "stop": 73000.0
+    "stop": 73000.0,
+    "wave_mode": "reversion",
+    "wave_note": "고 -0.10%(41.9%) vs 저 +5.59%(65.6%)"
   },
   {
     "key": "KBANK",
@@ -126,14 +185,18 @@
     "symbol": "279570.KS",
     "unit": "원",
     "target": 5070.0,
-    "stop": 4400.0
+    "stop": 4400.0,
+    "wave_mode": "reversion",
+    "wave_note": "상장 201봉(2026-03~), 이벤트 3/3회 소표본 → 고 -8.34% vs 저 -3.91%"
   },
   {
     "key": "KODEX_INVERSE",
     "name": "KODEX 인버스 (114800)",
     "source": "yahoo",
     "symbol": "114800.KS",
-    "unit": "원"
+    "unit": "원",
+    "wave_mode": "trend",
+    "wave_note": "인버스 ETF(기준선 20봉 -1.18%). 고 -0.66% vs 저 -2.10% · 인버스 상단 돌파=KOSPI 약세 지속"
   },
   {
     "key": "TTC",
@@ -142,6 +205,8 @@
     "symbol": "TTC",
     "unit": "$",
     "target": 99.0,
-    "stop": 84.5
+    "stop": 84.5,
+    "wave_mode": "trend",
+    "wave_note": "고 +0.06% vs 저 +0.05% (웨이브 엣지 사실상 없음, 기준선 +0.66%)"
   }
 ]
