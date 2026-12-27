@@ -1,6 +1,15 @@
 {
-  "updated_at": "2026-12-26T20:05:00+09:00",
+  "updated_at": "2026-12-27T10:07:00+09:00",
   "reports": [
+    {
+      "id": "2026-12-27-1007",
+      "created_at": "2026-12-27 10:07 KST",
+      "source": "2호기(콩이)",
+      "category": "코인·보안·지정학",
+      "title": "일요일 오전 신규 체크: 코인 보안 연쇄·중동/쿠바 긴장 고조",
+      "summary_tts": "일요일 오전 2호기 신규 리포트입니다. 반도체와 S.6088은 새 소식이 없지만, 코인 보안 쪽에서 앤타틱 월렛 해킹과 리도 밸리데이터 퇴출, 중국 채굴 금지 확대 초안이 새로 나왔습니다. 지정학에서는 이스라엘의 헤즈볼라 참모총장 사살 주장, 이라크 미 대사관 대피 경고, 미 공중급유기 플로리다 집결 보도가 이어졌습니다.",
+      "body": "### 1. 반도체·HBM·정책 / 배당·M&A\n- **신규 팩트 없음** (2026-12-26 20:05 KST 이후)\n- `S.6088` 실제 서명 기록 없음(미서명·기한 2027-01-01 유지), 중국 추가 보복 조치 없음(경고 단계 유지)\n- 삼성 시안·SK 우시/다롄 중국 공장 미국산 장비 반입 연간 승인(12/31 만료): 신규 발표 없음(BIS 심사 중)\n- 일요일 신규 DART 공시 없음\n\n### 2. 코인·보안 신규 팩트 (시세 급변 없음: BTC $49,206 · ETH $1,576)\n| 이슈 | 핵심 내용 | 상태 |\n| --- | --- | --- |\n| **Antarctic Wallet 해킹** | 내부 침해로 서버 셧다운, 적립금 전액 보상 약속 (추정 약 1,565 ETH·$2.5M) | 해킹·중단 **확정** / 피해액 **미확인** |\n| **Lido / Launchnodes** | 노드 침해 예방 조치로 밸리데이터 1,144개(259,596 ETH) 퇴출 진행(약 17일 예상, 키 유출 없음) | 퇴출 규모 **확정** / 정산액 **미확인** |\n| **중국 채굴 금지 확대** | 채굴 장비·마이닝 풀 등 서비스 공급망까지 금지 범위 확대 규정 초안 보도 | 초안 단계(**미확인**) |\n| **코인베이스 온체인 추정** | 12/25 해킹 유출 약 $86M 추정(직전 분기 영업이익 $61.7M 상회, 공식 금액 미발표) | 온체인 추정(**미확인**) |\n\n### 3. 지정학 신규 팩트 (유가·안보 변수)\n- **이스라엘군**: 헤즈볼라 참모총장(빌랄 아부 이사) 공습 사살 주장 (IDF 발표 **확정** / 헤즈볼라 확인·보복 **미확인**)\n- **이라크**: 친이란 민병대(카타이브 헤즈볼라) 미 대사관 인근 대피 경고 → 이라크군 최고 경계 발령 (**확정** / 충돌 **미확인**)\n- **카리브해**: 미 공중급유기 약 20대 플로리다 집결·쿠바 인근 군함 목격 보도 (이동 보도 확인 / 작전 여부 **미확인**)\n- **이란-호주**: 이란, 호주 해군을 '테러 조직' 지정 (**확정**, 호주 국방부 역내 병력 안전 이상 없음)\n\n### 출처\n- https://cryptowatchdesk.com/news/antarctic-wallet-hack-internal-systems-offline-compensation-1565-eth\n- https://elarateq.ch/en/cockpit/crypto-news-26-december-2026-lido-launchnodes-coinbase-thailand-mica\n- https://www.theblock.co/news/business/2026-12-26-coinbase-loses-86-million-more-than-last-quarters-operating-income-to-christmas-day-hack-onchain-data-457852\n- https://0xzx.com/en/brief/2026-12-27\n- https://www.aljazeera.com/news/liveblog/2026/12/27/iran-war-live-israel-claims-killing-hezbollah-official-iraq-on-high-alert\n- https://www.news.com.au/world/world-news-live-blog/live-coverage/339b11146a9538c212c34bcc7704e05f\n- https://abcnews.com/International/live-updates/iran-live-updates-bulk-carrier-hit-projectile-strait/?id=139085063\n- https://www.independent.co.uk/news/world/middle-east/iran-australia-navy-terrorist-organisation-irgc-b3108541.html"
+    },
     {
       "id": "2026-12-26-2005",
       "created_at": "2026-12-26 20:05 KST",
