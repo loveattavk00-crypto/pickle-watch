@@ -11,12 +11,14 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import com.dicle.widget.data.GaugeMath
 import com.dicle.widget.data.Snapshot
+import com.dicle.widget.data.WidgetSettings
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
  * Dicle 상황판 v5 디자인을 Bitmap 위에 직접 그린다.
@@ -24,6 +26,9 @@ import kotlin.math.min
  *    🩵 #075985/#38bdf8 · ⚪ #131c2e/#273449
  *  - 게이지 바: 어두운 트랙 + 흰색 #f1f5f9 채움 + 25/50/75% 4등분 눈금(흰 바 위 어두운 컷)
  *    + 🔴/🟢/🩵 경계 틱 + 형광 노랑 #ffe600 핀 + 검정 1px 외곽선
+ *  - v1.1 투명도: 위젯 외곽 배경(배경 투명도)과 카드 배경/테두리(카드 투명도)에만 Alpha 적용.
+ *    텍스트·흰색 게이지 바·경계 틱·형광 노랑 핀은 항상 100% 불투명.
+ *  - v1.1 초슬림: 카드 세로 간격을 압축해 글자 크기는 유지하면서 22종목 11줄이 1화면에 들어간다.
  * 모든 좌표는 dp 단위(단위 u = density * 카드 배율)로 계산해 글씨 잘림이 없다.
  */
 object WidgetRenderer {
@@ -48,6 +53,9 @@ object WidgetRenderer {
     private const val C_TICK_CYAN = 0xFF38bdf8.toInt()
     private const val C_TICK_AMBER = 0xFFf5c542.toInt()
 
+    /** 위젯 외곽 배경 비트맵 최대 픽셀 수(RemoteViews 전송 크기 절약, 4바이트/px → ~0.8MB) */
+    private const val BG_BITMAP_MAX_PIXELS = 200_000L
+
     private data class CardColors(val bg: Int, val border: Int, val colored: Boolean)
 
     private fun cardColors(style: String): CardColors = when (style) {
@@ -56,6 +64,12 @@ object WidgetRenderer {
         "green" -> CardColors(C_GRN_BG, C_GRN_LINE, true)
         "cyan" -> CardColors(C_CYN_BG, C_CYN_LINE, true)
         else -> CardColors(C_CARD_BG, C_CARD_LINE, false)
+    }
+
+    /** 원래 색의 Alpha 에 투명도 배율(0..255)을 적용한다. */
+    private fun withAlpha(color: Int, alpha: Int): Int {
+        val a = (Color.alpha(color) * alpha.coerceIn(0, 255)) / 255
+        return (color and 0x00FFFFFF) or (a shl 24)
     }
 
     private fun fclamp(v: Float, lo: Float, hi: Float): Float = if (v < lo) lo else if (v > hi) hi else v
@@ -191,7 +205,7 @@ object WidgetRenderer {
             c.drawRect(gx - gridW / 2f, top, gx + gridW / 2f, top + trackH, pnt)
         }
 
-        // 3) 흰색 #f1f5f9 채움 바
+        // 3) 흰색 #f1f5f9 채움 바 (항상 100% 불투명)
         val posF = fclamp(GaugeMath.clamp(pos, 0.0, 100.0).toFloat(), 0f, 100f)
         val fillW = width * posF / 100f
         if (fillW > 0.6f) {
@@ -215,7 +229,7 @@ object WidgetRenderer {
             c.restore()
         }
 
-        // 5) 🔴/🟢/🩵 경계 틱
+        // 5) 🔴/🟢/🩵 경계 틱 (항상 100% 불투명)
         val tickW = 2f * u
         val tickH = min(barH, trackH + 5f * u)
         for ((pct, color) in ticks) {
@@ -227,7 +241,7 @@ object WidgetRenderer {
             )
         }
 
-        // 6) 형광 노랑 핀 + 검정 1px 외곽선
+        // 6) 형광 노랑 핀 + 검정 1px 외곽선 (항상 100% 불투명)
         val px = left + width * posF / 100f
         val pinW = 6.5f * u
         val pinH = barH
@@ -241,22 +255,27 @@ object WidgetRenderer {
 
     /* ====================== 종목 게이지 카드 ====================== */
 
-    private fun drawGaugeCard(c: Canvas, x: Float, y: Float, w: Float, h: Float, gv: GaugeView, d: Float) {
+    private fun drawGaugeCard(
+        c: Canvas, x: Float, y: Float, w: Float, h: Float,
+        gv: GaugeView, d: Float, style: WidgetSettings.State
+    ) {
         if (w <= 1f || h <= 1f) return
         val cc = cardColors(gv.cellStyle)
         val rad = 8f * d
-        fillRoundRect(c, x, y, x + w, y + h, rad, cc.bg)
-        strokeRoundRect(c, x, y, x + w, y + h, rad, cc.border, 1f * d)
+        // 카드 배경·테두리에만 카드 투명도 적용 (텍스트·게이지 바는 항상 불투명)
+        fillRoundRect(c, x, y, x + w, y + h, rad, withAlpha(cc.bg, style.cardAlpha))
+        strokeRoundRect(c, x, y, x + w, y + h, rad, withAlpha(cc.border, style.cardAlpha), 1f * d)
 
-        val s = fclamp(min(w / (150f * d), h / (58f * d)), 0.60f, 1.35f)
+        // v1.1 초슬림: 높이 기준을 58u → 46u 로 압축해 48dp 행에서도 글자 크기를 거의 유지.
+        val s = fclamp(min(w / (150f * d), h / (46f * d)), 0.55f, 1.35f)
         val u = d * s
         val padX = 6f * u
-        val contentH = 50f * u
-        val top = y + max((h - contentH) / 2f, 2f * u)
+        val contentH = 45f * u
+        val top = y + max((h - contentH) / 2f, 1f * u)
         val r1Cy = top + 8f * u
-        val r2Cy = top + 24f * u
-        val barCy = top + 41f * u
-        val barH = 15f * u
+        val r2Cy = top + 21.5f * u
+        val barCy = top + 37f * u
+        val barH = 14f * u
         val innerRight = x + w - padX
 
         val q = gv.quote
@@ -329,7 +348,10 @@ object WidgetRenderer {
 
     /* ====================== 신호등 카드 ====================== */
 
-    private fun drawSignalCard(c: Canvas, x: Float, y: Float, w: Float, h: Float, sv: SignalView, d: Float) {
+    private fun drawSignalCard(
+        c: Canvas, x: Float, y: Float, w: Float, h: Float,
+        sv: SignalView, d: Float, style: WidgetSettings.State
+    ) {
         if (w <= 1f || h <= 1f) return
         val cc = when (sv.stateCls) {
             "green" -> CardColors(C_GRN_BG, C_GRN_LINE, true)
@@ -338,17 +360,18 @@ object WidgetRenderer {
             else -> CardColors(C_CARD_BG, C_CARD_LINE, false)
         }
         val rad = 9f * d
-        fillRoundRect(c, x, y, x + w, y + h, rad, cc.bg)
-        strokeRoundRect(c, x, y, x + w, y + h, rad, cc.border, 1f * d)
+        fillRoundRect(c, x, y, x + w, y + h, rad, withAlpha(cc.bg, style.cardAlpha))
+        strokeRoundRect(c, x, y, x + w, y + h, rad, withAlpha(cc.border, style.cardAlpha), 1f * d)
 
-        val s = fclamp(min(w / (106f * d), h / (52f * d)), 0.60f, 1.35f)
+        // v1.1 초슬림: 신호등 42dp 높이에서도 값 글씨 크기를 유지하도록 세로 간격 압축.
+        val s = fclamp(min(w / (106f * d), h / (45f * d)), 0.55f, 1.35f)
         val u = d * s
         val padX = 5f * u
-        val contentH = 48f * u
-        val top = y + max((h - contentH) / 2f, 2f * u)
-        val r1Cy = top + 7f * u
-        val r2Cy = top + 22f * u
-        val barCy = top + 38f * u
+        val contentH = 44f * u
+        val top = y + max((h - contentH) / 2f, 1f * u)
+        val r1Cy = top + 6f * u
+        val r2Cy = top + 21.5f * u
+        val barCy = top + 37.5f * u
         val barH = 13f * u
         val innerRight = x + w - padX
 
@@ -406,38 +429,81 @@ object WidgetRenderer {
 
     private fun drawSignalsRow(
         c: Canvas, left: Float, top: Float, width: Float, height: Float,
-        signals: List<SignalView>, d: Float
+        signals: List<SignalView>, d: Float, style: WidgetSettings.State
     ) {
         if (width <= 0f || height <= 0f) return
         val gap = 4f * d
         val cw = (width - 2f * gap) / 3f
         for (i in 0 until 3) {
-            drawSignalCard(c, left + i * (cw + gap), top, cw, height, signalAt(signals, i), d)
+            drawSignalCard(c, left + i * (cw + gap), top, cw, height, signalAt(signals, i), d, style)
         }
     }
 
-    /* ====================== 위젯 전체 렌더 ====================== */
+    /* ====================== 위젯 배경 / 전체 렌더 ====================== */
+
+    /**
+     * 4×4 전광판의 위젯 외곽 배경(어두운 패널 + 1dp 테두리, 14dp 라운드)을 투명도에 맞춰 그린다.
+     * 실제 위젯 픽셀 크기가 크면 BG_BITMAP_MAX_PIXELS 안으로 비율을 줄여 그리며,
+     * ImageView(fitXY)가 원래 크기로 확대하므로 라운드·테두리 두께 비율은 dp 기준 그대로 유지된다.
+     */
+    fun renderBackgroundBitmap(
+        ctx: Context,
+        widthPx: Int,
+        heightPx: Int,
+        style: WidgetSettings.State = WidgetSettings.load(ctx)
+    ): Bitmap {
+        val w0 = max(1, widthPx)
+        val h0 = max(1, heightPx)
+        val d0 = ctx.resources.displayMetrics.density
+        val pixels = w0.toLong() * h0.toLong()
+        val scale = if (pixels > BG_BITMAP_MAX_PIXELS) {
+            sqrt(BG_BITMAP_MAX_PIXELS.toDouble() / pixels.toDouble()).toFloat()
+        } else {
+            1f
+        }
+        val w = max(1, (w0 * scale).toInt())
+        val h = max(1, (h0 * scale).toInt())
+        val d = d0 * scale
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val rad = 14f * d
+        fillRoundRect(c, 0f, 0f, w.toFloat(), h.toFloat(), rad, withAlpha(C_BG, style.bgAlpha))
+        strokeRoundRect(c, 0f, 0f, w.toFloat(), h.toFloat(), rad, withAlpha(C_WIDGET_LINE, style.bgAlpha), 1f * d)
+        return bmp
+    }
 
     /** 4×4 전광판 상단: 3대 신호등 한 줄 */
-    fun renderSignalsBitmap(ctx: Context, widthPx: Int, heightPx: Int, signals: List<SignalView>): Bitmap {
+    fun renderSignalsBitmap(
+        ctx: Context,
+        widthPx: Int,
+        heightPx: Int,
+        signals: List<SignalView>,
+        style: WidgetSettings.State = WidgetSettings.load(ctx)
+    ): Bitmap {
         val d = ctx.resources.displayMetrics.density
         val bmp = Bitmap.createBitmap(max(1, widthPx), max(1, heightPx), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        drawSignalsRow(c, 0f, 0f, widthPx.toFloat(), heightPx.toFloat(), signals, d)
+        drawSignalsRow(c, 0f, 0f, widthPx.toFloat(), heightPx.toFloat(), signals, d, style)
         return bmp
     }
 
     /** 4×4 전광판 ListView 한 줄: 종목 카드 2개 (2열) */
-    fun renderFullRow(ctx: Context, widthPx: Int, heightPx: Int, pair: List<GaugeView?>): Bitmap {
+    fun renderFullRow(
+        ctx: Context,
+        widthPx: Int,
+        heightPx: Int,
+        pair: List<GaugeView?>,
+        style: WidgetSettings.State = WidgetSettings.load(ctx)
+    ): Bitmap {
         val d = ctx.resources.displayMetrics.density
         val bmp = Bitmap.createBitmap(max(1, widthPx), max(1, heightPx), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val gap = 4f * d
-        val bottomGap = 4f * d
+        val bottomGap = 3f * d
         val cardH = heightPx - bottomGap
         val cardW = (widthPx - gap) / 2f
-        pair.getOrNull(0)?.let { drawGaugeCard(c, 0f, 0f, cardW, cardH, it, d) }
-        pair.getOrNull(1)?.let { drawGaugeCard(c, cardW + gap, 0f, cardW, cardH, it, d) }
+        pair.getOrNull(0)?.let { drawGaugeCard(c, 0f, 0f, cardW, cardH, it, d, style) }
+        pair.getOrNull(1)?.let { drawGaugeCard(c, cardW + gap, 0f, cardW, cardH, it, d, style) }
         return bmp
     }
 
@@ -452,13 +518,14 @@ object WidgetRenderer {
         heightPx: Int,
         snapshot: Snapshot,
         gaugeViews: List<GaugeView>,
-        signals: List<SignalView>
+        signals: List<SignalView>,
+        style: WidgetSettings.State = WidgetSettings.load(ctx)
     ): Bitmap {
         val w = max(1, widthPx)
         val h = max(1, heightPx)
         val minH = (w * 0.52f).toInt()
         if (h < minH) {
-            val core = drawCompactCore(ctx, w, minH, snapshot, gaugeViews, signals)
+            val core = drawCompactCore(ctx, w, minH, snapshot, gaugeViews, signals, style)
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val c = Canvas(out)
             val filter = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true }
@@ -466,7 +533,7 @@ object WidgetRenderer {
             core.recycle()
             return out
         }
-        return drawCompactCore(ctx, w, h, snapshot, gaugeViews, signals)
+        return drawCompactCore(ctx, w, h, snapshot, gaugeViews, signals, style)
     }
 
     private fun drawCompactCore(
@@ -475,7 +542,8 @@ object WidgetRenderer {
         heightPx: Int,
         snapshot: Snapshot,
         gaugeViews: List<GaugeView>,
-        signals: List<SignalView>
+        signals: List<SignalView>,
+        style: WidgetSettings.State
     ): Bitmap {
         val d = ctx.resources.displayMetrics.density
         val bmp = Bitmap.createBitmap(max(1, widthPx), max(1, heightPx), Bitmap.Config.ARGB_8888)
@@ -483,24 +551,24 @@ object WidgetRenderer {
         val w = widthPx.toFloat()
         val h = heightPx.toFloat()
 
-        // 배경 패널 (bg_widget 과 동일: #070c17 + 1dp #1d2c4b, 14dp 라운드)
-        fillRoundRect(c, 0f, 0f, w, h, 14f * d, C_BG)
-        strokeRoundRect(c, 0f, 0f, w, h, 14f * d, C_WIDGET_LINE, 1f * d)
+        // 배경 패널 (bg_widget 과 동일: #070c17 + 1dp #1d2c4b, 14dp 라운드) — 배경 투명도 적용
+        fillRoundRect(c, 0f, 0f, w, h, 14f * d, withAlpha(C_BG, style.bgAlpha))
+        strokeRoundRect(c, 0f, 0f, w, h, 14f * d, withAlpha(C_WIDGET_LINE, style.bgAlpha), 1f * d)
 
-        val pad = 6f * d
+        val pad = 5f * d
         val base = fclamp(w / (330f * d), 0.80f, 1.25f)
-        val headerH = 20f * d
+        val headerH = 18f * d
         val headCy = pad + headerH / 2f
 
-        // 초록 점 + 제목
-        val dotR = 3.4f * d
+        // 초록 점 + 제목 (텍스트는 항상 100% 불투명)
+        val dotR = 3.2f * d
         val dotCx = pad + dotR
         c.drawCircle(dotCx, headCy, dotR, fillPaint(C_TICK_GREEN))
         val titleP = textPaint(0xFFf2f7ff.toInt(), 12.5f * d, true, false)
-        c.drawText("Dicle 상황판", dotCx + dotR + 5f * d, baselineFor(headCy, titleP), titleP)
+        c.drawText("Dicle 상황판", dotCx + dotR + 4f * d, baselineFor(headCy, titleP), titleP)
 
         // 마지막 갱신 시각 (우상단 네이티브 [↻] 버튼 자리는 비워 둔다)
-        val refreshReserve = 40f * d
+        val refreshReserve = 36f * d
         val stale = isStale(snapshot.savedAt)
         val timeP = textPaint(if (stale) 0xFFff9d6b.toInt() else 0xFF93a9cf.toInt(), 10f * d, true, true, Paint.Align.RIGHT)
         val timeText = if (snapshot.savedAt > 0L) {
@@ -510,17 +578,17 @@ object WidgetRenderer {
         }
         c.drawText(timeText, w - pad - refreshReserve, baselineFor(headCy, timeP), timeP)
 
-        // 3대 신호등 1줄
-        val sigTop = pad + headerH + 3f * d
-        val sigH = 48f * d * base
+        // 3대 신호등 1줄 (v1.1 슬림: 42dp)
+        val sigTop = pad + headerH + 2f * d
+        val sigH = 42f * d * base
         val sigLeft = pad
         val sigW = w - 2f * pad
-        drawSignalsRow(c, sigLeft, sigTop, sigW, sigH, signals, d)
+        drawSignalsRow(c, sigLeft, sigTop, sigW, sigH, signals, d, style)
 
         // 핵심 4종목 2×2
         val picked = WidgetModels.selectCompact(gaugeViews)
         val gap = 3f * d
-        val gridTop = sigTop + sigH + 4f * d
+        val gridTop = sigTop + sigH + 3f * d
         val gridBottom = h - pad
         val rowH = (gridBottom - gridTop - gap) / 2f
         val colW = (w - 2f * pad - gap) / 2f
@@ -531,10 +599,10 @@ object WidgetRenderer {
             val cy = gridTop + row * (rowH + gap)
             val gv = picked.getOrNull(i)
             if (gv != null) {
-                drawGaugeCard(c, cx, cy, colW, rowH, gv, d)
+                drawGaugeCard(c, cx, cy, colW, rowH, gv, d, style)
             } else {
-                fillRoundRect(c, cx, cy, cx + colW, cy + rowH, 8f * d, C_CARD_BG)
-                strokeRoundRect(c, cx, cy, cx + colW, cy + rowH, 8f * d, C_CARD_LINE, 1f * d)
+                fillRoundRect(c, cx, cy, cx + colW, cy + rowH, 8f * d, withAlpha(C_CARD_BG, style.cardAlpha))
+                strokeRoundRect(c, cx, cy, cx + colW, cy + rowH, 8f * d, withAlpha(C_CARD_LINE, style.cardAlpha), 1f * d)
             }
         }
         return bmp

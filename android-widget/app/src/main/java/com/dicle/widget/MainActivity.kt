@@ -9,12 +9,17 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.Button
+import android.widget.ImageView
+import android.widget.RadioGroup
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import com.dicle.widget.data.GaugeMath
 import com.dicle.widget.data.SnapshotStore
+import com.dicle.widget.data.WidgetSettings
 import com.dicle.widget.widget.DicleCompactWidgetProvider
 import com.dicle.widget.widget.DicleFullWidgetProvider
+import com.dicle.widget.widget.WidgetModels
 import com.dicle.widget.widget.WidgetRenderer
 import com.dicle.widget.widget.WidgetUpdater
 import com.dicle.widget.work.RefreshScheduler
@@ -27,11 +32,30 @@ class MainActivity : Activity() {
 
     private lateinit var statusText: TextView
     private lateinit var detailText: TextView
+    private lateinit var previewImage: ImageView
+    private lateinit var previewSummary: TextView
+    private lateinit var radioTouchGroup: RadioGroup
+    private lateinit var seekBgTransparency: SeekBar
+    private lateinit var seekCardTransparency: SeekBar
+    private lateinit var bgTransparencyValue: TextView
+    private lateinit var cardTransparencyValue: TextView
+
+    private var settingsState = WidgetSettings.State()
+    private var updatingUi = false
+    private var widgetUpdatePending = false
+
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
             updateStatus()
             handler.postDelayed(this, 1000L)
+        }
+    }
+    private val widgetUpdateRunnable = Runnable {
+        widgetUpdatePending = false
+        try {
+            WidgetUpdater.updateAll(this)
+        } catch (_: Exception) {
         }
     }
 
@@ -40,6 +64,15 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         statusText = findViewById(R.id.statusText)
         detailText = findViewById(R.id.detailText)
+        previewImage = findViewById(R.id.previewImage)
+        previewSummary = findViewById(R.id.previewSummary)
+        radioTouchGroup = findViewById(R.id.radioTouchGroup)
+        seekBgTransparency = findViewById(R.id.seekBgTransparency)
+        seekCardTransparency = findViewById(R.id.seekCardTransparency)
+        bgTransparencyValue = findViewById(R.id.bgTransparencyValue)
+        cardTransparencyValue = findViewById(R.id.cardTransparencyValue)
+
+        setupSettingsUi()
 
         findViewById<Button>(R.id.btnAddCompact).setOnClickListener {
             requestPin(DicleCompactWidgetProvider::class.java)
@@ -59,10 +92,122 @@ class MainActivity : Activity() {
             }
         }
 
+        previewImage.post { renderPreview() }
         RefreshScheduler.schedulePeriodic(this)
         val snap = SnapshotStore.loadSnapshot(this)
         if (snap.savedAt <= 0L || System.currentTimeMillis() - snap.savedAt > 15L * 60_000L) {
             RefreshScheduler.triggerNow(this)
+        }
+    }
+
+    /* ====================== 터치 · 투명도 설정 UI ====================== */
+
+    private fun setupSettingsUi() {
+        settingsState = WidgetSettings.load(this)
+
+        updatingUi = true
+        val checkedId = when (settingsState.cardTouchAction) {
+            WidgetSettings.TOUCH_REFRESH -> R.id.radioTouchRefresh
+            WidgetSettings.TOUCH_WEB -> R.id.radioTouchWeb
+            else -> R.id.radioTouchNone
+        }
+        radioTouchGroup.check(checkedId)
+        seekBgTransparency.max = 100 / WidgetSettings.STEP
+        seekCardTransparency.max = 100 / WidgetSettings.STEP
+        seekBgTransparency.progress = settingsState.bgTransparency / WidgetSettings.STEP
+        seekCardTransparency.progress = settingsState.cardTransparency / WidgetSettings.STEP
+        updatingUi = false
+
+        radioTouchGroup.setOnCheckedChangeListener { _, id ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            val action = when (id) {
+                R.id.radioTouchRefresh -> WidgetSettings.TOUCH_REFRESH
+                R.id.radioTouchWeb -> WidgetSettings.TOUCH_WEB
+                else -> WidgetSettings.TOUCH_NONE
+            }
+            if (action != settingsState.cardTouchAction) {
+                settingsState = settingsState.copy(cardTouchAction = action)
+                persistSettings()
+                updateSettingLabels()
+                // 터치 설정은 저장 후 즉시 위젯에 반영
+                handler.removeCallbacks(widgetUpdateRunnable)
+                widgetUpdatePending = false
+                WidgetUpdater.updateAll(this)
+            }
+        }
+
+        seekBgTransparency.setOnSeekBarChangeListener(transparencyListener(isBackground = true))
+        seekCardTransparency.setOnSeekBarChangeListener(transparencyListener(isBackground = false))
+
+        updateSettingLabels()
+    }
+
+    private fun transparencyListener(isBackground: Boolean): SeekBar.OnSeekBarChangeListener {
+        return object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (updatingUi) return
+                val pct = progress * WidgetSettings.STEP
+                settingsState = if (isBackground) {
+                    settingsState.copy(bgTransparency = pct)
+                } else {
+                    settingsState.copy(cardTransparency = pct)
+                }
+                persistSettings()
+                updateSettingLabels()
+                renderPreview()
+                // 슬라이더를 빠르게 움직일 때는 잠깐 모았다가 위젯을 갱신
+                handler.removeCallbacks(widgetUpdateRunnable)
+                widgetUpdatePending = true
+                handler.postDelayed(widgetUpdateRunnable, 120L)
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                if (updatingUi) return
+                handler.removeCallbacks(widgetUpdateRunnable)
+                widgetUpdatePending = false
+                try {
+                    WidgetUpdater.updateAll(this@MainActivity)
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
+
+    private fun persistSettings() {
+        WidgetSettings.save(this, settingsState)
+    }
+
+    private fun touchActionLabel(): String = when (settingsState.cardTouchAction) {
+        WidgetSettings.TOUCH_REFRESH -> getString(R.string.main_touch_refresh)
+        WidgetSettings.TOUCH_WEB -> getString(R.string.main_touch_web)
+        else -> "없음 (기본)"
+    }
+
+    private fun updateSettingLabels() {
+        val bg = settingsState.bgTransparency
+        val card = settingsState.cardTransparency
+        bgTransparencyValue.text = getString(R.string.percent_value, bg)
+        cardTransparencyValue.text = getString(R.string.percent_value, card)
+        previewSummary.text = getString(R.string.preview_summary_fmt, bg, card, touchActionLabel())
+    }
+
+    /** 설정 앱 상단 실시간 미리보기: 실제 WidgetRenderer(4×2 컴팩트)를 현재 투명도로 렌더 */
+    private fun renderPreview() {
+        val w = previewImage.width
+        val h = previewImage.height
+        if (w <= 0 || h <= 0) return
+        try {
+            val snap = SnapshotStore.loadSnapshot(this)
+            val gaugeViews = WidgetModels.buildGaugeViews(snap)
+            val signalViews = WidgetModels.buildSignalViews(snap)
+            val minH = (w * 0.52f).toInt()
+            val outH = maxOf(h, minH, 1)
+            val bmp = WidgetRenderer.renderCompact(this, w, outH, snap, gaugeViews, signalViews, settingsState)
+            previewImage.setImageBitmap(bmp)
+        } catch (_: Exception) {
         }
     }
 
@@ -84,11 +229,27 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         handler.post(ticker)
+        previewImage.post { renderPreview() }
     }
 
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(ticker)
+        // 대기 중인 위젯 갱신이 있으면 화면을 떠나기 전에 반영
+        if (widgetUpdatePending) {
+            handler.removeCallbacks(widgetUpdateRunnable)
+            widgetUpdatePending = false
+            try {
+                WidgetUpdater.updateAll(this)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(widgetUpdateRunnable)
+        widgetUpdatePending = false
+        super.onDestroy()
     }
 
     private fun updateStatus() {

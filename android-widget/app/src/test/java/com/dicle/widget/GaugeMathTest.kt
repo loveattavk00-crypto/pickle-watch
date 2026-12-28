@@ -5,6 +5,7 @@ import com.dicle.widget.data.Levels
 import com.dicle.widget.data.Quote
 import com.dicle.widget.data.Snapshot
 import com.dicle.widget.data.WatchItem
+import com.dicle.widget.data.WidgetSettings
 import com.dicle.widget.widget.GaugeView
 import com.dicle.widget.widget.WidgetModels
 import org.junit.Assert.assertEquals
@@ -124,5 +125,24 @@ class GaugeMathTest {
         assertEquals("green", s[1].stateCls)
         assertEquals("yellow", s[2].stateCls)
         assertTrue(s[0].pos > 80.0)
+    }
+
+    @Test
+    fun widgetSettingsTransparencyToAlpha() {
+        // 0% = 불투명(255), 100% = 완전 투명(0), 5% 단위
+        assertEquals(255, WidgetSettings.alphaFor(0))
+        assertEquals(230, WidgetSettings.alphaFor(10))
+        assertEquals(128, WidgetSettings.alphaFor(50))
+        assertEquals(0, WidgetSettings.alphaFor(100))
+        assertEquals(255, WidgetSettings.alphaFor(-10))
+        assertEquals(0, WidgetSettings.alphaFor(150))
+        val def = WidgetSettings.State()
+        assertEquals(WidgetSettings.TOUCH_NONE, def.cardTouchAction)
+        assertEquals(255, def.bgAlpha)
+        assertEquals(255, def.cardAlpha)
+        val half = WidgetSettings.State(cardTouchAction = WidgetSettings.TOUCH_REFRESH, bgTransparency = 30, cardTransparency = 50)
+        assertEquals(WidgetSettings.TOUCH_REFRESH, half.cardTouchAction)
+        assertEquals(179, half.bgAlpha)   // round(255*0.70) = 179
+        assertEquals(128, half.cardAlpha)
     }
 }

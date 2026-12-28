@@ -2,10 +2,11 @@
 <resources>
     <string name="app_name">DicleWidget</string>
     <string name="widget_title">Dicle 상황판</string>
+    <string name="widget_title_desc">Dicle 상황판 웹 상황판 열기</string>
     <string name="widget_compact_label">Dicle 4×2 컴팩트</string>
     <string name="widget_full_label">Dicle 4×4 전광판</string>
     <string name="widget_compact_desc">3대 신호등과 핵심 4종목 위젯</string>
-    <string name="widget_full_desc">3대 신호등과 전 종목 전광판 위젯</string>
+    <string name="widget_full_desc">3대 신호등과 전 종목 1화면 전광판 위젯</string>
     <string name="widget_signals_desc">3대 신호등 VIX · VKOSPI · BTC DVOL</string>
     <string name="widget_refresh_symbol">↻</string>
     <string name="widget_refresh_desc">지금 새로고침</string>
@@ -13,12 +14,27 @@
     <string name="widget_empty_text">불러오는 중…</string>
 
     <string name="main_subtitle">Dicle 상황판 안드로이드 네이티브 위젯</string>
+    <string name="main_preview_title">실시간 미리보기</string>
+    <string name="preview_desc">위젯 투명도 실시간 미리보기</string>
+    <string name="main_settings_title">터치 · 투명도 설정</string>
+    <string name="main_touch_title">카드 터치 동작</string>
+    <string name="main_touch_none">없음 (기본 · 실수 터치 방지)</string>
+    <string name="main_touch_refresh">새로고침</string>
+    <string name="main_touch_web">웹 상황판 열기</string>
+    <string name="main_touch_hint">기본 ‘없음’에서는 종목 카드·목록을 잘못 눌러도 앱이나 웹이 열리지 않습니다. 제목(Dicle 상황판)은 항상 웹 상황판, 우상단 [↻]는 항상 새로고침입니다.</string>
+    <string name="main_bg_transparency">위젯 배경 투명도</string>
+    <string name="main_card_transparency">카드 투명도</string>
+    <string name="main_transparency_hint" formatted="false">0% 불투명 ~ 100% 완전 투명 (5% 단위)</string>
+    <string name="percent_zero">0%</string>
+    <string name="percent_value">%1$d%%</string>
+    <string name="preview_summary_fmt">배경 %1$d%% · 카드 %2$d%% · 카드 터치: %3$s</string>
+    <string name="main_transparency_keep_hint">텍스트 · 흰색 게이지 바 · 형광 노랑 핀은 투명도와 관계없이 항상 100% 선명하게 유지됩니다.</string>
     <string name="main_status_title">현재 상태</string>
     <string name="main_btn_add_compact">4×2 컴팩트 위젯 추가</string>
     <string name="main_btn_add_full">4×4 전광판 위젯 추가</string>
     <string name="main_btn_refresh">지금 새로고침</string>
     <string name="main_btn_open_web">Dicle 상황판 웹 열기</string>
-    <string name="main_guide">• 홈 화면을 길게 눌러 [위젯]에서도 두 위젯을 찾을 수 있습니다.\n• 위젯은 15분마다 자동으로 시세를 갱신하고, 우상단 [↻]를 누르면 즉시 갱신합니다.\n• 오프라인이나 일시 오류에는 마지막 정상 데이터를 그대로 보여 줍니다.\n• 4×4 전광판은 탭하면 Dicle 상황판 웹앱이 열리고, 종목 목록은 위아래로 스크롤할 수 있습니다.\n• 공개 시세만 사용하며 계좌·보유수량 같은 개인정보는 수집하거나 저장하지 않습니다.</string>
+    <string name="main_guide">• 홈 화면을 길게 눌러 [위젯]에서도 두 위젯을 찾을 수 있습니다.\n• 위젯은 15분마다 자동으로 시세를 갱신하고, 우상단 [↻]를 누르면 즉시 갱신합니다.\n• 제목(Dicle 상황판)을 누르면 웹 상황판이 열립니다. 종목 카드·목록 터치는 기본 ‘없음’이라 실수로 눌러도 앱이 열리지 않습니다.\n• 4×4 전광판은 슬림 배치로 22개 전 종목이 스크롤 없이 한 화면에 들어갑니다. (더 작게 줄인 경우에만 스크롤)\n• 배경·카드 투명도는 0~100%까지 조절되며 글자·게이지 바·노랑 핀은 항상 선명하게 유지됩니다.\n• 공개 시세만 사용하며 계좌·보유수량 같은 개인정보는 수집하거나 저장하지 않습니다.</string>
     <string name="toast_refresh_started">새로고침 시작…</string>
     <string name="toast_refresh_running">갱신 중…</string>
     <string name="toast_pin_unavailable">홈 화면을 길게 눌러 [위젯]에서 DicleWidget을 선택하세요.</string>

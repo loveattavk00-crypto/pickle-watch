@@ -7,11 +7,13 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.dicle.widget.R
 import com.dicle.widget.data.SnapshotStore
+import com.dicle.widget.data.WidgetSettings
 import kotlin.math.max
 
 /**
  * 4×4 전광판용 스크롤 ListView 어댑터.
  * 한 줄에 종목 카드 2개(2열)를 Bitmap 으로 그려 RemoteViews 에 넣는다.
+ * v1.1: 행 높이 48dp 초슬림 + 배경/카드 투명도 설정 반영.
  */
 class DicleFullWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
@@ -28,6 +30,7 @@ private class FullWidgetFactory(
     private var rows: List<List<GaugeView?>> = emptyList()
     private var widthPx: Int = 0
     private var heightPx: Int = 0
+    private var style: WidgetSettings.State = WidgetSettings.State()
 
     override fun onCreate() {
     }
@@ -42,8 +45,10 @@ private class FullWidgetFactory(
                 val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
                 if (w > 0) wDp = w
             }
-            widthPx = max((200 * dm.density).toInt(), ((wDp - 12) * dm.density).toInt())
+            // widget_full.xml 좌우 padding 4dp × 2 = 8dp
+            widthPx = max((200 * dm.density).toInt(), ((wDp - 8) * dm.density).toInt())
             heightPx = ctx.resources.getDimensionPixelSize(R.dimen.widget_row_height)
+            style = WidgetSettings.load(ctx)
 
             val snap = SnapshotStore.loadSnapshot(ctx)
             val views = WidgetModels.buildGaugeViews(snap)
@@ -70,10 +75,10 @@ private class FullWidgetFactory(
             val pair: List<GaugeView?> = rows.getOrNull(position) ?: listOf<GaugeView?>(null, null)
             if (widthPx <= 0 || heightPx <= 0) {
                 val dm = ctx.resources.displayMetrics
-                widthPx = max((200 * dm.density).toInt(), ((320 - 12) * dm.density).toInt())
+                widthPx = max((200 * dm.density).toInt(), ((320 - 8) * dm.density).toInt())
                 heightPx = ctx.resources.getDimensionPixelSize(R.dimen.widget_row_height)
             }
-            val bmp = WidgetRenderer.renderFullRow(ctx, widthPx, heightPx, pair)
+            val bmp = WidgetRenderer.renderFullRow(ctx, widthPx, heightPx, pair, style)
             rv.setImageViewBitmap(R.id.row_image, bmp)
         } catch (_: Exception) {
         }

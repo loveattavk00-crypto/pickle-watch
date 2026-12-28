@@ -8,7 +8,15 @@
 | 위젯 | 크기 | 구성 |
 |---|---|---|
 | **Dicle 4×2 컴팩트** | 4×2 | 상단 1줄 3대 신호등(VIX · VKOSPI · BTC DVOL) + 위험/경계/목표 근접 우선 핵심 4종목 2×2 + 우상단 [↻] + 마지막 갱신 시각 |
-| **Dicle 4×4 전광판** | 4×4 | 상단 1줄 3대 신호등 + 전 종목 2열 전광판(스크롤 ListView, 2종목/행) + 우상단 [↻] + 마지막 갱신 시각 + 탭하면 Dicle 상황판 웹앱 열기 |
+| **Dicle 4×4 전광판** | 4×4 | 상단 1줄 3대 신호등 + 전 종목 2열 전광판(2종목/행, 50dp 초슬림 → 22종목 11줄이 4×4 한 화면에 스크롤 없이 표시, 더 작게 줄인 경우만 스크롤) |
+
+### v1.1 변경
+- **터치 동작 분리**: 종목 카드·목록 터치는 기본 **없음** (실수로 눌러도 앱/웹으로 안 튕김). 설정 앱에서 `없음 (기본)` / `새로고침` / `웹 상황판 열기` 선택.
+- **제목 `Dicle 상황판`** 터치 → 웹 상황판 열기, 우상단 **[↻]** → 즉시 새로고침 (항상 고정).
+- **배경 투명도 0~100%** · **카드 투명도 0~100%** 슬라이더(5% 단위, 기본 0% 불투명) + 설정 앱 상단 실시간 미리보기.
+  투명도는 위젯 외곽 배경과 카드 배경·테두리에만 적용되며, **텍스트·흰색 게이지 바·형광 노랑 핀은 항상 100% 불투명**.
+- **초슬림 4×4**: 행 높이 64dp→50dp, 신호등 56dp→42dp, 헤더 22dp→18dp, 패딩 6dp→4dp 압축으로 22종목 전체가 1화면에 들어간다.
+- 잠금화면(`keyguard`) 위젯은 지원하지 않고 홈 화면(`home_screen`) 전용입니다.
 
 ### 디자인 (Dicle 상황판 v5와 100% 통일)
 - 🔴 `<20%` / `손절!` — 배경 `#991b1b` · 테두리 `#f87171`
@@ -67,6 +75,7 @@ android-widget/
    │  ├─ MainActivity.kt            (위젯 추가·새로고침·상태 표시)
    │  ├─ data/Models.kt
    │  ├─ data/GaugeMath.kt          (index.html 게이지·신호등 계산식 포팅)
+   │  ├─ data/WidgetSettings.kt     (카드 터치 동작 · 배경/카드 투명도 설정 저장)
    │  ├─ data/QuoteFetcher.kt       (CNBC · Upbit/Bithumb · TradingView · Deribit)
    │  ├─ data/RefreshEngine.kt      (병렬 수집 + 캐시 병합)
    │  ├─ data/SnapshotStore.kt      (SharedPreferences 스냅샷 캐시)
@@ -88,6 +97,10 @@ android-widget/
 | 4×2 컴팩트 | 3대 신호등 | 전광판 카드 한 줄 |
 |---|---|---|
 | ![컴팩트](preview/compact_4x2_preview.png) | ![신호등](preview/signals_preview.png) | ![카드](preview/full_card_row_preview.png) |
+
+| 4×4 초슬림 22종목 1화면 (투명도 0%) | 투명도 40% 적용 | 투명도 전/후 비교 |
+|---|---|---|
+| ![4x4 슬림](preview/full_4x4_slim_preview.png) | ![투명도 40%](preview/transparency_40_preview.png) | ![전후 비교](preview/transparency_before_after.png) |
 
 ## 개인정보
 - 수집·저장하는 개인정보 없음. 계좌·보유수량·이메일·전화번호·위치 접근 없음.

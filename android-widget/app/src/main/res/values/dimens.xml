@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="widget_row_height">64dp</dimen>
+    <!-- v1.1 초슬림: 22종목 11줄이 4×4 위젯 1화면에 스크롤 없이 들어가는 높이 -->
+    <dimen name="widget_row_height">50dp</dimen>
+    <dimen name="widget_signals_height">42dp</dimen>
+    <dimen name="widget_padding">4dp</dimen>
+    <dimen name="widget_header_height">18dp</dimen>
 </resources>
