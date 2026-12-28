@@ -148,9 +148,10 @@
     "source": "yahoo",
     "symbol": "IONQ",
     "unit": "$",
-    "stop": 28.5,
+    "target": 34.0,
+    "stop": 28.0,
     "wave_mode": "trend",
-    "wave_note": "고 +9.89% vs 저 +7.05% (평균은 trend이나 승률 고 38.8% vs 저 64.1%로 변동성 큼)"
+    "wave_note": "고 +9.89% vs 저 +7.05% (평균은 trend이나 승률 고 38.8% vs 저 64.1%로 변동성 큼) · 3색 기준: 손절 $28 / 확정이익 $34 / 돌파선 $35"
   },
   {
     "key": "ANT",
