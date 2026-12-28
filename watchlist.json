@@ -15,6 +15,7 @@
     "source": "upbit",
     "symbol": "KRW-AVAX",
     "unit": "원",
+    "target": 8000.0,
     "stop": 7600.0,
     "wave_mode": "trend",
     "wave_note": "고 +8.82%(48.9%) vs 저 -5.58%(27.3%) · 2022-02~ 1,783봉, 이탈=칼날"
@@ -44,6 +45,7 @@
     "source": "yahoo",
     "symbol": "NVDA",
     "unit": "$",
+    "target": 164.0,
     "stop": 121.0,
     "wave_mode": "reversion",
     "wave_note": "고 +3.44%(61.0%) vs 저 +4.95%(69.8%)"
@@ -54,6 +56,7 @@
     "source": "yahoo",
     "symbol": "005930.KS",
     "unit": "원",
+    "target": 230000.0,
     "stop": 165600.0,
     "wave_mode": "trend",
     "wave_note": "고 +2.82%(62.8%) vs 저 +1.35%(52.5%)"
@@ -64,6 +67,7 @@
     "source": "yahoo",
     "symbol": "005935.KS",
     "unit": "원",
+    "target": 175000.0,
     "stop": 141800.0,
     "wave_mode": "reversion",
     "wave_note": "고 +2.48% vs 저 +2.86% (차이 미세)"
@@ -133,6 +137,8 @@
     "symbol": "SOXS",
     "unit": "$",
     "alert_pct_below": -5.0,
+    "target": 42.0,
+    "stop": 35.0,
     "wave_mode": "reversion",
     "wave_note": "3배 인버스 감쇠(기준선 20봉 -8.19%). 고 -19.19%(19.7%) vs 저 -4.34% · SOXS 급등=SOX 공포극단→되돌림"
   },
@@ -157,28 +163,6 @@
     "wave_note": "상장 초기(2026-11-19~, 25봉) 표본 부족 → 하위호환 기본값"
   },
   {
-    "key": "PHARMA_RESEARCH",
-    "name": "파마리서치 (214450)",
-    "source": "yahoo",
-    "symbol": "214450.KQ",
-    "unit": "원",
-    "target": 258000.0,
-    "stop": 214000.0,
-    "wave_mode": "reversion",
-    "wave_note": "고 +0.92%(57.6%) vs 저 +3.50%(55.6%)"
-  },
-  {
-    "key": "YUHAN",
-    "name": "유한양행 (000100)",
-    "source": "yahoo",
-    "symbol": "000100.KS",
-    "unit": "원",
-    "target": 78500.0,
-    "stop": 73000.0,
-    "wave_mode": "reversion",
-    "wave_note": "고 -0.10%(41.9%) vs 저 +5.59%(65.6%)"
-  },
-  {
     "key": "KBANK",
     "name": "케이뱅크 (279570)",
     "source": "yahoo",
@@ -195,18 +179,40 @@
     "source": "yahoo",
     "symbol": "114800.KS",
     "unit": "원",
+    "target": 1295.0,
+    "stop": 1150.0,
     "wave_mode": "trend",
     "wave_note": "인버스 ETF(기준선 20봉 -1.18%). 고 -0.66% vs 저 -2.10% · 인버스 상단 돌파=KOSPI 약세 지속"
   },
   {
-    "key": "TTC",
-    "name": "토로 (TTC)",
+    "key": "EXC",
+    "name": "엑셀론 (EXC)",
     "source": "yahoo",
-    "symbol": "TTC",
+    "symbol": "EXC",
     "unit": "$",
-    "target": 99.0,
-    "stop": 84.5,
-    "wave_mode": "trend",
-    "wave_note": "고 +0.06% vs 저 +0.05% (웨이브 엣지 사실상 없음, 기준선 +0.66%)"
+    "wave_mode": "reversion",
+    "wave_note": "미국 유틸리티 방어주"
+  },
+  {
+    "key": "APR",
+    "name": "에이피알 (278470)",
+    "source": "yahoo",
+    "symbol": "278470.KS",
+    "unit": "원",
+    "target": 295000.0,
+    "stop": 270000.0,
+    "wave_mode": "reversion",
+    "wave_note": "3색 기준: 손절 270k / 확정이익 295k / 돌파선 320k"
+  },
+  {
+    "key": "LASERCELL",
+    "name": "레이저쎌 (412350)",
+    "source": "yahoo",
+    "symbol": "412350.KQ",
+    "unit": "원",
+    "target": 4100.0,
+    "stop": 3500.0,
+    "wave_mode": "reversion",
+    "wave_note": "반등 정리 목표 4,100원 / 손절 3,500원"
   }
 ]
