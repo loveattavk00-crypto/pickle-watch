@@ -215,5 +215,14 @@
     "stop": 3500.0,
     "wave_mode": "reversion",
     "wave_note": "반등 정리 목표 4,100원 / 손절 3,500원"
+  },
+  {
+    "key": "LS_ELECTRIC",
+    "name": "LS ELECTRIC (010120)",
+    "source": "yahoo",
+    "symbol": "010120.KS",
+    "unit": "원",
+    "wave_mode": "reversion",
+    "wave_note": "전력기기/데이터센터 수혜주"
   }
 ]
