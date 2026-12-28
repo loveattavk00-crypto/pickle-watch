@@ -86,10 +86,11 @@ button { font-family: inherit; }
   background: #0a1224; border: 1px solid #1b2947; border-radius: 9px;
   padding: 4px 6px 4px; min-width: 0;
   display: flex; flex-direction: column; gap: 1px;
+  transition: box-shadow .5s ease, border-color .5s ease;
 }
-.sig.st-green { border-color: rgba(47, 210, 122, .45); }
-.sig.st-yellow { border-color: rgba(245, 197, 66, .55); }
-.sig.st-red { border-color: rgba(255, 77, 94, .7); background: linear-gradient(180deg, #2a1019, #130c14); }
+.sig.st-green { border-color: rgba(47, 210, 122, .9); box-shadow: inset 0 0 0 100px rgba(47, 210, 122, .10); }
+.sig.st-yellow { border-color: #f5c542; box-shadow: inset 0 0 0 100px rgba(245, 197, 66, .11); }
+.sig.st-red { border-color: #ff4d5e; box-shadow: inset 0 0 0 100px rgba(255, 77, 94, .15), 0 0 10px rgba(255, 77, 94, .32); }
 .sig-top { display: flex; justify-content: space-between; align-items: center; gap: 2px; height: 13px; white-space: nowrap; }
 .sig-name { font-size: 10px; font-weight: 800; color: #a9bdde; overflow: hidden; text-overflow: ellipsis; }
 .sig-state { font-size: 9.5px; font-weight: 800; flex: 0 0 auto; }
@@ -100,16 +101,22 @@ button { font-family: inherit; }
 .sig-val-row { display: flex; align-items: baseline; gap: 4px; height: 20px; white-space: nowrap; }
 .sig-val { font-family: var(--mono); font-size: 17.5px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: #f6f9ff; font-variant-numeric: tabular-nums; }
 .sig-chg { font-size: 9.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.sig-bar { position: relative; height: 11px; margin-top: 1px; }
-.sig-track { position: absolute; left: 2px; right: 2px; top: 2px; height: 7px; border-radius: 4px; display: flex; overflow: hidden; }
-.sig-track i { display: block; height: 100%; }
-.sig-track .z1 { width: 50%; background: #1aa35e; }
-.sig-track .z2 { width: 30%; background: #d9ad1d; }
-.sig-track .z3 { width: 20%; background: #e24253; }
+.sig-bar { position: relative; height: 11px; margin: 1px 2px 0; }
+.sig-track { position: absolute; left: 0; right: 0; top: 2px; height: 7px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, .12); }
+.sig-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: 4px; background: #f1f5f9; transition: width .5s ease; }
+.sig-grid, .sig-gridcut { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.sig-grid .gl { position: absolute; top: 0; height: 100%; width: 2px; transform: translateX(-50%); background: rgba(255, 255, 255, .22); }
+.sig-grid .gl.g50 { background: rgba(255, 255, 255, .45); }
+.sig-gridcut { transition: clip-path .5s ease; }
+.sig-gridcut .gl { position: absolute; top: 0; height: 100%; width: 2px; transform: translateX(-50%); background: rgba(7, 12, 23, .42); }
+.sig-gridcut .gl.g50 { background: rgba(7, 12, 23, .62); }
+.sig-tick { position: absolute; top: 1.5px; width: 2px; height: 8px; border-radius: 1px; transform: translateX(-50%); }
+.sig-tick.t1 { background: #f5c542; }
+.sig-tick.t2 { background: #ff4d5e; }
 .sig-mark {
   position: absolute; top: 0; width: 4px; height: 11px; margin-left: -2px; left: 0;
   border-radius: 2px; background: #fff;
-  box-shadow: 0 0 0 1.5px #050913, 0 0 6px rgba(255, 255, 255, .8);
+  box-shadow: 0 0 0 1.5px #050913, 0 0 6px rgba(255, 255, 255, .85);
   transition: left .5s ease;
 }
 .sig-sub { font-size: 8.5px; color: #7f95ba; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
@@ -147,14 +154,16 @@ button { font-family: inherit; }
   border: 1px solid #1a2946; border-radius: 8px;
   padding: 3px 6px 3px; min-width: 0; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
+  transition: box-shadow .5s ease, border-color .5s ease;
 }
-.gcell.st-near { border-color: rgba(245, 197, 66, .5); }
-.gcell.st-safe { border-color: rgba(47, 210, 122, .55); }
-.gcell.st-hot { border-color: rgba(56, 189, 248, .8); box-shadow: inset 0 0 12px rgba(56, 189, 248, .14); }
-.gcell.st-danger { border-color: rgba(255, 77, 94, .85); background: linear-gradient(180deg, #2a1019, #150b14); animation: redpulse 2s ease-in-out infinite; }
+/* 전광판: 40~80% 중립은 기본 어두운 판, 터진 칸만 신호등 색으로 */
+.gcell.st-amber { border-color: rgba(245, 197, 66, .9); box-shadow: inset 0 0 0 100px rgba(245, 197, 66, .09), 0 0 0 1px rgba(245, 197, 66, .22); }
+.gcell.st-red { border-color: #ff4d5e; box-shadow: inset 0 0 0 100px rgba(255, 77, 94, .14), 0 0 0 1px rgba(255, 77, 94, .45), 0 0 8px rgba(255, 77, 94, .22); animation: redpulse 2s ease-in-out infinite; }
+.gcell.st-green { border-color: #2fd27a; box-shadow: inset 0 0 0 100px rgba(47, 210, 122, .13), 0 0 0 1px rgba(47, 210, 122, .42), 0 0 8px rgba(47, 210, 122, .18); }
+.gcell.st-blue { border-color: #38bdf8; box-shadow: inset 0 0 0 100px rgba(56, 189, 248, .14), 0 0 0 1px rgba(56, 189, 248, .45), 0 0 10px rgba(56, 189, 248, .22); }
 @keyframes redpulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0); }
-  50% { box-shadow: 0 0 8px 0 rgba(255, 77, 94, .45); }
+  0%, 100% { box-shadow: inset 0 0 0 100px rgba(255, 77, 94, .14), 0 0 0 1px rgba(255, 77, 94, .42), 0 0 5px rgba(255, 77, 94, .14); }
+  50% { box-shadow: inset 0 0 0 100px rgba(255, 77, 94, .14), 0 0 0 1px rgba(255, 77, 94, .55), 0 0 14px rgba(255, 77, 94, .45); }
 }
 .g-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; height: 16px; }
 .g-name { font-size: 12px; font-weight: 800; color: #dbe7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -164,22 +173,30 @@ button { font-family: inherit; }
 .g-price { font-family: var(--mono); font-size: 11px; font-weight: 700; color: #e6eeff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: tabular-nums; }
 .g-chg { font-size: 10px; font-weight: 800; white-space: nowrap; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .up { color: var(--up); } .down { color: var(--down); } .flat { color: #8fa3c8; }
-.c-stop { color: #ff6b78; } .c-low { color: #ff9d6b; } .c-mid { color: #f5c542; }
-.c-good { color: #5ee592; } .c-brk { color: #4fd8ff; } .c-auto { color: #9cc7ff; } .c-wait { color: #7f93b8; }
+.c-stop { color: #ff8a96; } .c-mid { color: #ffd75e; }
+.c-good { color: #5ee592; } .c-brk { color: #4fd8ff; } .c-auto { color: #cfe0ff; }
+.c-neutral { color: #f1f5f9; } .c-wait { color: #7f93b8; }
 
+/* 게이지 막대 = 깔끔한 흰색 통일 (트랙 어두운 회색 + 흰 채움 + 흰 마커, 경계 틱만 색 구분) */
 .gb { position: relative; height: 14px; flex: 0 0 auto; }
 .gb-inner { position: absolute; left: 3px; right: 3px; top: 0; height: 14px; }
-.gb-track { position: absolute; left: 0; right: 0; top: 3.5px; height: 7px; border-radius: 4px; overflow: hidden; background: #182947; }
-.gb-seg { position: absolute; top: 0; height: 100%; }
-.gb-sep { position: absolute; top: 0; height: 100%; width: 0; border-left: 1px dashed rgba(255, 255, 255, .38); }
-.gb-tick { position: absolute; top: 1px; height: 12px; width: 2px; border-radius: 1px; transform: translateX(-50%); }
-.gb-tick.t-stop { background: #ff4d5e; box-shadow: 0 0 4px rgba(255, 77, 94, .85); }
-.gb-tick.t-target { background: #2fd27a; box-shadow: 0 0 4px rgba(47, 210, 122, .85); }
-.gb-tick.t-brk { background: #38bdf8; box-shadow: 0 0 5px rgba(56, 189, 248, .95); }
-.gb-mark { position: absolute; top: 0; width: 4px; height: 14px; border-radius: 2px; background: #fff; transform: translateX(-50%); box-shadow: 0 0 0 1.5px #060b16, 0 0 6px rgba(255, 255, 255, .75); transition: left .45s ease; }
-.gb-mark.m-stop { background: #ff6b78; }
-.gb-mark.m-target { background: #5ee592; }
-.gb-mark.m-brk { background: #4fd8ff; }
+.gb-track { position: absolute; left: 0; right: 0; top: 3.5px; height: 7px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, .12); }
+.gb-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: 4px; background: #f1f5f9; transition: width .45s ease; }
+/* 4등분 눈금선: 트랙(어두운 부분)은 밝은 반투명 선, 흰 채움 바 위는 어두운 반투명 컷(clip-path로 채움 영역만) */
+.gb-grid, .gb-gridcut { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.gb-grid .gl, .gb-gridcut .gl { position: absolute; top: 0; height: 100%; width: 2px; transform: translateX(-50%); }
+.gb-grid .gl { background: rgba(255, 255, 255, .22); }
+.gb-grid .gl.g50 { background: rgba(255, 255, 255, .45); }
+.gb-gridcut { transition: clip-path .45s ease; }
+.gb-gridcut .gl { background: rgba(7, 12, 23, .40); }
+.gb-gridcut .gl.g50 { background: rgba(7, 12, 23, .62); }
+.gb-tick { position: absolute; top: 3px; height: 8px; width: 2px; border-radius: 1px; transform: translateX(-50%); }
+.gb-tick.t-stop { background: #ff4d5e; box-shadow: 0 0 3px rgba(255, 77, 94, .7); }
+.gb-tick.t-target { background: #2fd27a; box-shadow: 0 0 3px rgba(47, 210, 122, .7); }
+.gb-tick.t-brk { background: #38bdf8; box-shadow: 0 0 3px rgba(56, 189, 248, .8); }
+.gb-mark { position: absolute; top: 0; width: 4px; height: 14px; border-radius: 2px; background: #fff; transform: translateX(-50%); box-shadow: 0 0 0 1.5px #060b16, 0 0 6px rgba(255, 255, 255, .85); transition: left .45s ease; }
+.lg-tick { display: inline-block; width: 2px; height: 8px; border-radius: 1px; vertical-align: -1px; margin-right: 1px; }
+.lg-tick.r { background: #ff4d5e; } .lg-tick.g { background: #2fd27a; } .lg-tick.c { background: #38bdf8; }
 
 /* ---------- 하단 ---------- */
 .foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 1px; padding: 0 2px; }
@@ -304,11 +321,11 @@ button { font-family: inherit; }
 
   <section class="watch" aria-label="전 종목 게이지">
     <div class="watch-head">
-      <span class="sec-title">전 종목 위치 <span class="mut">0~100%</span></span>
+      <span class="sec-title">전 종목 전광판 <span class="mut">0~100%</span></span>
       <span class="watch-legend">
-        <i class="dot r"></i>손절 0
-        <i class="dot g"></i>목표 100
-        <i class="dot c"></i>돌파
+        <i class="lg-tick r"></i>손절 0
+        <i class="lg-tick g"></i>목표 100
+        <i class="lg-tick c"></i>돌파선
       </span>
     </div>
     <div id="gaugeGrid" class="gauge-grid"></div>
@@ -505,7 +522,12 @@ button { font-family: inherit; }
         '<span class="sig-state" id="sigState_' + s.key + '">⚪ 대기</span></div>' +
         '<div class="sig-val-row"><span class="sig-val" id="sigVal_' + s.key + '">–</span>' +
         '<span class="sig-chg flat" id="sigChg_' + s.key + '"></span></div>' +
-        '<div class="sig-bar"><div class="sig-track"><i class="z1"></i><i class="z2"></i><i class="z3"></i></div>' +
+        '<div class="sig-bar"><div class="sig-track">' +
+        '<i class="sig-grid"><i class="gl" style="left:25%"></i><i class="gl g50" style="left:50%"></i><i class="gl" style="left:75%"></i></i>' +
+        '<i class="sig-fill" id="sigFill_' + s.key + '" style="width:0%"></i>' +
+        '<i class="sig-gridcut" id="sigCut_' + s.key + '" style="clip-path:inset(0 100% 0 0)"><i class="gl" style="left:25%"></i><i class="gl g50" style="left:50%"></i><i class="gl" style="left:75%"></i></i>' +
+        '</div>' +
+        '<i class="sig-tick t1" style="left:50%"></i><i class="sig-tick t2" style="left:80%"></i>' +
         '<i class="sig-mark" id="sigMark_' + s.key + '" style="left:0%"></i></div>' +
         '<div class="sig-sub">' + s.sub + '</div>' +
       '</div>';
@@ -528,8 +550,13 @@ button { font-family: inherit; }
       var c = chgText(q ? q.pct : null);
       var chgEl = $('sigChg_' + s.key);
       if (chgEl) { chgEl.className = 'sig-chg ' + c.cls; chgEl.textContent = (v === null) ? '' : c.html.replace('▲ ', '▲').replace('▼ ', '▼'); }
+      var pos = (v === null) ? 0 : clamp(fearPos(v, s), 0, 100);
       var mark = $('sigMark_' + s.key);
-      if (mark) mark.style.left = (v === null ? 0 : fearPos(v, s)) + '%';
+      if (mark) mark.style.left = pos + '%';
+      var fill = $('sigFill_' + s.key);
+      if (fill) fill.style.width = pos + '%';
+      var cut = $('sigCut_' + s.key);
+      if (cut) cut.style.clipPath = 'inset(0 ' + (100 - pos).toFixed(1) + '% 0 0)';
     }
   }
 
@@ -615,19 +642,9 @@ button { font-family: inherit; }
     return out;
   }
 
-  function gaugeTrackHtml(m) {
-    if (m.mode === '3color') {
-      return '<i class="gb-seg" style="left:0;width:80%;background:linear-gradient(90deg,#ff4d5e 0%,#f5a742 30%,#e3d23a 58%,#2fd27a 100%)"></i>' +
-             '<i class="gb-seg" style="left:80%;width:20%;background:linear-gradient(90deg,rgba(47,210,122,.35),rgba(56,189,248,.8))"></i>' +
-             '<i class="gb-sep" style="left:80%"></i>';
-    }
-    if (m.mode === 'target' || m.mode === '2r') {
-      return '<i class="gb-seg" style="left:0;width:100%;background:linear-gradient(90deg,#ff4d5e 0%,#f5a742 30%,#e3d23a 58%,#2fd27a 100%)"></i>';
-    }
-    if (m.mode === 'break') {
-      return '<i class="gb-seg" style="left:0;width:100%;background:linear-gradient(90deg,#ff4d5e 0%,#f5a742 38%,#e3d23a 66%,#38bdf8 100%)"></i>';
-    }
-    return '<i class="gb-seg" style="left:0;width:100%;background:linear-gradient(90deg,#1b2f52 0%,#2b5b9e 55%,#4da3ff 100%)"></i>';
+  /* 게이지 막대: 모드와 상관없이 같은 흰색 채움 바 (색은 카드 전광판이 담당) */
+  function gaugeFillHtml(m) {
+    return '<i class="gb-fill" style="width:' + clamp(m.pos, 0, 100).toFixed(1) + '%"></i>';
   }
 
   function fmtPrice(v, unit, key) {
@@ -675,28 +692,35 @@ button { font-family: inherit; }
     var badge, pctCls, cellCls = '';
     var tag = '';
 
+    /* 전광판 신호등 규칙:
+       자동(목표·손절 없는 지수) = 기본 어두운 판 + 흰 바 (절대 빨/초로 튀지 않음)
+       실제 위험·기회 종목: <20% 빨강 · 20~40% 호박 · 40~80% 중립 · 80%+ 초록 · 돌파!/손절! = 하늘/빨강 */
     if (m.mode === 'auto') {
       badge = clamp(rp, 0, 100) + '%';
-      pctCls = 'c-auto'; tag = '자동';
+      pctCls = 'c-auto'; tag = '자동'; cellCls = '';
     } else if (m.mode === '2r') {
       badge = clamp(rp, 0, 100) + '%';
-      pctCls = 'c-auto'; tag = '2R';
+      pctCls = 'c-auto'; tag = '2R'; cellCls = '';
+      if (m.stop && m.price <= m.stop) { badge = '손절!'; pctCls = 'c-stop'; cellCls = 'st-red'; }
     } else if (m.stop && m.price <= m.stop) {
-      badge = '손절!'; pctCls = 'c-stop'; cellCls = 'st-danger';
+      badge = '손절!'; pctCls = 'c-stop'; cellCls = 'st-red';
     } else if (m.brk && m.price >= m.brk) {
-      badge = '돌파!'; pctCls = 'c-brk'; cellCls = 'st-hot';
+      badge = '돌파!'; pctCls = 'c-brk'; cellCls = 'st-blue';
     } else if (m.mode === 'break') {
+      tag = '자동';
       badge = clamp(rp, 0, 100) + '%';
-      pctCls = 'c-auto'; tag = '자동';
-      if (rp >= 85) cellCls = 'st-hot';
-      else if (rp < 20) cellCls = 'st-near';
+      if (rp < 20) { pctCls = 'c-stop'; cellCls = 'st-red'; }
+      else if (rp < 40) { pctCls = 'c-mid'; cellCls = 'st-amber'; }
+      else if (rp >= 80) { pctCls = 'c-good'; cellCls = 'st-green'; }
+      else { pctCls = 'c-auto'; cellCls = ''; }
     } else if (m.pct >= 100) {
-      badge = (m.brk ? '100%↑' : '목표✓'); pctCls = 'c-brk'; cellCls = 'st-safe';
+      badge = (m.brk ? '100%↑' : '목표✓'); pctCls = 'c-good'; cellCls = 'st-green';
     } else {
       badge = clamp(rp, 0, 100) + '%';
-      if (rp < 20) { pctCls = 'c-low'; cellCls = 'st-near'; }
-      else if (rp < 45) { pctCls = 'c-mid'; }
-      else { pctCls = 'c-good'; if (rp >= 80) cellCls = 'st-safe'; }
+      if (rp < 20) { pctCls = 'c-stop'; cellCls = 'st-red'; }
+      else if (rp < 40) { pctCls = 'c-mid'; cellCls = 'st-amber'; }
+      else if (rp >= 80) { pctCls = 'c-good'; cellCls = 'st-green'; }
+      else { pctCls = 'c-neutral'; cellCls = ''; }
     }
 
     if (/^UPBIT_/.test(item.key) && q.src === 'Bithumb') tag = 'Bithumb';
@@ -706,27 +730,33 @@ button { font-family: inherit; }
       ticks += '<i class="gb-tick t-stop" style="left:' + clamp(m.stopPos, 0, 100).toFixed(1) + '%"></i>';
     }
     if (m.targetPos !== null && typeof m.targetPos !== 'undefined') {
-      ticks += '<i class="gb-tick t-target" style="left:' + m.targetPos + '%"></i>';
+      ticks += '<i class="gb-tick t-target" style="left:' + clamp(m.targetPos, 0, 100).toFixed(1) + '%"></i>';
     }
     if (m.brkPos !== null && typeof m.brkPos !== 'undefined') {
       ticks += '<i class="gb-tick t-brk" style="left:' + clamp(m.brkPos, 0, 100).toFixed(1) + '%"></i>';
     }
-    var markCls = '';
-    if (cellCls === 'st-danger') markCls = ' m-stop';
-    else if (m.brk && m.price >= m.brk) markCls = ' m-brk';
-    else if (m.pct >= 100) markCls = ' m-target';
 
     var c = chgText(q.pct);
     cell.className = 'gcell' + (cellCls ? ' ' + cellCls : '');
+    /* 4등분 눈금: 돌파선 확장(3색) 게이지는 목표 0~80% 구간을 20·40·60%로 4등분 */
+    var g1 = (m.mode === '3color') ? 20 : 25;
+    var g2 = (m.mode === '3color') ? 40 : 50;
+    var g3 = (m.mode === '3color') ? 60 : 75;
+    var gridHtml = '<i class="gl" style="left:' + g1 + '%"></i><i class="gl g50" style="left:' + g2 + '%"></i><i class="gl" style="left:' + g3 + '%"></i>';
+    var fillPct = clamp(m.pos, 0, 100);
     cell.innerHTML =
       '<div class="g-top"><span class="g-name">' + escapeHtml(name) + (tag ? '<em class="g-tag">' + tag + '</em>' : '') + '</span>' +
       '<span class="g-pct ' + pctCls + '">' + escapeHtml(badge) + '</span></div>' +
       '<div class="g-mid"><span class="g-price">' + escapeHtml(fmtPrice(q.price, item.unit, item.key)) + '</span>' +
       '<span class="g-chg ' + c.cls + '">' + escapeHtml(c.html) + '</span></div>' +
       '<div class="gb"><div class="gb-inner">' +
-        '<div class="gb-track">' + gaugeTrackHtml(m) + '</div>' +
+        '<div class="gb-track">' +
+          '<i class="gb-grid">' + gridHtml + '</i>' +
+          gaugeFillHtml(m) +
+          '<i class="gb-gridcut" style="clip-path:inset(0 ' + (100 - fillPct).toFixed(1) + '% 0 0)">' + gridHtml + '</i>' +
+        '</div>' +
         ticks +
-        '<i class="gb-mark' + markCls + '" style="left:' + m.pos.toFixed(1) + '%"></i>' +
+        '<i class="gb-mark" style="left:' + m.pos.toFixed(1) + '%"></i>' +
       '</div></div>';
   }
 
