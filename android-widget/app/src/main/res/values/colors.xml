@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_app">#070c17</color>
+    <color name="text_primary">#eaf1ff</color>
+    <color name="text_muted">#8ea3c7</color>
+    <color name="accent">#38bdf8</color>
+    <color name="ic_launcher_bg">#070c17</color>
+    <color name="btn_bg">#16284c</color>
+    <color name="btn_line">#2f4c80</color>
+    <color name="btn_pressed">#223d6f</color>
+    <color name="btn_primary_bg">#1e3a8a</color>
+    <color name="btn_primary_line">#3b82f6</color>
+    <color name="btn_primary_pressed">#274bb0</color>
+</resources>

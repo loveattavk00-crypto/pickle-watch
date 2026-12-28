@@ -1,0 +1,94 @@
+# DicleWidget — Dicle 상황판 안드로이드 네이티브 위젯
+
+`Dicle 상황판` v5 웹앱(`https://loveattavk00-crypto.github.io/pickle-watch/`)의 디자인·계산식을
+안드로이드 순정 위젯으로 옮긴 Kotlin 프로젝트입니다. **외부 광고·추적·계정 연동 없음, 개인정보 0건.**
+
+## 위젯 2종
+
+| 위젯 | 크기 | 구성 |
+|---|---|---|
+| **Dicle 4×2 컴팩트** | 4×2 | 상단 1줄 3대 신호등(VIX · VKOSPI · BTC DVOL) + 위험/경계/목표 근접 우선 핵심 4종목 2×2 + 우상단 [↻] + 마지막 갱신 시각 |
+| **Dicle 4×4 전광판** | 4×4 | 상단 1줄 3대 신호등 + 전 종목 2열 전광판(스크롤 ListView, 2종목/행) + 우상단 [↻] + 마지막 갱신 시각 + 탭하면 Dicle 상황판 웹앱 열기 |
+
+### 디자인 (Dicle 상황판 v5와 100% 통일)
+- 🔴 `<20%` / `손절!` — 배경 `#991b1b` · 테두리 `#f87171`
+- 🧡 `20~40%` (RED-ORG) — 배경 `#d9461a` · 테두리 `#fda47a`
+- 🟢 `80%+` / `목표✓` — 배경 `#166534` · 테두리 `#4ade80`
+- 🩵 `돌파!` — 배경 `#075985` · 테두리 `#38bdf8`
+- ⚪ `40~80%` / `자동` / `2R` — 배경 `#131c2e` · 테두리 `#273449`
+- 게이지 바는 Canvas Bitmap으로 직접 그립니다: 어두운 트랙 + 흰색 `#f1f5f9` 채움 +
+  25·50·75% 4등분 눈금(흰 바 위 어두운 컷, 3색 확장 게이지는 20·40·60%) +
+  🔴/🟢/🩵 경계 틱 + **형광 노랑 `#ffe600` 핀 + 검정 1px 외곽선**.
+
+## 데이터 (모두 공개 데이터)
+- `watchlist.json` · `levels.json` — GitHub `loveattavk00-crypto/pickle-watch` `main`
+- CNBC quote 웹서비스 — `.VIX`, `.KSVKOSPI`, `.KS11`, `.SOX`, 미국주식, 금, 원/달러, 미 10년물
+- Upbit 공개 API (실패 시 Bithumb 보조) — `KRW-BTC`, `KRW-AVAX`
+- Deribit 공개 API — `BTC DVOL`
+- TradingView 공개 스캐너 — 한국주식 8종목 (`KRX:005930` 등)
+- 마지막 정상 스냅샷은 `SharedPreferences`에 캐싱 → 오프라인/일시 오류에도 빈 화면 없음.
+  첫 실행 오프라인용 기본 목록은 `app/src/main/assets/default_*.json`에 내장.
+- 갱신: `WorkManager` 15분 주기(네트워크 연결 시) + `android:updatePeriodMillis="1800000"` +
+  위젯 [↻] 즉시 갱신.
+
+## GitHub Actions로 APK 빌드 (1회 붙여넣기)
+
+GitHub App 토큰에는 `workflows` 권한이 없어 `.github/workflows/`에 직접 푸시하지 않았습니다.
+`android-widget/BUILD_WORKFLOW_TEMPLATE.yml` 내용을 그대로 복사해 GitHub 웹에서
+`.github/workflows/build-apk.yml` 파일로 1회 만드시면 됩니다.
+
+1. GitHub 저장소 → **Add file → Create new file**
+2. 파일 이름: `.github/workflows/build-apk.yml`
+3. `android-widget/BUILD_WORKFLOW_TEMPLATE.yml` 내용을 붙여 넣고 **Commit changes**
+4. **Actions** 탭 → `Build DicleWidget APK` 실행 완료(~3분) 확인
+5. **Releases** 페이지에서 최신 `DicleWidget APK (build #N)` → `app-debug.apk` 다운로드 → 폰에서 설치
+   (또는 Actions 실행 화면 하단 **Artifacts → DicleWidget-debug-apk.zip** → 압축 풀기)
+
+## 로컬 빌드
+
+```bash
+cd android-widget
+./gradlew assembleDebug        # 또는 gradle assembleDebug
+# 결과: app/build/outputs/apk/debug/app-debug.apk
+```
+요구 환경: JDK 17, Android SDK platform 35 + build-tools 35.0.0, Gradle 8.9.
+
+## 프로젝트 구조
+
+```
+android-widget/
+├─ settings.gradle.kts · build.gradle.kts · gradle.properties
+├─ gradle/wrapper/ (Gradle 8.9) · gradlew · gradlew.bat
+├─ BUILD_WORKFLOW_TEMPLATE.yml   ← .github/workflows/build-apk.yml 로 붙여넣을 내용
+└─ app/src/main/
+   ├─ AndroidManifest.xml
+   ├─ assets/default_watchlist.json · default_levels.json   (첫 실행 오프라인 기본값)
+   ├─ java/com/dicle/widget/
+   │  ├─ MainActivity.kt            (위젯 추가·새로고침·상태 표시)
+   │  ├─ data/Models.kt
+   │  ├─ data/GaugeMath.kt          (index.html 게이지·신호등 계산식 포팅)
+   │  ├─ data/QuoteFetcher.kt       (CNBC · Upbit/Bithumb · TradingView · Deribit)
+   │  ├─ data/RefreshEngine.kt      (병렬 수집 + 캐시 병합)
+   │  ├─ data/SnapshotStore.kt      (SharedPreferences 스냅샷 캐시)
+   │  ├─ work/RefreshWorker.kt · RefreshScheduler.kt  (WorkManager 15분)
+   │  └─ widget/
+   │     ├─ WidgetModels.kt         (GaugeView · SignalView · 컴팩트 4종목 선정)
+   │     ├─ WidgetRenderer.kt       (v5 디자인 Bitmap 렌더러)
+   │     ├─ WidgetUpdater.kt        (RemoteViews 조립 · PendingIntent)
+   │     ├─ WidgetProviders.kt      (4×2/4×4 AppWidgetProvider)
+   │     ├─ DicleFullWidgetService.kt (전광판 스크롤 2열 ListView)
+   │     └─ WidgetActionReceiver.kt ([↻] 즉시 갱신)
+   └─ res/ (layout · drawable · values · xml · mipmap)
+```
+
+## 디자인 미리보기
+
+실제 `WidgetRenderer`(Canvas Bitmap)로 렌더링한 미리보기 이미지입니다.
+
+| 4×2 컴팩트 | 3대 신호등 | 전광판 카드 한 줄 |
+|---|---|---|
+| ![컴팩트](preview/compact_4x2_preview.png) | ![신호등](preview/signals_preview.png) | ![카드](preview/full_card_row_preview.png) |
+
+## 개인정보
+- 수집·저장하는 개인정보 없음. 계좌·보유수량·이메일·전화번호·위치 접근 없음.
+- 인터넷 권한은 공개 시세 조회에만 사용합니다.

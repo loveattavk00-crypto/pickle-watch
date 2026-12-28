@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DicleWidget</string>
+    <string name="widget_title">Dicle 상황판</string>
+    <string name="widget_compact_label">Dicle 4×2 컴팩트</string>
+    <string name="widget_full_label">Dicle 4×4 전광판</string>
+    <string name="widget_compact_desc">3대 신호등과 핵심 4종목 위젯</string>
+    <string name="widget_full_desc">3대 신호등과 전 종목 전광판 위젯</string>
+    <string name="widget_signals_desc">3대 신호등 VIX · VKOSPI · BTC DVOL</string>
+    <string name="widget_refresh_symbol">↻</string>
+    <string name="widget_refresh_desc">지금 새로고침</string>
+    <string name="widget_updated_placeholder">불러오는 중…</string>
+    <string name="widget_empty_text">불러오는 중…</string>
+
+    <string name="main_subtitle">Dicle 상황판 안드로이드 네이티브 위젯</string>
+    <string name="main_status_title">현재 상태</string>
+    <string name="main_btn_add_compact">4×2 컴팩트 위젯 추가</string>
+    <string name="main_btn_add_full">4×4 전광판 위젯 추가</string>
+    <string name="main_btn_refresh">지금 새로고침</string>
+    <string name="main_btn_open_web">Dicle 상황판 웹 열기</string>
+    <string name="main_guide">• 홈 화면을 길게 눌러 [위젯]에서도 두 위젯을 찾을 수 있습니다.\n• 위젯은 15분마다 자동으로 시세를 갱신하고, 우상단 [↻]를 누르면 즉시 갱신합니다.\n• 오프라인이나 일시 오류에는 마지막 정상 데이터를 그대로 보여 줍니다.\n• 4×4 전광판은 탭하면 Dicle 상황판 웹앱이 열리고, 종목 목록은 위아래로 스크롤할 수 있습니다.\n• 공개 시세만 사용하며 계좌·보유수량 같은 개인정보는 수집하거나 저장하지 않습니다.</string>
+    <string name="toast_refresh_started">새로고침 시작…</string>
+    <string name="toast_refresh_running">갱신 중…</string>
+    <string name="toast_pin_unavailable">홈 화면을 길게 눌러 [위젯]에서 DicleWidget을 선택하세요.</string>
+    <string name="toast_pin_requested">위젯 배치 창을 열었습니다.</string>
+    <string name="toast_pin_failed">위젯 배치 창을 열지 못했습니다. 홈 화면 위젯 목록에서 추가하세요.</string>
+    <string name="status_loading">불러오는 중…</string>
+</resources>

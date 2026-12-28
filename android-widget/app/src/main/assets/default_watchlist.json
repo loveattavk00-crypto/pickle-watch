@@ -1,0 +1,230 @@
+[
+  {
+    "key": "UPBIT_BTC",
+    "name": "비트코인 (업비트)",
+    "source": "upbit",
+    "symbol": "KRW-BTC",
+    "unit": "원",
+    "stop": 59500000.0,
+    "wave_mode": "trend",
+    "wave_note": "고≥100 20봉 +5.74%(승55.7%) vs 저≤0 -0.84%(42.2%) · 2017-09~ 3,380봉"
+  },
+  {
+    "key": "UPBIT_AVAX",
+    "name": "아발란체 (업비트)",
+    "source": "upbit",
+    "symbol": "KRW-AVAX",
+    "unit": "원",
+    "target": 8000.0,
+    "stop": 7000.0,
+    "wave_mode": "trend",
+    "wave_note": "고 +8.82%(48.9%) vs 저 -5.58%(27.3%) · 2022-02~ 1,783봉, 이탈=칼날 · 3색 기준: 손절 7,000원 / 확정이익 8,000원 / 돌파선 8,500원"
+  },
+  {
+    "key": "VIX",
+    "name": "미국 VIX (공포지수)",
+    "source": "yahoo",
+    "symbol": "^VIX",
+    "unit": "",
+    "invert_wave": true,
+    "wave_mode": "reversion",
+    "wave_note": "invert_wave 반전표시 기준: 표시≥100(VIX바닥=안심극단)=과열, 표시≤0(공포극단)→VIX 20봉 -9.24%(승25.2%)·S&P +1.40% 되돌림"
+  },
+  {
+    "key": "TNX",
+    "name": "미국 10년물 금리 (^TNX)",
+    "source": "yahoo",
+    "symbol": "^TNX",
+    "unit": "%",
+    "wave_mode": "reversion",
+    "wave_note": "금리 상단(≥100)=과열·주식/배당/코인 악재(이후 S&P 20봉 +0.75%, KOSPI 승률 44.9%). 10봉 고 +0.32% vs 저 +1.99%, 20봉 +1.56% vs +1.22%(평균은 미세 trend, 되돌림 우위)"
+  },
+  {
+    "key": "NVDA",
+    "name": "엔비디아 (NVDA)",
+    "source": "yahoo",
+    "symbol": "NVDA",
+    "unit": "$",
+    "target": 164.0,
+    "stop": 121.0,
+    "wave_mode": "reversion",
+    "wave_note": "고 +3.44%(61.0%) vs 저 +4.95%(69.8%)"
+  },
+  {
+    "key": "SAMSUNG",
+    "name": "삼성전자 (005930)",
+    "source": "yahoo",
+    "symbol": "005930.KS",
+    "unit": "원",
+    "target": 230000.0,
+    "stop": 165600.0,
+    "wave_mode": "trend",
+    "wave_note": "고 +2.82%(62.8%) vs 저 +1.35%(52.5%)"
+  },
+  {
+    "key": "SAMSUNG_PREF",
+    "name": "삼성전자우 (005935)",
+    "source": "yahoo",
+    "symbol": "005935.KS",
+    "unit": "원",
+    "target": 175000.0,
+    "stop": 141800.0,
+    "wave_mode": "reversion",
+    "wave_note": "고 +2.48% vs 저 +2.86% (차이 미세)"
+  },
+  {
+    "key": "KOSPI",
+    "name": "코스피 (KOSPI)",
+    "source": "yahoo",
+    "symbol": "^KS11",
+    "unit": "",
+    "stop": 4870.0,
+    "wave_mode": "trend",
+    "wave_note": "고 +1.58%(55.7%) vs 저 +0.56%(57.9%)"
+  },
+  {
+    "key": "SOX",
+    "name": "필라델피아 반도체지수 (SOX)",
+    "source": "yahoo",
+    "symbol": "^SOX",
+    "unit": "",
+    "wave_mode": "reversion",
+    "wave_note": "고 +1.50%(56.0%) vs 저 +5.60%(승75.6%, 60봉 +14.24%/82.4%) · 반도체 급락 뒤 반등 강함"
+  },
+  {
+    "key": "GOLD",
+    "name": "금 선물 (GC=F)",
+    "source": "yahoo",
+    "symbol": "GC=F",
+    "unit": "$",
+    "wave_mode": "trend",
+    "wave_note": "고 +1.27% vs 저 +0.97% (차이 미세)"
+  },
+  {
+    "key": "USDKRW",
+    "name": "원/달러 환율",
+    "source": "yahoo",
+    "symbol": "KRW=X",
+    "unit": "원",
+    "wave_mode": "trend",
+    "wave_note": "고 +0.27% vs 저 -0.03% (엣지 미미)"
+  },
+  {
+    "key": "HYG",
+    "name": "하이일드 채권 ETF (HYG)",
+    "source": "yahoo",
+    "symbol": "HYG",
+    "unit": "$",
+    "alert_pct_below": -1.0,
+    "wave_mode": "reversion",
+    "wave_note": "신용 스트레스 감시용. 고 -0.15% vs 저 -0.09%(웨이브 엣지 미미) · 가격 하락=신용 위험, alert_pct_below -1%"
+  },
+  {
+    "key": "ALTEOGEN",
+    "name": "알테오젠 (196170)",
+    "source": "yahoo",
+    "symbol": "196170.KQ",
+    "unit": "원",
+    "target": 190000.0,
+    "stop": 167000.0,
+    "wave_mode": "reversion",
+    "wave_note": "고 +7.57%(51.1%) vs 저 +10.81%(76.6%) · 3색 기준: 손절 167k / 확정이익 190k / 돌파선 225k"
+  },
+  {
+    "key": "SOXS",
+    "name": "SOXS (반도체3배인버스)",
+    "source": "yahoo",
+    "symbol": "SOXS",
+    "unit": "$",
+    "alert_pct_below": -5.0,
+    "target": 42.0,
+    "stop": 35.0,
+    "wave_mode": "reversion",
+    "wave_note": "3배 인버스 감쇠(기준선 20봉 -8.19%). 고 -19.19%(19.7%) vs 저 -4.34% · SOXS 급등=SOX 공포극단→되돌림"
+  },
+  {
+    "key": "IONQ",
+    "name": "아이온큐 (IONQ)",
+    "source": "yahoo",
+    "symbol": "IONQ",
+    "unit": "$",
+    "target": 34.0,
+    "stop": 28.0,
+    "wave_mode": "trend",
+    "wave_note": "고 +9.89% vs 저 +7.05% (평균은 trend이나 승률 고 38.8% vs 저 64.1%로 변동성 큼) · 3색 기준: 손절 $28 / 확정이익 $34 / 돌파선 $35"
+  },
+  {
+    "key": "ANT",
+    "name": "앤트로픽 (ANT)",
+    "source": "yahoo",
+    "symbol": "ANT",
+    "unit": "$",
+    "stop": 120.0,
+    "wave_mode": "reversion",
+    "wave_note": "상장 초기(2026-11-19~, 25봉) 표본 부족 → 하위호환 기본값"
+  },
+  {
+    "key": "KBANK",
+    "name": "케이뱅크 (279570)",
+    "source": "yahoo",
+    "symbol": "279570.KS",
+    "unit": "원",
+    "target": 5070.0,
+    "stop": 4400.0,
+    "wave_mode": "reversion",
+    "wave_note": "상장 201봉(2026-03~), 이벤트 3/3회 소표본 → 고 -8.34% vs 저 -3.91%"
+  },
+  {
+    "key": "KODEX_INVERSE",
+    "name": "KODEX 인버스 (114800)",
+    "source": "yahoo",
+    "symbol": "114800.KS",
+    "unit": "원",
+    "target": 1295.0,
+    "stop": 1150.0,
+    "wave_mode": "trend",
+    "wave_note": "인버스 ETF(기준선 20봉 -1.18%). 고 -0.66% vs 저 -2.10% · 인버스 상단 돌파=KOSPI 약세 지속"
+  },
+  {
+    "key": "EXC",
+    "name": "엑셀론 (EXC)",
+    "source": "yahoo",
+    "symbol": "EXC",
+    "unit": "$",
+    "wave_mode": "reversion",
+    "wave_note": "미국 유틸리티 방어주"
+  },
+  {
+    "key": "APR",
+    "name": "에이피알 (278470)",
+    "source": "yahoo",
+    "symbol": "278470.KS",
+    "unit": "원",
+    "target": 295000.0,
+    "stop": 270000.0,
+    "wave_mode": "reversion",
+    "wave_note": "3색 기준: 손절 270k / 확정이익 295k / 돌파선 320k"
+  },
+  {
+    "key": "LASERCELL",
+    "name": "레이저쎌 (412350)",
+    "source": "yahoo",
+    "symbol": "412350.KQ",
+    "unit": "원",
+    "target": 4100.0,
+    "stop": 3500.0,
+    "wave_mode": "reversion",
+    "wave_note": "반등 정리 목표 4,100원 / 손절 3,500원"
+  },
+  {
+    "key": "LS_ELECTRIC",
+    "name": "LS ELECTRIC (010120)",
+    "source": "yahoo",
+    "symbol": "010120.KS",
+    "unit": "원",
+    "target": 174000.0,
+    "stop": 149000.0,
+    "wave_mode": "reversion",
+    "wave_note": "전력기기/데이터센터 수혜주 · 3색 기준: 손절 149k / 돌파선 160k / 확정이익 174k"
+  }
+]

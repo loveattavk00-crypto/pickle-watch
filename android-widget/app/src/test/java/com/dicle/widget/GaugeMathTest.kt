@@ -1,0 +1,128 @@
+package com.dicle.widget
+
+import com.dicle.widget.data.GaugeMath
+import com.dicle.widget.data.Levels
+import com.dicle.widget.data.Quote
+import com.dicle.widget.data.Snapshot
+import com.dicle.widget.data.WatchItem
+import com.dicle.widget.widget.GaugeView
+import com.dicle.widget.widget.WidgetModels
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GaugeMathTest {
+
+    private val levels = Levels(mapOf("UPBIT_AVAX" to 8500.0))
+
+    @Test
+    fun fearPosMatchesV5() {
+        val vix = GaugeMath.SIGNALS[0]
+        assertEquals(0.0, GaugeMath.fearPos(10.0, vix), 0.001)
+        assertEquals(50.0, GaugeMath.fearPos(20.0, vix), 0.001)
+        assertEquals(80.0, GaugeMath.fearPos(30.0, vix), 0.001)
+        assertEquals(100.0, GaugeMath.fearPos(45.0, vix), 0.001)
+    }
+
+    @Test
+    fun gaugeThreeColorExpandsAboveTarget() {
+        val item = WatchItem("X", "테스트", target = 200.0, stop = 100.0)
+        val q = Quote(price = 175.0, pct = 1.0)
+        val m = GaugeMath.computeGauge(item, q, Levels())
+        assertEquals("target", m.mode)
+        assertEquals(75.0, m.pct, 0.001)
+        assertEquals(75.0, m.pos, 0.001)
+
+        val item2 = WatchItem("X", "테스트", target = 200.0, stop = 100.0)
+        val q2 = Quote(price = 225.0, pct = 1.0)
+        val m2 = GaugeMath.computeGauge(item2, q2, Levels(mapOf("X" to 250.0)))
+        assertEquals("3color", m2.mode)
+        assertEquals(125.0, m2.pct, 0.001)
+        assertEquals(90.0, m2.pos, 0.001) // 80 + 20 * (125-100)/(150-100)
+        assertEquals(80.0, m2.targetPos!!, 0.001)
+        assertEquals(100.0, m2.brkPos!!, 0.001)
+    }
+
+    @Test
+    fun gaugeBreakStopOnlyAndAuto() {
+        val breakItem = WatchItem("KOSPI", "코스피", stop = 4870.0)
+        val q = Quote(price = 5100.0, prev = 5050.0, pct = 0.99)
+        val mb = GaugeMath.computeGauge(breakItem, q, Levels(mapOf("KOSPI" to 5350.0)))
+        assertEquals("break", mb.mode)
+        assertEquals((5100.0 - 4870.0) / (5350.0 - 4870.0) * 100.0, mb.pct, 0.001)
+        assertEquals(100.0, mb.brkPos!!, 0.001)
+
+        val twoR = WatchItem("ANT", "앤트로픽", stop = 120.0)
+        val m2 = GaugeMath.computeGauge(twoR, Quote(price = 140.0), Levels())
+        assertEquals("2r", m2.mode)
+        assertEquals(50.0, m2.pos, 0.001) // upper = 120 + 2*20 = 160
+
+        val auto = WatchItem("EXC", "엑셀론")
+        val m3 = GaugeMath.computeGauge(
+            auto,
+            Quote(price = 100.0, prev = 100.0, high = 105.0, low = 95.0),
+            Levels()
+        )
+        assertEquals("auto", m3.mode)
+        assertEquals("당일", m3.autoLabel)
+        assertEquals(50.0, m3.pos, 0.001)
+    }
+
+    @Test
+    fun priceAndChangeFormatting() {
+        assertEquals("$123.45", GaugeMath.fmtPrice(123.45, "$", "NVDA"))
+        assertEquals("1,234원", GaugeMath.fmtPrice(1234.0, "원", "SAMSUNG"))
+        assertEquals("6,800만원", GaugeMath.fmtPrice(68_000_000.0, "원", "UPBIT_BTC"))
+        assertEquals("1,450.50원", GaugeMath.fmtPrice(1450.5, "원", "USDKRW"))
+        assertEquals("4.523%", GaugeMath.fmtPrice(4.5234, "%", "TNX"))
+
+        val up = GaugeMath.chg(1.234)
+        assertEquals("▲ 1.23%", up.text)
+        assertEquals("up", up.cls)
+        val down = GaugeMath.chg(-0.5, withSpace = false)
+        assertEquals("▼0.50%", down.text)
+        assertEquals("down", down.cls)
+        assertEquals("─", GaugeMath.chg(null).text)
+    }
+
+    @Test
+    fun compactSelectsRiskAndNearTargetFirst() {
+        fun view(key: String, order: Int, pct: Double, style: String, tag: String = ""): GaugeView {
+            val m = GaugeMath.computeGauge(
+                WatchItem(key, key, target = 100.0, stop = 0.0),
+                Quote(price = 50.0), Levels()
+            ).copy(pct = pct, pos = 50.0)
+            return GaugeView(key, key, "", order, Quote(price = 50.0), m, "50%", "c-neutral", style, tag, 50)
+        }
+        val list = listOf(
+            view("AUTO", 0, 50.0, "", "자동"),
+            view("MID", 1, 55.0, ""),
+            view("NEAR", 2, 85.0, "green"),
+            view("WARN", 3, 30.0, "amber"),
+            view("STOP", 4, 10.0, "red"),
+            view("BREAK", 5, 110.0, "cyan")
+        )
+        val picked = WidgetModels.selectCompact(list)
+        assertEquals(listOf("STOP", "WARN", "NEAR", "BREAK"), picked.map { it.key })
+    }
+
+    @Test
+    fun signalViewsReflectThresholds() {
+        val snap = Snapshot(
+            watchlist = emptyList(),
+            levels = Levels(),
+            quotes = mapOf(
+                "VIX" to Quote(price = 32.0, pct = 5.0),
+                "VKOSPI" to Quote(price = 25.0, pct = -1.0),
+                "BTC_DVOL" to Quote(price = 60.0, pct = 2.0)
+            ),
+            savedAt = 1L
+        )
+        val s = WidgetModels.buildSignalViews(snap)
+        assertEquals("red", s[0].stateCls)
+        assertEquals("경계", s[0].stateText)
+        assertEquals("green", s[1].stateCls)
+        assertEquals("yellow", s[2].stateCls)
+        assertTrue(s[0].pos > 80.0)
+    }
+}

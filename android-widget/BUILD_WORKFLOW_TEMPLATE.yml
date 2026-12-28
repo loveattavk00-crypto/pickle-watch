@@ -1,0 +1,57 @@
+name: Build DicleWidget APK
+
+on:
+  push:
+    paths:
+      - "android-widget/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 35 and build-tools 35
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - name: Build debug APK
+        working-directory: android-widget
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DicleWidget-debug-apk
+          path: android-widget/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publish APK to Releases
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: diclewidget-build-${{ github.run_number }}
+          name: "DicleWidget APK (build #${{ github.run_number }})"
+          body: "Dicle 상황판 안드로이드 위젯 (4×2 컴팩트 + 4×4 전광판) debug APK 자동 빌드"
+          files: android-widget/app/build/outputs/apk/debug/app-debug.apk

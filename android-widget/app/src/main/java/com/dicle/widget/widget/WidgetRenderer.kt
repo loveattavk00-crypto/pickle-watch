@@ -1,0 +1,542 @@
+package com.dicle.widget.widget
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Typeface
+import com.dicle.widget.data.GaugeMath
+import com.dicle.widget.data.Snapshot
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * Dicle 상황판 v5 디자인을 Bitmap 위에 직접 그린다.
+ *  - 카드/신호등 색: 🔴 #991b1b/#f87171 · 🧡 #d9461a/#fda47a · 🟢 #166534/#4ade80 ·
+ *    🩵 #075985/#38bdf8 · ⚪ #131c2e/#273449
+ *  - 게이지 바: 어두운 트랙 + 흰색 #f1f5f9 채움 + 25/50/75% 4등분 눈금(흰 바 위 어두운 컷)
+ *    + 🔴/🟢/🩵 경계 틱 + 형광 노랑 #ffe600 핀 + 검정 1px 외곽선
+ * 모든 좌표는 dp 단위(단위 u = density * 카드 배율)로 계산해 글씨 잘림이 없다.
+ */
+object WidgetRenderer {
+
+    private const val C_BG = 0xFF070c17.toInt()
+    private const val C_WIDGET_LINE = 0xFF1d2c4b.toInt()
+    private const val C_CARD_BG = 0xFF131c2e.toInt()
+    private const val C_CARD_LINE = 0xFF273449.toInt()
+    private const val C_RED_BG = 0xFF991b1b.toInt()
+    private const val C_RED_LINE = 0xFFf87171.toInt()
+    private const val C_ORG_BG = 0xFFd9461a.toInt()
+    private const val C_ORG_LINE = 0xFFfda47a.toInt()
+    private const val C_GRN_BG = 0xFF166534.toInt()
+    private const val C_GRN_LINE = 0xFF4ade80.toInt()
+    private const val C_CYN_BG = 0xFF075985.toInt()
+    private const val C_CYN_LINE = 0xFF38bdf8.toInt()
+    private const val C_FILL = 0xFFf1f5f9.toInt()
+    private const val C_PIN = 0xFFffe600.toInt()
+    private const val C_PIN_OUTLINE = 0xFF05070d.toInt()
+    private const val C_TICK_RED = 0xFFff4d5e.toInt()
+    private const val C_TICK_GREEN = 0xFF2fd27a.toInt()
+    private const val C_TICK_CYAN = 0xFF38bdf8.toInt()
+    private const val C_TICK_AMBER = 0xFFf5c542.toInt()
+
+    private data class CardColors(val bg: Int, val border: Int, val colored: Boolean)
+
+    private fun cardColors(style: String): CardColors = when (style) {
+        "red" -> CardColors(C_RED_BG, C_RED_LINE, true)
+        "amber" -> CardColors(C_ORG_BG, C_ORG_LINE, true)
+        "green" -> CardColors(C_GRN_BG, C_GRN_LINE, true)
+        "cyan" -> CardColors(C_CYN_BG, C_CYN_LINE, true)
+        else -> CardColors(C_CARD_BG, C_CARD_LINE, false)
+    }
+
+    private fun fclamp(v: Float, lo: Float, hi: Float): Float = if (v < lo) lo else if (v > hi) hi else v
+
+    private fun fillPaint(color: Int): Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        this.color = color
+    }
+
+    private fun strokePaint(color: Int, width: Float): Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        this.color = color
+        strokeWidth = width
+    }
+
+    private fun textPaint(
+        color: Int,
+        sizePx: Float,
+        bold: Boolean,
+        mono: Boolean,
+        align: Paint.Align = Paint.Align.LEFT
+    ): Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = color
+        textSize = max(sizePx, 1f)
+        typeface = when {
+            mono && bold -> Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            mono -> Typeface.MONOSPACE
+            bold -> Typeface.create("sans-serif", Typeface.BOLD)
+            else -> Typeface.create("sans-serif", Typeface.NORMAL)
+        }
+        textAlign = align
+        isSubpixelText = true
+    }
+
+    private fun baselineFor(centerY: Float, p: Paint): Float =
+        centerY - (p.ascent() + p.descent()) / 2f
+
+    private fun fillRoundRect(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, color: Int) {
+        if (r <= l || b <= t) return
+        val rr = min(rad, min((r - l) / 2f, (b - t) / 2f)).coerceAtLeast(0f)
+        c.drawRoundRect(RectF(l, t, r, b), rr, rr, fillPaint(color))
+    }
+
+    private fun strokeRoundRect(
+        c: Canvas, l: Float, t: Float, r: Float, b: Float,
+        rad: Float, color: Int, w: Float
+    ) {
+        if (r <= l || b <= t) return
+        val half = w / 2f
+        val innerW = (r - l) - w
+        val innerH = (b - t) - w
+        if (innerW <= 0f || innerH <= 0f) return
+        val rr = min(rad, min(innerW, innerH) / 2f).coerceAtLeast(0f)
+        c.drawRoundRect(RectF(l + half, t + half, r - half, b - half), rr, rr, strokePaint(color, w))
+    }
+
+    private fun fitText(text: String, p: Paint, maxW: Float): String {
+        if (maxW <= 0f) return ""
+        if (p.measureText(text) <= maxW) return text
+        var end = text.length
+        while (end > 1) {
+            end--
+            val cand = text.substring(0, end).trimEnd() + "…"
+            if (p.measureText(cand) <= maxW) return cand
+        }
+        return "…"
+    }
+
+    private fun pctColorOf(cls: String): Int = when (cls) {
+        "c-stop" -> 0xFFff8a96.toInt()
+        "c-mid" -> 0xFFffd75e.toInt()
+        "c-good" -> 0xFF5ee592.toInt()
+        "c-brk" -> 0xFF4fd8ff.toInt()
+        "c-auto" -> 0xFFcfe0ff.toInt()
+        "c-wait" -> 0xFF7f93b8.toInt()
+        else -> 0xFFf1f5f9.toInt()
+    }
+
+    /* ====================== 날짜/시각 ====================== */
+
+    fun formatUpdated(ms: Long): String {
+        if (ms <= 0L) return "불러오는 중…"
+        val age = System.currentTimeMillis() - ms
+        val fmt = if (age > 24L * 3600_000L) {
+            SimpleDateFormat("MM/dd HH:mm", Locale.KOREA)
+        } else {
+            SimpleDateFormat("HH:mm:ss", Locale.KOREA)
+        }
+        fmt.timeZone = TimeZone.getTimeZone("Asia/Seoul")
+        return fmt.format(Date(ms))
+    }
+
+    fun isStale(savedAt: Long): Boolean =
+        savedAt > 0L && System.currentTimeMillis() - savedAt > 30L * 60_000L
+
+    fun updatedLabel(snapshot: Snapshot): String {
+        if (snapshot.savedAt <= 0L) return "불러오는 중…"
+        return "갱신 " + formatUpdated(snapshot.savedAt) + (if (isStale(snapshot.savedAt)) " ⚠" else "")
+    }
+
+    /* ====================== 게이지 바 ====================== */
+
+    private fun drawBar(
+        c: Canvas,
+        left: Float,
+        centerY: Float,
+        width: Float,
+        barH: Float,
+        pos: Double,
+        grid: FloatArray,
+        ticks: List<Pair<Float, Int>>,
+        onColored: Boolean,
+        u: Float
+    ) {
+        if (width <= 0f) return
+        val trackH = 7f * u
+        val rad = trackH / 2f
+        val top = centerY - trackH / 2f
+        val right = left + width
+
+        // 1) 어두운 트랙
+        val trackColor = if (onColored) Color.argb(82, 0, 0, 0) else Color.argb(31, 255, 255, 255)
+        fillRoundRect(c, left, top, right, top + trackH, rad, trackColor)
+
+        // 2) 4등분 눈금선 (트랙 위: 밝은 반투명)
+        val gridW = 1.7f * u
+        val gridP = fillPaint(Color.argb(56, 255, 255, 255))      // rgba(255,255,255,.22)
+        val gridP50 = fillPaint(Color.argb(115, 255, 255, 255))   // .45
+        for (p in grid) {
+            if (p < 0f || p > 100f) continue
+            val gx = left + width * p / 100f
+            val pnt = if (p == 50f) gridP50 else gridP
+            c.drawRect(gx - gridW / 2f, top, gx + gridW / 2f, top + trackH, pnt)
+        }
+
+        // 3) 흰색 #f1f5f9 채움 바
+        val posF = fclamp(GaugeMath.clamp(pos, 0.0, 100.0).toFloat(), 0f, 100f)
+        val fillW = width * posF / 100f
+        if (fillW > 0.6f) {
+            fillRoundRect(c, left, top, left + fillW, top + trackH, rad, C_FILL)
+
+            // 4) 흰 바 위 어두운 눈금 컷 (채움 영역에만 clip)
+            val clip = Path()
+            val rrf = RectF(left, top, left + fillW, top + trackH)
+            val fillRad = min(rad, fillW / 2f)
+            clip.addRoundRect(rrf, fillRad, fillRad, Path.Direction.CW)
+            c.save()
+            c.clipPath(clip)
+            val cutP = fillPaint(Color.argb(102, 7, 12, 23))     // rgba(7,12,23,.40)
+            val cutP50 = fillPaint(Color.argb(158, 7, 12, 23))   // .62
+            for (p in grid) {
+                if (p < 0f || p > 100f) continue
+                val gx = left + width * p / 100f
+                val pnt = if (p == 50f) cutP50 else cutP
+                c.drawRect(gx - gridW / 2f, top, gx + gridW / 2f, top + trackH, pnt)
+            }
+            c.restore()
+        }
+
+        // 5) 🔴/🟢/🩵 경계 틱
+        val tickW = 2f * u
+        val tickH = min(barH, trackH + 5f * u)
+        for ((pct, color) in ticks) {
+            if (pct < 0f || pct > 100f) continue
+            val tx = left + width * pct / 100f
+            c.drawRoundRect(
+                RectF(tx - tickW / 2f, centerY - tickH / 2f, tx + tickW / 2f, centerY + tickH / 2f),
+                tickW / 2f, tickW / 2f, fillPaint(color)
+            )
+        }
+
+        // 6) 형광 노랑 핀 + 검정 1px 외곽선
+        val px = left + width * posF / 100f
+        val pinW = 6.5f * u
+        val pinH = barH
+        val pl = px - pinW / 2f
+        val pr = px + pinW / 2f
+        val pt = centerY - pinH / 2f
+        val pb = centerY + pinH / 2f
+        fillRoundRect(c, pl, pt, pr, pb, 2f * u, C_PIN)
+        strokeRoundRect(c, pl, pt, pr, pb, 2f * u, C_PIN_OUTLINE, 1.4f * u)
+    }
+
+    /* ====================== 종목 게이지 카드 ====================== */
+
+    private fun drawGaugeCard(c: Canvas, x: Float, y: Float, w: Float, h: Float, gv: GaugeView, d: Float) {
+        if (w <= 1f || h <= 1f) return
+        val cc = cardColors(gv.cellStyle)
+        val rad = 8f * d
+        fillRoundRect(c, x, y, x + w, y + h, rad, cc.bg)
+        strokeRoundRect(c, x, y, x + w, y + h, rad, cc.border, 1f * d)
+
+        val s = fclamp(min(w / (150f * d), h / (58f * d)), 0.60f, 1.35f)
+        val u = d * s
+        val padX = 6f * u
+        val contentH = 50f * u
+        val top = y + max((h - contentH) / 2f, 2f * u)
+        val r1Cy = top + 8f * u
+        val r2Cy = top + 24f * u
+        val barCy = top + 41f * u
+        val barH = 15f * u
+        val innerRight = x + w - padX
+
+        val q = gv.quote
+        val m = gv.model
+        if (q == null || m == null) {
+            val nameP = textPaint(if (cc.colored) Color.WHITE else 0xFFdbe7ff.toInt(), 12f * u, true, false)
+            c.drawText(fitText(gv.name, nameP, w - 2f * padX), x + padX, baselineFor(r1Cy, nameP), nameP)
+            val waitP = textPaint(if (cc.colored) Color.WHITE else 0xFF7f93b8.toInt(), 10f * u, true, false)
+            c.drawText("불러오는 중…", x + padX, baselineFor(r2Cy, waitP), waitP)
+            val trackP = fillPaint(if (cc.colored) Color.argb(82, 0, 0, 0) else Color.argb(31, 255, 255, 255))
+            val bl = x + padX
+            val br = x + w - padX
+            c.drawRoundRect(RectF(bl, barCy - 3.5f * u, br, barCy + 3.5f * u), 3.5f * u, 3.5f * u, trackP)
+            return
+        }
+
+        // 행 1: 종목명 + 태그 + 퍼센트 배지
+        val badgeP = textPaint(
+            if (cc.colored) Color.WHITE else pctColorOf(gv.pctClass),
+            12f * u, true, true, Paint.Align.RIGHT
+        )
+        c.drawText(gv.badge, innerRight, baselineFor(r1Cy, badgeP), badgeP)
+        val badgeW = badgeP.measureText(gv.badge)
+        var nameRight = innerRight - badgeW - 4f * u
+
+        if (gv.tag.isNotEmpty()) {
+            val tagP = textPaint(if (cc.colored) Color.WHITE else 0xFF8fb4e6.toInt(), 8f * u, true, false)
+            val tagW = tagP.measureText(gv.tag) + 4f * u
+            val tagH = 11f * u
+            val tagLeft = nameRight - tagW
+            val tagTop = r1Cy - tagH / 2f
+            if (cc.colored) {
+                fillRoundRect(c, tagLeft, tagTop, tagLeft + tagW, tagTop + tagH, 3f * u, Color.argb(41, 255, 255, 255))
+            }
+            strokeRoundRect(
+                c, tagLeft, tagTop, tagLeft + tagW, tagTop + tagH, 3f * u,
+                if (cc.colored) Color.argb(184, 255, 255, 255) else 0xFF2c4a77.toInt(), 1f * u
+            )
+            c.drawText(gv.tag, tagLeft + 2f * u, baselineFor(r1Cy, tagP), tagP)
+            nameRight = tagLeft - 3f * u
+        }
+
+        val nameP = textPaint(if (cc.colored) Color.WHITE else 0xFFdbe7ff.toInt(), 12f * u, true, false)
+        val nameMax = max(0f, nameRight - (x + padX))
+        c.drawText(fitText(gv.name, nameP, nameMax), x + padX, baselineFor(r1Cy, nameP), nameP)
+
+        // 행 2: 현재가 + 등락률
+        val priceP = textPaint(if (cc.colored) Color.WHITE else 0xFFe6eeff.toInt(), 11f * u, true, true)
+        c.drawText(GaugeMath.fmtPrice(q.price, gv.unit, gv.key), x + padX, baselineFor(r2Cy, priceP), priceP)
+
+        val chg = GaugeMath.chg(q.pct, withSpace = true)
+        val chgColor = when (chg.cls) {
+            "up" -> if (cc.colored) 0xFFfef08a.toInt() else 0xFFff5b5b.toInt()
+            "down" -> if (cc.colored) 0xFFe0f2fe.toInt() else 0xFF4f8cff.toInt()
+            else -> if (cc.colored) Color.WHITE else 0xFF8fa3c8.toInt()
+        }
+        val chgP = textPaint(chgColor, 9.5f * u, true, true, Paint.Align.RIGHT)
+        c.drawText(chg.text, innerRight, baselineFor(r2Cy, chgP), chgP)
+
+        // 행 3: 게이지 바
+        val barLeft = x + padX + 3f * u
+        val barW = w - 2f * padX - 6f * u
+        val grid = if (m.mode == "3color") floatArrayOf(20f, 40f, 60f) else floatArrayOf(25f, 50f, 75f)
+        val ticks = ArrayList<Pair<Float, Int>>(3)
+        m.stopPos?.let { ticks.add(it.toFloat() to C_TICK_RED) }
+        m.targetPos?.let { ticks.add(it.toFloat() to C_TICK_GREEN) }
+        m.brkPos?.let { ticks.add(it.toFloat() to C_TICK_CYAN) }
+        drawBar(c, barLeft, barCy, barW, barH, m.pos, grid, ticks, cc.colored, u)
+    }
+
+    /* ====================== 신호등 카드 ====================== */
+
+    private fun drawSignalCard(c: Canvas, x: Float, y: Float, w: Float, h: Float, sv: SignalView, d: Float) {
+        if (w <= 1f || h <= 1f) return
+        val cc = when (sv.stateCls) {
+            "green" -> CardColors(C_GRN_BG, C_GRN_LINE, true)
+            "yellow" -> CardColors(C_ORG_BG, C_ORG_LINE, true)
+            "red" -> CardColors(C_RED_BG, C_RED_LINE, true)
+            else -> CardColors(C_CARD_BG, C_CARD_LINE, false)
+        }
+        val rad = 9f * d
+        fillRoundRect(c, x, y, x + w, y + h, rad, cc.bg)
+        strokeRoundRect(c, x, y, x + w, y + h, rad, cc.border, 1f * d)
+
+        val s = fclamp(min(w / (106f * d), h / (52f * d)), 0.60f, 1.35f)
+        val u = d * s
+        val padX = 5f * u
+        val contentH = 48f * u
+        val top = y + max((h - contentH) / 2f, 2f * u)
+        val r1Cy = top + 7f * u
+        val r2Cy = top + 22f * u
+        val barCy = top + 38f * u
+        val barH = 13f * u
+        val innerRight = x + w - padX
+
+        // 상단: 이름 + 상태 점/텍스트
+        val stateP = textPaint(if (cc.colored) Color.WHITE else 0xFF8fa3c8.toInt(), 9f * u, true, false, Paint.Align.RIGHT)
+        c.drawText(sv.stateText, innerRight, baselineFor(r1Cy, stateP), stateP)
+        val stW = stateP.measureText(sv.stateText)
+        val dotColor = when (sv.stateCls) {
+            "green" -> 0xFF86efac.toInt()
+            "yellow" -> 0xFFfde68a.toInt()
+            "red" -> 0xFFfca5a5.toInt()
+            else -> 0xFF8fa3c8.toInt()
+        }
+        val dotR = 2.6f * u
+        val dotCx = innerRight - stW - 3f * u - dotR
+        c.drawCircle(dotCx, r1Cy, dotR, fillPaint(dotColor))
+
+        val nameP = textPaint(if (cc.colored) Color.WHITE else 0xFFa9bdde.toInt(), 10f * u, true, false)
+        val nameMax = max(0f, (dotCx - dotR - 3f * u) - (x + padX))
+        c.drawText(fitText(sv.label, nameP, nameMax), x + padX, baselineFor(r1Cy, nameP), nameP)
+
+        // 중단: 값 + 등락률
+        val valP = textPaint(0xFFf6f9ff.toInt(), 16f * u, true, true)
+        c.drawText(sv.valueText, x + padX, baselineFor(r2Cy, valP), valP)
+        if (sv.chgText.isNotEmpty()) {
+            val chgColor = when (sv.chgCls) {
+                "up" -> if (cc.colored) 0xFFfef08a.toInt() else 0xFFff5b5b.toInt()
+                "down" -> if (cc.colored) 0xFFe0f2fe.toInt() else 0xFF4f8cff.toInt()
+                else -> if (cc.colored) Color.WHITE else 0xFF8fa3c8.toInt()
+            }
+            val chgP = textPaint(chgColor, 9f * u, true, true, Paint.Align.RIGHT)
+            c.drawText(sv.chgText, innerRight, baselineFor(r2Cy, chgP), chgP)
+        }
+
+        // 하단: 공포 온도 게이지 바 (t1=50% 주의 · t2=80% 경계)
+        val barLeft = x + padX + 3f * u
+        val barW = w - 2f * padX - 6f * u
+        val ticks = listOf(50f to C_TICK_AMBER, 80f to C_TICK_RED)
+        drawBar(c, barLeft, barCy, barW, barH, sv.pos, floatArrayOf(25f, 50f, 75f), ticks, cc.colored, u)
+    }
+
+    private fun signalAt(signals: List<SignalView>, i: Int): SignalView {
+        return signals.getOrNull(i) ?: SignalView(
+            key = GaugeMath.SIGNALS[i].key,
+            label = GaugeMath.SIGNALS[i].label,
+            quote = null,
+            stateCls = "gray",
+            stateText = "대기",
+            valueText = "–",
+            chgText = "",
+            chgCls = "flat",
+            pos = 0.0
+        )
+    }
+
+    private fun drawSignalsRow(
+        c: Canvas, left: Float, top: Float, width: Float, height: Float,
+        signals: List<SignalView>, d: Float
+    ) {
+        if (width <= 0f || height <= 0f) return
+        val gap = 4f * d
+        val cw = (width - 2f * gap) / 3f
+        for (i in 0 until 3) {
+            drawSignalCard(c, left + i * (cw + gap), top, cw, height, signalAt(signals, i), d)
+        }
+    }
+
+    /* ====================== 위젯 전체 렌더 ====================== */
+
+    /** 4×4 전광판 상단: 3대 신호등 한 줄 */
+    fun renderSignalsBitmap(ctx: Context, widthPx: Int, heightPx: Int, signals: List<SignalView>): Bitmap {
+        val d = ctx.resources.displayMetrics.density
+        val bmp = Bitmap.createBitmap(max(1, widthPx), max(1, heightPx), Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        drawSignalsRow(c, 0f, 0f, widthPx.toFloat(), heightPx.toFloat(), signals, d)
+        return bmp
+    }
+
+    /** 4×4 전광판 ListView 한 줄: 종목 카드 2개 (2열) */
+    fun renderFullRow(ctx: Context, widthPx: Int, heightPx: Int, pair: List<GaugeView?>): Bitmap {
+        val d = ctx.resources.displayMetrics.density
+        val bmp = Bitmap.createBitmap(max(1, widthPx), max(1, heightPx), Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val gap = 4f * d
+        val bottomGap = 4f * d
+        val cardH = heightPx - bottomGap
+        val cardW = (widthPx - gap) / 2f
+        pair.getOrNull(0)?.let { drawGaugeCard(c, 0f, 0f, cardW, cardH, it, d) }
+        pair.getOrNull(1)?.let { drawGaugeCard(c, cardW + gap, 0f, cardW, cardH, it, d) }
+        return bmp
+    }
+
+    /**
+     * 4×2 컴팩트 위젯 전체 (상단 헤더+3대 신호등, 핵심 4종목 2×2).
+     * 위젯이 너무 낮게 줄어들면(가로:세로 > 1.92) 기본 비율로 먼저 그린 뒤 세로만 눌러 맞춰
+     * 카드 안 글자가 겹치지 않게 한다.
+     */
+    fun renderCompact(
+        ctx: Context,
+        widthPx: Int,
+        heightPx: Int,
+        snapshot: Snapshot,
+        gaugeViews: List<GaugeView>,
+        signals: List<SignalView>
+    ): Bitmap {
+        val w = max(1, widthPx)
+        val h = max(1, heightPx)
+        val minH = (w * 0.52f).toInt()
+        if (h < minH) {
+            val core = drawCompactCore(ctx, w, minH, snapshot, gaugeViews, signals)
+            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val c = Canvas(out)
+            val filter = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true }
+            c.drawBitmap(core, Rect(0, 0, w, minH), Rect(0, 0, w, h), filter)
+            core.recycle()
+            return out
+        }
+        return drawCompactCore(ctx, w, h, snapshot, gaugeViews, signals)
+    }
+
+    private fun drawCompactCore(
+        ctx: Context,
+        widthPx: Int,
+        heightPx: Int,
+        snapshot: Snapshot,
+        gaugeViews: List<GaugeView>,
+        signals: List<SignalView>
+    ): Bitmap {
+        val d = ctx.resources.displayMetrics.density
+        val bmp = Bitmap.createBitmap(max(1, widthPx), max(1, heightPx), Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val w = widthPx.toFloat()
+        val h = heightPx.toFloat()
+
+        // 배경 패널 (bg_widget 과 동일: #070c17 + 1dp #1d2c4b, 14dp 라운드)
+        fillRoundRect(c, 0f, 0f, w, h, 14f * d, C_BG)
+        strokeRoundRect(c, 0f, 0f, w, h, 14f * d, C_WIDGET_LINE, 1f * d)
+
+        val pad = 6f * d
+        val base = fclamp(w / (330f * d), 0.80f, 1.25f)
+        val headerH = 20f * d
+        val headCy = pad + headerH / 2f
+
+        // 초록 점 + 제목
+        val dotR = 3.4f * d
+        val dotCx = pad + dotR
+        c.drawCircle(dotCx, headCy, dotR, fillPaint(C_TICK_GREEN))
+        val titleP = textPaint(0xFFf2f7ff.toInt(), 12.5f * d, true, false)
+        c.drawText("Dicle 상황판", dotCx + dotR + 5f * d, baselineFor(headCy, titleP), titleP)
+
+        // 마지막 갱신 시각 (우상단 네이티브 [↻] 버튼 자리는 비워 둔다)
+        val refreshReserve = 40f * d
+        val stale = isStale(snapshot.savedAt)
+        val timeP = textPaint(if (stale) 0xFFff9d6b.toInt() else 0xFF93a9cf.toInt(), 10f * d, true, true, Paint.Align.RIGHT)
+        val timeText = if (snapshot.savedAt > 0L) {
+            formatUpdated(snapshot.savedAt) + (if (stale) " ⚠" else "")
+        } else {
+            "불러오는 중…"
+        }
+        c.drawText(timeText, w - pad - refreshReserve, baselineFor(headCy, timeP), timeP)
+
+        // 3대 신호등 1줄
+        val sigTop = pad + headerH + 3f * d
+        val sigH = 48f * d * base
+        val sigLeft = pad
+        val sigW = w - 2f * pad
+        drawSignalsRow(c, sigLeft, sigTop, sigW, sigH, signals, d)
+
+        // 핵심 4종목 2×2
+        val picked = WidgetModels.selectCompact(gaugeViews)
+        val gap = 3f * d
+        val gridTop = sigTop + sigH + 4f * d
+        val gridBottom = h - pad
+        val rowH = (gridBottom - gridTop - gap) / 2f
+        val colW = (w - 2f * pad - gap) / 2f
+        for (i in 0 until 4) {
+            val col = i % 2
+            val row = i / 2
+            val cx = pad + col * (colW + gap)
+            val cy = gridTop + row * (rowH + gap)
+            val gv = picked.getOrNull(i)
+            if (gv != null) {
+                drawGaugeCard(c, cx, cy, colW, rowH, gv, d)
+            } else {
+                fillRoundRect(c, cx, cy, cx + colW, cy + rowH, 8f * d, C_CARD_BG)
+                strokeRoundRect(c, cx, cy, cx + colW, cy + rowH, 8f * d, C_CARD_LINE, 1f * d)
+            }
+        }
+        return bmp
+    }
+}
