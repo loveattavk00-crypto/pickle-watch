@@ -1,27 +1,5 @@
 [
   {
-    "key": "UPBIT_BTC",
-    "name": "비트코인 (업비트)",
-    "source": "upbit",
-    "symbol": "KRW-BTC",
-    "unit": "원",
-    "target": 70000000.0,
-    "stop": 59500000.0,
-    "wave_mode": "trend",
-    "wave_note": "고≥100 20봉 +5.74%(승55.7%) vs 저≤0 -0.84%(42.2%) · 2017-09~ 3,380봉"
-  },
-  {
-    "key": "UPBIT_AVAX",
-    "name": "아발란체 (업비트)",
-    "source": "upbit",
-    "symbol": "KRW-AVAX",
-    "unit": "원",
-    "target": 8000.0,
-    "stop": 7000.0,
-    "wave_mode": "trend",
-    "wave_note": "고 +8.82%(48.9%) vs 저 -5.58%(27.3%) · 2022-02~ 1,783봉, 이탈=칼날 · 3색 기준: 손절 7,000원 / 확정이익 8,000원 / 돌파선 8,500원"
-  },
-  {
     "key": "VIX",
     "name": "미국 VIX (공포지수)",
     "source": "yahoo",
@@ -250,5 +228,36 @@
     "unit": "원",
     "stop": 1000,
     "target": 1140
+  },
+  {
+    "key": "UPBIT_BTC",
+    "name": "비트코인 (업비트)",
+    "source": "upbit",
+    "symbol": "KRW-BTC",
+    "unit": "원",
+    "target": 70000000.0,
+    "stop": 59500000.0,
+    "wave_mode": "trend",
+    "wave_note": "고≥100 20봉 +5.74%(승55.7%) vs 저≤0 -0.84%(42.2%) · 2017-09~ 3,380봉"
+  },
+  {
+    "key": "UPBIT_AVAX",
+    "name": "아발란체 (업비트)",
+    "source": "upbit",
+    "symbol": "KRW-AVAX",
+    "unit": "원",
+    "target": 8000.0,
+    "stop": 7000.0,
+    "wave_mode": "trend",
+    "wave_note": "고 +8.82%(48.9%) vs 저 -5.58%(27.3%) · 2022-02~ 1,783봉, 이탈=칼날 · 3색 기준: 손절 7,000원 / 확정이익 8,000원 / 돌파선 8,500원"
+  },
+  {
+    "key": "UPBIT_XRP",
+    "name": "리플 (업비트)",
+    "source": "upbit",
+    "symbol": "KRW-XRP",
+    "unit": "원",
+    "stop": 930,
+    "target": 1125
   }
 ]

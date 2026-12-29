@@ -550,9 +550,9 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     'NVDA': 'NVDA', 'SOXS': 'SOXS', 'IONQ': 'IONQ', 'EXC': 'EXC', 'HYG': 'HYG',
     'ANT': 'ANT', '@GC.1': 'GOLD', 'US10Y': 'TNX', 'KRW=': 'USDKRW'
   };
-  var UPBIT_URL = 'https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-AVAX';
-  var UPBIT_MAP = { 'KRW-BTC': 'UPBIT_BTC', 'KRW-AVAX': 'UPBIT_AVAX' };
-  var BITHUMB_MAP = { 'BTC_KRW': 'UPBIT_BTC', 'AVAX_KRW': 'UPBIT_AVAX' };
+  var UPBIT_URL = 'https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-AVAX,KRW-XRP';
+  var UPBIT_MAP = { 'KRW-BTC': 'UPBIT_BTC', 'KRW-AVAX': 'UPBIT_AVAX', 'KRW-XRP': 'UPBIT_XRP' };
+  var BITHUMB_MAP = { 'BTC_KRW': 'UPBIT_BTC', 'AVAX_KRW': 'UPBIT_AVAX', 'XRP_KRW': 'UPBIT_XRP' };
   var TV_FIELDS = 'close,change,change_abs,high,low,open,currency,price_52_week_high,price_52_week_low';
   /* VKOSPI 보정용 HV20: ^KS11 최근 일봉 → 마지막 21개 종가의 20개 로그수익률 표준편차 × √252 × 100.
      Yahoo 직접 요청이 CORS로 막히면 r.jina.ai 텍스트 프록시를 거치고, 둘 다 실패하면 signals.vkospi_hv20_fallback. */
@@ -737,7 +737,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     SOXS: 'SOXS', IONQ: '아이온큐', ANT: '앤트로픽',
     KBANK: '케이뱅크', KODEX_INVERSE: 'KODEX 인버스', EXC: '엑셀론',
     CHEIL: '제일기획', MACQUARIE: '맥쿼리인프라', KBFG: 'KB금융', LGES: 'LG에너지솔루션',
-    FARMSTORY: '팜스토리'
+    FARMSTORY: '팜스토리', UPBIT_XRP: '리플'
   };
 
   /* ====================== 상태 ====================== */
@@ -1419,7 +1419,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   /* 업비트가 429(too_many_requests)로 막힐 때 같은 원화 시세를 보여 주는 보조 소스.
      성공하면 셀에 Bithumb 태그를 붙여 출처를 구분한다. */
   function loadBithumbFallback() {
-    var markets = ['BTC_KRW', 'AVAX_KRW'];
+    var markets = ['BTC_KRW', 'AVAX_KRW', 'XRP_KRW'];
     var done = 0, anyOk = false;
     for (var i = 0; i < markets.length; i++) {
       (function (mkt) {
