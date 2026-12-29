@@ -112,10 +112,11 @@ button { font-family: inherit; }
   display: flex; flex-direction: column; gap: 1px;
   transition: background-color .5s ease, border-color .5s ease, box-shadow .5s ease;
 }
-/* v3 단색 전광판: 반투명 틴트 없이 깊은 솔리드 배경 + 선명한 테두리 + 흰 글씨 */
-.sig.st-green { background: #166534; border-color: #4ade80; box-shadow: 0 0 8px rgba(74, 222, 128, .28); }
-.sig.st-yellow { background: #d9461a; border-color: #fda47a; box-shadow: 0 0 8px rgba(217, 70, 26, .30); animation: amberpulse 1.6s ease-in-out infinite; }
-.sig.st-red { background: #991b1b; border-color: #f87171; box-shadow: 0 0 10px rgba(248, 113, 113, .38); animation: redpulse .6s ease-in-out infinite; }
+/* v3 단색 전광판: 반투명 틴트 없이 깊은 솔리드 배경 + 선명한 테두리 + 흰 글씨
+   색은 levels.json 의 theme(원격 설정)을 CSS 변수로 적용하고, 없으면 4색 온도계 기본값으로 폴백한다. */
+.sig.st-green { background: var(--th-calm-bg, #166534); border-color: var(--th-calm-border, #4ade80); box-shadow: 0 0 8px rgba(74, 222, 128, .28); }
+.sig.st-yellow { background: var(--th-warn-bg, #d9461a); border-color: var(--th-warn-border, #fda47a); box-shadow: 0 0 8px rgba(217, 70, 26, .30); animation: amberpulse 1.6s ease-in-out infinite; }
+.sig.st-red { background: var(--th-danger-bg, #991b1b); border-color: var(--th-danger-border, #f87171); box-shadow: 0 0 10px rgba(248, 113, 113, .38); animation: redpulse .6s ease-in-out infinite; }
 .sig-top { display: flex; justify-content: space-between; align-items: center; gap: 2px; height: 13px; white-space: nowrap; }
 .sig-name { font-size: 10px; font-weight: 800; color: #a9bdde; overflow: hidden; text-overflow: ellipsis; }
 .sig-state { font-size: 9.5px; font-weight: 800; flex: 0 0 auto; }
@@ -185,18 +186,19 @@ button { font-family: inherit; }
   display: flex; flex-direction: column; justify-content: space-between;
   transition: background-color .5s ease, border-color .5s ease, box-shadow .5s ease;
 }
-/* v3 단색 전광판: 반투명 틴트 없이 깊은 솔리드 배경 + 선명한 테두리 + 흰 글씨 */
-.gcell.st-amber { background: #d9461a; border-color: #fda47a; box-shadow: 0 0 8px rgba(217, 70, 26, .30); animation: amberpulse 1.6s ease-in-out infinite; }
-.gcell.st-red { background: #991b1b; border-color: #f87171; box-shadow: 0 0 8px rgba(248, 113, 113, .40); animation: redpulse .6s ease-in-out infinite; }
-.gcell.st-green { background: #166534; border-color: #4ade80; box-shadow: 0 0 8px rgba(74, 222, 128, .30); }
-.gcell.st-cyan { background: #075985; border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, .34); }
+/* v3 단색 전광판: 반투명 틴트 없이 깊은 솔리드 배경 + 선명한 테두리 + 흰 글씨
+   색은 levels.json 의 theme.colors 를 CSS 변수(--th-*)로 적용하고, 잘못된 값이면 4색 온도계 기본값으로 폴백 */
+.gcell.st-amber { background: var(--th-warn-bg, #d9461a); border-color: var(--th-warn-border, #fda47a); box-shadow: 0 0 8px rgba(217, 70, 26, .30); animation: amberpulse 1.6s ease-in-out infinite; }
+.gcell.st-red { background: var(--th-danger-bg, #991b1b); border-color: var(--th-danger-border, #f87171); box-shadow: 0 0 8px rgba(248, 113, 113, .40); animation: redpulse .6s ease-in-out infinite; }
+.gcell.st-green { background: var(--th-calm-bg, #166534); border-color: var(--th-calm-border, #4ade80); box-shadow: 0 0 8px rgba(74, 222, 128, .30); }
+.gcell.st-cyan { background: var(--th-over-bg, #075985); border-color: var(--th-over-border, #38bdf8); box-shadow: 0 0 10px rgba(56, 189, 248, .34); }
 /* 2단 반짝이: 🔴 위험 0.6s 빠른 펄스 · 🧡 경계 1.6s 느리고 은은한 숨쉬기 */
 @keyframes redpulse {
-  0%, 100% { border-color: #f87171; box-shadow: 0 0 5px rgba(248, 113, 113, .35); }
+  0%, 100% { border-color: var(--th-danger-border, #f87171); box-shadow: 0 0 5px rgba(248, 113, 113, .35); }
   50% { border-color: #fecaca; box-shadow: 0 0 14px rgba(248, 113, 113, .75); }
 }
 @keyframes amberpulse {
-  0%, 100% { border-color: #fda47a; box-shadow: 0 0 6px rgba(217, 70, 26, .22); }
+  0%, 100% { border-color: var(--th-warn-border, #fda47a); box-shadow: 0 0 6px rgba(217, 70, 26, .22); }
   50% { border-color: #c2410c; box-shadow: 0 0 12px rgba(217, 70, 26, .52); }
 }
 .g-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; height: 16px; }
@@ -393,7 +395,7 @@ html[data-theme="light"] .rp-time { color: #0f172a; }
 html[data-theme="light"] .rp-hint { color: #475569; }
 html[data-theme="light"] .rp-title { color: #0f172a; }
 html[data-theme="light"] .rp-sum { color: #475569; }
-/* 전 종목 전광판: 중립 카드(40~80%/자동/2R)만 소프트 그레이 카드 + 진한 글씨 + 진한 바 (색 카드는 그대로) */
+/* 전 종목 전광판: 미수신(대기) 중립 카드만 소프트 그레이 카드 + 진한 글씨 + 진한 바 (4색 카드는 그대로) */
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) { background: #e2e8f0; border-color: #94a3b8; box-shadow: none; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-name { color: #0f172a; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-price { color: #0f172a; }
@@ -550,14 +552,81 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     { key: 'BTC_DVOL', label: '🪙 BTC DVOL',  t1: 50, t2: 70, lo: 25, hi: 105, sub: '50 주의 · 70 경계' }
   ];
 
+  /* 4색 온도계 기본값 — levels.json 의 theme(원격 설정)이 있으면 colors·thresholds·light_auto 를 우선 사용한다.
+     색·구간 기준(%)·자동 점등 여부를 코드 배포 없이 GitHub JSON 수정만으로 바꿀 수 있다. */
+  var THEME_FALLBACK = {
+    lightAuto: true,
+    danger: 20, warn: 40, calm: 80,
+    colors: {
+      danger: { bg: '#991b1b', border: '#f87171' },
+      warn:   { bg: '#d9461a', border: '#fda47a' },
+      calm:   { bg: '#166534', border: '#4ade80' },
+      over:   { bg: '#075985', border: '#38bdf8' }
+    }
+  };
+  function copyThemeColors(c) {
+    return {
+      danger: { bg: c.danger.bg, border: c.danger.border },
+      warn: { bg: c.warn.bg, border: c.warn.border },
+      calm: { bg: c.calm.bg, border: c.calm.border },
+      over: { bg: c.over.bg, border: c.over.border }
+    };
+  }
+  function fallbackTheme() {
+    return {
+      lightAuto: THEME_FALLBACK.lightAuto,
+      danger: THEME_FALLBACK.danger, warn: THEME_FALLBACK.warn, calm: THEME_FALLBACK.calm,
+      colors: copyThemeColors(THEME_FALLBACK.colors)
+    };
+  }
+  var theme = fallbackTheme();
+
+  function validHex(h) { return typeof h === 'string' && /^#[0-9a-fA-F]{6}$/.test(h); }
+  /* 잘못된 값(숫자 아님·구간 역전·100 초과·잘못된 hex)은 항목별로 기본값 폴백 */
+  function parseTheme(raw) {
+    var t = fallbackTheme();
+    if (!raw || typeof raw !== 'object') return t;
+    if (typeof raw.light_auto === 'boolean') t.lightAuto = raw.light_auto;
+    var th = raw.thresholds;
+    if (th && typeof th === 'object') {
+      var d = th.danger, w = th.warn, c = th.calm;
+      if (typeof d === 'number' && typeof w === 'number' && typeof c === 'number' &&
+          isFinite(d) && isFinite(w) && isFinite(c) &&
+          d >= 1 && d < w && w < c && c <= 100) {
+        t.danger = Math.round(d); t.warn = Math.round(w); t.calm = Math.round(c);
+      }
+    }
+    var cs = raw.colors;
+    if (cs && typeof cs === 'object') {
+      var names = ['danger', 'warn', 'calm', 'over'];
+      for (var i = 0; i < names.length; i++) {
+        var o = cs[names[i]];
+        if (!o || typeof o !== 'object') continue;
+        if (validHex(o.bg)) t.colors[names[i]].bg = o.bg;
+        if (validHex(o.border)) t.colors[names[i]].border = o.border;
+      }
+    }
+    return t;
+  }
+  function applyTheme(raw) {
+    theme = parseTheme(raw);
+    var root = document.documentElement && document.documentElement.style;
+    if (!root || !root.setProperty) return;
+    var names = ['danger', 'warn', 'calm', 'over'];
+    for (var i = 0; i < names.length; i++) {
+      root.setProperty('--th-' + names[i] + '-bg', theme.colors[names[i]].bg);
+      root.setProperty('--th-' + names[i] + '-border', theme.colors[names[i]].border);
+    }
+  }
+
   /* 표시용 짧은 이름 (개인정보 아님 · 종목 식별용) */
   var SHORT_NAMES = {
     UPBIT_BTC: '비트코인', UPBIT_AVAX: '아발란체', VIX: 'VIX 공포', TNX: '미 10년물',
     NVDA: '엔비디아', SAMSUNG: '삼성전자', SAMSUNG_PREF: '삼성전자우', KOSPI: '코스피',
     SOX: 'SOX 반도체', GOLD: '금 선물', USDKRW: '원/달러', HYG: 'HYG 회사채',
-    ALTEOGEN: '알테오젠', SOXS: 'SOXS', IONQ: '아이온큐', ANT: '앤트로픽',
-    KBANK: '케이뱅크', KODEX_INVERSE: 'KODEX 인버스', EXC: '엑셀론', APR: '에이피알',
-    LASERCELL: '레이저쎌', LS_ELECTRIC: 'LS ELECTRIC'
+    SOXS: 'SOXS', IONQ: '아이온큐', ANT: '앤트로픽',
+    KBANK: '케이뱅크', KODEX_INVERSE: 'KODEX 인버스', EXC: '엑셀론',
+    CHEIL: '제일기획', MACQUARIE: '맥쿼리인프라', KBFG: 'KB금융', LGES: 'LG에너지솔루션'
   };
 
   /* ====================== 상태 ====================== */
@@ -833,6 +902,17 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     }
   }
 
+  /* 4색 온도계 % 구간 (PC 오이 v11.5와 동일 · 자동·2R 포함 전 종목 점등):
+     🔴 0~19% → 빨강(#991b1b) · 🧡 20~39% → 주황(#d9461a)
+     🟢 40~79% → 초록(#166534, 평온) · 🩵 80%+ / 목표✓ / 돌파! → 하늘(#075985)
+     구간 기준·색은 levels.json theme 이 있으면 그것을 쓴다. */
+  function pctBand(r) {
+    if (r < theme.danger) return { cell: 'st-red', pct: 'c-stop' };
+    if (r < theme.warn) return { cell: 'st-amber', pct: 'c-mid' };
+    if (r < theme.calm) return { cell: 'st-green', pct: 'c-good' };
+    return { cell: 'st-cyan', pct: 'c-brk' };
+  }
+
   function renderGauge(item) {
     var cell = $('g_' + item.key);
     if (!cell) return;
@@ -853,35 +933,35 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     var badge, pctCls, cellCls = '';
     var tag = '';
 
-    /* 전광판 신호등 규칙:
-       자동(목표·손절 없는 지수) = 기본 어두운 판 + 흰 바 (절대 빨/초로 튀지 않음)
-       실제 위험·기회 종목: <20% 빨강 · 20~40% 호박 · 40~80% 중립 · 80%+ 초록 · 돌파!/손절! = 하늘/빨강 */
+    /* 전광판 4색 온도계 규칙 (PC 오이 v11.5와 100% 동일):
+       전 종목(자동·2R 포함) % 구간대로 점등 — 🔴 <20%·손절! · 🧡 20~39% · 🟢 40~79%(평온) · 🩵 80%+·목표✓·돌파!
+       자동/2R 배지는 그대로 유지하고, 자동 범위 하단은 실제 손절가가 아니므로 '손절!' 대신 숫자 % + 빨강으로 표시. */
     if (m.mode === 'auto') {
+      tag = '자동';
       badge = clamp(rp, 0, 100) + '%';
-      pctCls = 'c-auto'; tag = '자동'; cellCls = '';
+      if (theme.lightAuto) {
+        var ba = pctBand(rp); cellCls = ba.cell; pctCls = ba.pct;
+      } else { pctCls = 'c-auto'; cellCls = ''; }
     } else if (m.mode === '2r') {
-      badge = clamp(rp, 0, 100) + '%';
-      pctCls = 'c-auto'; tag = '2R'; cellCls = '';
+      tag = '2R';
       if (m.stop && m.price <= m.stop) { badge = '손절!'; pctCls = 'c-stop'; cellCls = 'st-red'; }
+      else if (theme.lightAuto) {
+        badge = clamp(rp, 0, 100) + '%';
+        var b2 = pctBand(rp); cellCls = b2.cell; pctCls = b2.pct;
+      } else { badge = clamp(rp, 0, 100) + '%'; pctCls = 'c-auto'; cellCls = ''; }
     } else if (m.stop && m.price <= m.stop) {
       badge = '손절!'; pctCls = 'c-stop'; cellCls = 'st-red';
     } else if (m.brk && m.price >= m.brk) {
       badge = '돌파!'; pctCls = 'c-brk'; cellCls = 'st-cyan';
+    } else if (m.pct >= 100) {
+      badge = '목표✓'; pctCls = 'c-brk'; cellCls = 'st-cyan';
     } else if (m.mode === 'break') {
       tag = '자동';
       badge = clamp(rp, 0, 100) + '%';
-      if (rp < 20) { pctCls = 'c-stop'; cellCls = 'st-red'; }
-      else if (rp < 40) { pctCls = 'c-mid'; cellCls = 'st-amber'; }
-      else if (rp >= 80) { pctCls = 'c-good'; cellCls = 'st-green'; }
-      else { pctCls = 'c-auto'; cellCls = ''; }
-    } else if (m.pct >= 100) {
-      badge = (m.brk ? '100%↑' : '목표✓'); pctCls = 'c-good'; cellCls = 'st-green';
+      var b3 = pctBand(rp); cellCls = b3.cell; pctCls = b3.pct;
     } else {
       badge = clamp(rp, 0, 100) + '%';
-      if (rp < 20) { pctCls = 'c-stop'; cellCls = 'st-red'; }
-      else if (rp < 40) { pctCls = 'c-mid'; cellCls = 'st-amber'; }
-      else if (rp >= 80) { pctCls = 'c-good'; cellCls = 'st-green'; }
-      else { pctCls = 'c-neutral'; cellCls = ''; }
+      var b4 = pctBand(rp); cellCls = b4.cell; pctCls = b4.pct;
     }
 
     if (/^UPBIT_/.test(item.key) && q.src === 'Bithumb') tag = 'Bithumb';
@@ -934,6 +1014,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
       var list = res[0];
       if (!Array.isArray(list)) throw new Error('watchlist format');
       levels = res[1] || {};
+      applyTheme(levels.theme);
       watchlist = list.filter(function (x) { return x && x.key; });
       errors.watchlist = false;
       lastFiles = Date.now();
