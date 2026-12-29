@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T17:45:00+09:00",
+  "updated_at": "2026-12-29T17:46:00+09:00",
   "note": "공개 가격 기준선(돌파선)만 수록합니다. 보유수량·평단가·계좌 정보 없음.",
   "legend": {
     "stop": "🔴 손절가 = 게이지 0%",
@@ -9,8 +9,19 @@
   "breakout": {
     "UPBIT_BTC": 74000000,
     "UPBIT_AVAX": 8500,
-    "KOSPI": 5350,
-    "IONQ": 35
+    "KOSPI": 5680,
+    "IONQ": 35,
+    "TNX": 5.36,
+    "SOX": 10800,
+    "GOLD": 4000,
+    "USDKRW": 1380,
+    "HYG": 78.5,
+    "ANT": 170,
+    "EXC": 47.5,
+    "CHEIL": 19300,
+    "MACQUARIE": 9660,
+    "KBFG": 158000,
+    "LGES": 385000
   },
   "theme": {
     "light_auto": true,

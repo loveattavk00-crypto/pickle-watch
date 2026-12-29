@@ -5,6 +5,7 @@
     "source": "upbit",
     "symbol": "KRW-BTC",
     "unit": "원",
+    "target": 70000000.0,
     "stop": 59500000.0,
     "wave_mode": "trend",
     "wave_note": "고≥100 20봉 +5.74%(승55.7%) vs 저≤0 -0.84%(42.2%) · 2017-09~ 3,380봉"
@@ -36,6 +37,8 @@
     "source": "yahoo",
     "symbol": "^TNX",
     "unit": "%",
+    "target": 5.2,
+    "stop": 4.8,
     "wave_mode": "reversion",
     "wave_note": "금리 상단(≥100)=과열·주식/배당/코인 악재(이후 S&P 20봉 +0.75%, KOSPI 승률 44.9%). 10봉 고 +0.32% vs 저 +1.99%, 20봉 +1.56% vs +1.22%(평균은 미세 trend, 되돌림 우위)"
   },
@@ -78,6 +81,7 @@
     "source": "yahoo",
     "symbol": "^KS11",
     "unit": "",
+    "target": 5350.0,
     "stop": 4870.0,
     "wave_mode": "trend",
     "wave_note": "고 +1.58%(55.7%) vs 저 +0.56%(57.9%)"
@@ -88,6 +92,8 @@
     "source": "yahoo",
     "symbol": "^SOX",
     "unit": "",
+    "target": 10210.0,
+    "stop": 8780.0,
     "wave_mode": "reversion",
     "wave_note": "고 +1.50%(56.0%) vs 저 +5.60%(승75.6%, 60봉 +14.24%/82.4%) · 반도체 급락 뒤 반등 강함"
   },
@@ -97,6 +103,8 @@
     "source": "yahoo",
     "symbol": "GC=F",
     "unit": "$",
+    "target": 3880.0,
+    "stop": 3425.0,
     "wave_mode": "trend",
     "wave_note": "고 +1.27% vs 저 +0.97% (차이 미세)"
   },
@@ -106,6 +114,8 @@
     "source": "yahoo",
     "symbol": "KRW=X",
     "unit": "원",
+    "target": 1365.0,
+    "stop": 1308.0,
     "wave_mode": "trend",
     "wave_note": "고 +0.27% vs 저 -0.03% (엣지 미미)"
   },
@@ -116,6 +126,8 @@
     "symbol": "HYG",
     "unit": "$",
     "alert_pct_below": -1.0,
+    "target": 77.8,
+    "stop": 75.8,
     "wave_mode": "reversion",
     "wave_note": "신용 스트레스 감시용. 고 -0.15% vs 저 -0.09%(웨이브 엣지 미미) · 가격 하락=신용 위험, alert_pct_below -1%"
   },
@@ -148,7 +160,8 @@
     "source": "yahoo",
     "symbol": "ANT",
     "unit": "$",
-    "stop": 120.0,
+    "target": 162.0,
+    "stop": 148.0,
     "wave_mode": "reversion",
     "wave_note": "상장 초기(2026-11-19~, 25봉) 표본 부족 → 하위호환 기본값"
   },
@@ -180,6 +193,8 @@
     "source": "yahoo",
     "symbol": "EXC",
     "unit": "$",
+    "target": 46.7,
+    "stop": 42.3,
     "wave_mode": "reversion",
     "wave_note": "미국 유틸리티 방어주"
   },
@@ -189,8 +204,8 @@
     "source": "yahoo",
     "symbol": "030000.KS",
     "unit": "원",
-    "target": null,
-    "stop": null,
+    "target": 18400.0,
+    "stop": 17000.0,
     "wave_mode": "reversion",
     "wave_note": "국내 배당/광고 · 12/29 배당락 완료"
   },
@@ -200,8 +215,8 @@
     "source": "yahoo",
     "symbol": "088980.KS",
     "unit": "원",
-    "target": null,
-    "stop": null,
+    "target": 9380.0,
+    "stop": 8950.0,
     "wave_mode": "reversion",
     "wave_note": "국내 인프라 분배주 · 12/29 분배락 완료"
   },
@@ -211,8 +226,8 @@
     "source": "yahoo",
     "symbol": "105560.KS",
     "unit": "원",
-    "target": null,
-    "stop": null,
+    "target": 152500.0,
+    "stop": 134000.0,
     "wave_mode": "reversion",
     "wave_note": "국내 금융지주 · 2027 봄 배당 대기"
   },
@@ -222,8 +237,8 @@
     "source": "yahoo",
     "symbol": "373220.KS",
     "unit": "원",
-    "target": null,
-    "stop": null,
+    "target": 365000.0,
+    "stop": 323000.0,
     "wave_mode": "reversion",
     "wave_note": "국내 2차전지 대형주"
   },
