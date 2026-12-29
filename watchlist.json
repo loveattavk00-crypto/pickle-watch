@@ -182,16 +182,5 @@
     "unit": "$",
     "wave_mode": "reversion",
     "wave_note": "미국 유틸리티 방어주"
-  },
-  {
-    "key": "LS_ELECTRIC",
-    "name": "LS ELECTRIC (010120)",
-    "source": "yahoo",
-    "symbol": "010120.KS",
-    "unit": "원",
-    "target": 174000.0,
-    "stop": 149000.0,
-    "wave_mode": "reversion",
-    "wave_note": "전력기기/데이터센터 수혜주 · 3색 기준: 손절 149k / 돌파선 160k / 확정이익 174k"
   }
 ]
