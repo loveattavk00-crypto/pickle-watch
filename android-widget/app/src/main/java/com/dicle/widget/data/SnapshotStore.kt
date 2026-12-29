@@ -93,19 +93,26 @@ object SnapshotStore {
     fun parseLevels(raw: String): Levels {
         if (raw.isBlank()) return Levels()
         val root = JSONObject(raw)
-        val br = root.optJSONObject("breakout") ?: return Levels()
         val map = HashMap<String, Double>()
-        val keys = br.keys()
-        while (keys.hasNext()) {
-            val k = keys.next()
-            val v = try {
-                br.getDouble(k)
-            } catch (_: Exception) {
-                continue
+        val br = root.optJSONObject("breakout")
+        if (br != null) {
+            val keys = br.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val v = try {
+                    br.getDouble(k)
+                } catch (_: Exception) {
+                    continue
+                }
+                if (v.isFinite() && v > 0.0) map[k] = v
             }
-            if (v.isFinite() && v > 0.0) map[k] = v
         }
-        return Levels(map)
+        val theme = try {
+            ThemePalette.fromJson(root.optJSONObject("theme"))
+        } catch (_: Exception) {
+            ThemePalette.DEFAULT
+        }
+        return Levels(map, theme)
     }
 
     fun loadQuotes(ctx: Context): Map<String, Quote> {

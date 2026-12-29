@@ -4,6 +4,7 @@ import com.dicle.widget.data.GaugeMath
 import com.dicle.widget.data.Levels
 import com.dicle.widget.data.Quote
 import com.dicle.widget.data.Snapshot
+import com.dicle.widget.data.ThemePalette
 import com.dicle.widget.data.WatchItem
 import com.dicle.widget.data.WidgetSettings
 import com.dicle.widget.widget.GaugeView
@@ -87,6 +88,83 @@ class GaugeMathTest {
     }
 
     @Test
+    fun fourColorThermometerLightsEveryStockIncludingAutoAnd2R() {
+        val wl = listOf(
+            WatchItem("CHEIL", "제일기획", unit = "원"),
+            WatchItem("KBFG", "KB금융", unit = "원"),
+            WatchItem("MACQUARIE", "맥쿼리인프라", unit = "원"),
+            WatchItem("ANT", "앤트로픽", unit = "$", stop = 120.0),
+            WatchItem("X2R", "투알", unit = "$", stop = 100.0),
+            WatchItem("TGT", "목표종목", unit = "$", stop = 100.0, target = 200.0),
+            WatchItem("BRK", "돌파종목", unit = "$", stop = 28.0, target = 34.0)
+        )
+        val quotes = mapOf(
+            "CHEIL" to Quote(price = 100.5, prev = 100.0, high = 110.0, low = 100.0),
+            "KBFG" to Quote(price = 105.0, prev = 100.0, high = 110.0, low = 100.0),
+            "MACQUARIE" to Quote(price = 109.5, prev = 100.0, high = 110.0, low = 100.0),
+            "ANT" to Quote(price = 140.0),
+            "X2R" to Quote(price = 95.0),
+            "TGT" to Quote(price = 200.0),
+            "BRK" to Quote(price = 35.0)
+        )
+        val views = WidgetModels.buildGaugeViews(
+            Snapshot(wl, Levels(mapOf("BRK" to 35.0)), quotes, 1L)
+        ).associateBy { it.key }
+
+        val cheil = views.getValue("CHEIL")
+        assertEquals("자동", cheil.tag)
+        assertEquals("red", cheil.cellStyle) // 5% → 🔴 (자동 하단은 '손절!' 대신 숫자 %)
+        assertEquals("5%", cheil.badge)
+
+        assertEquals("green", views.getValue("KBFG").cellStyle) // 50% → 🟢 평온
+        assertEquals("cyan", views.getValue("MACQUARIE").cellStyle) // 95% → 🩵 목표·과열
+
+        val ant = views.getValue("ANT")
+        assertEquals("2R", ant.tag)
+        assertEquals("green", ant.cellStyle) // 50% → 🟢
+
+        val x2r = views.getValue("X2R")
+        assertEquals("red", x2r.cellStyle)
+        assertEquals("손절!", x2r.badge) // 2R 은 실제 손절가 이탈
+
+        val tgt = views.getValue("TGT")
+        assertEquals("목표✓", tgt.badge)
+        assertEquals("cyan", tgt.cellStyle)
+
+        val brk = views.getValue("BRK")
+        assertEquals("돌파!", brk.badge)
+        assertEquals("cyan", brk.cellStyle)
+    }
+
+    @Test
+    fun themeThresholdsAndLightAutoAreRespected() {
+        // parseHex: 잘못된 값은 기본값 폴백
+        assertEquals(0xFF991b1b.toInt(), ThemePalette.parseHex("#991b1b", 0x123456))
+        assertEquals(0xFF991b1b.toInt(), ThemePalette.parseHex("#991B1B", 0x123456))
+        assertEquals(0x123456, ThemePalette.parseHex("991b1b", 0x123456))
+        assertEquals(0x123456, ThemePalette.parseHex("#zzzzzz", 0x123456))
+        assertEquals(0x123456, ThemePalette.parseHex(null, 0x123456))
+
+        val wl = listOf(
+            WatchItem("A", "자동A", unit = "$"),
+            WatchItem("B", "자동B", unit = "$")
+        )
+        val quotes = mapOf(
+            "A" to Quote(price = 103.0, prev = 100.0, high = 110.0, low = 100.0), // 30%
+            "B" to Quote(price = 105.0, prev = 100.0, high = 110.0, low = 100.0)  // 50%
+        )
+        val custom = ThemePalette(dangerPct = 35, warnPct = 45, calmPct = 90, lightAuto = true)
+        val v1 = WidgetModels.buildGaugeViews(Snapshot(wl, Levels(theme = custom), quotes, 1L)).associateBy { it.key }
+        assertEquals("red", v1.getValue("A").cellStyle)   // 30% < 35 → red
+        assertEquals("green", v1.getValue("B").cellStyle) // 45~89 → green
+
+        val dark = ThemePalette(lightAuto = false)
+        val v2 = WidgetModels.buildGaugeViews(Snapshot(wl, Levels(theme = dark), quotes, 1L)).associateBy { it.key }
+        assertEquals("", v2.getValue("A").cellStyle) // light_auto=false → 자동 중립(불 끔)
+        assertEquals("자동", v2.getValue("A").tag)
+    }
+
+    @Test
     fun compactSelectsRiskAndNearTargetFirst() {
         fun view(key: String, order: Int, pct: Double, style: String, tag: String = ""): GaugeView {
             val m = GaugeMath.computeGauge(
@@ -96,15 +174,15 @@ class GaugeMathTest {
             return GaugeView(key, key, "", order, Quote(price = 50.0), m, "50%", "c-neutral", style, tag, 50)
         }
         val list = listOf(
-            view("AUTO", 0, 50.0, "", "자동"),
-            view("MID", 1, 55.0, ""),
-            view("NEAR", 2, 85.0, "green"),
+            view("AUTO", 0, 50.0, "green", "자동"),
+            view("CALM", 1, 55.0, "green"),
+            view("NEAR", 2, 85.0, "cyan"),
             view("WARN", 3, 30.0, "amber"),
             view("STOP", 4, 10.0, "red"),
             view("BREAK", 5, 110.0, "cyan")
         )
         val picked = WidgetModels.selectCompact(list)
-        assertEquals(listOf("STOP", "WARN", "NEAR", "BREAK"), picked.map { it.key })
+        assertEquals(listOf("STOP", "WARN", "BREAK", "NEAR"), picked.map { it.key })
     }
 
     @Test

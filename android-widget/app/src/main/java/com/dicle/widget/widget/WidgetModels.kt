@@ -36,6 +36,7 @@ data class SignalView(
 object WidgetModels {
 
     fun buildGaugeViews(snap: Snapshot): List<GaugeView> {
+        val palette = snap.levels.theme
         val out = ArrayList<GaugeView>(snap.watchlist.size)
         for ((idx, item) in snap.watchlist.withIndex()) {
             val shortName = GaugeMath.SHORT_NAMES[item.key]
@@ -53,19 +54,43 @@ object WidgetModels {
             var cellStyle = ""
             var tag = ""
 
-            // index.html renderGauge 의 전광판 신호등 규칙 그대로
+            // 4색 온도계 규칙 (PC 오이 v11.5 · index.html renderGauge 와 100% 동일)
+            //   🔴 danger 미만 / 손절! → red · 🧡 warn 미만 → amber · 🟢 calm 미만(평온) → green · 🩵 calm 이상 / 목표✓ / 돌파! → cyan
+            //   구간 기준·자동 점등(light_auto)·색은 levels.json theme 에서 원격으로 바뀔 수 있다(기본 20·40·80 · true).
+            //   자동/2R 배지는 그대로 유지하고, 자동 범위 하단은 실제 손절가가 아니므로 '손절!' 대신 숫자 % + 빨강으로 표시.
+            fun band(r: Int): Pair<String, String> = when {
+                r < palette.dangerPct -> "red" to "c-stop"
+                r < palette.warnPct -> "amber" to "c-mid"
+                r < palette.calmPct -> "green" to "c-good"
+                else -> "cyan" to "c-brk"
+            }
+
             if (m.mode == "auto") {
-                badge = "${GaugeMath.clampInt(rp, 0, 100)}%"
-                pctClass = "c-auto"
                 tag = "자동"
-            } else if (m.mode == "2r") {
                 badge = "${GaugeMath.clampInt(rp, 0, 100)}%"
-                pctClass = "c-auto"
+                if (palette.lightAuto) {
+                    val b = band(rp)
+                    cellStyle = b.first
+                    pctClass = b.second
+                } else {
+                    cellStyle = ""
+                    pctClass = "c-auto"
+                }
+            } else if (m.mode == "2r") {
                 tag = "2R"
                 if (m.stop != null && m.price <= m.stop) {
                     badge = "손절!"
                     pctClass = "c-stop"
                     cellStyle = "red"
+                } else if (palette.lightAuto) {
+                    badge = "${GaugeMath.clampInt(rp, 0, 100)}%"
+                    val b = band(rp)
+                    cellStyle = b.first
+                    pctClass = b.second
+                } else {
+                    badge = "${GaugeMath.clampInt(rp, 0, 100)}%"
+                    cellStyle = ""
+                    pctClass = "c-auto"
                 }
             } else if (m.stop != null && m.price <= m.stop) {
                 badge = "손절!"
@@ -75,51 +100,21 @@ object WidgetModels {
                 badge = "돌파!"
                 pctClass = "c-brk"
                 cellStyle = "cyan"
+            } else if (m.pct >= 100.0) {
+                badge = "목표✓"
+                pctClass = "c-brk"
+                cellStyle = "cyan"
             } else if (m.mode == "break") {
                 tag = "자동"
                 badge = "${GaugeMath.clampInt(rp, 0, 100)}%"
-                when {
-                    rp < 20 -> {
-                        pctClass = "c-stop"
-                        cellStyle = "red"
-                    }
-                    rp < 40 -> {
-                        pctClass = "c-mid"
-                        cellStyle = "amber"
-                    }
-                    rp >= 80 -> {
-                        pctClass = "c-good"
-                        cellStyle = "green"
-                    }
-                    else -> {
-                        pctClass = "c-auto"
-                        cellStyle = ""
-                    }
-                }
-            } else if (m.pct >= 100.0) {
-                badge = if (m.brk != null) "100%↑" else "목표✓"
-                pctClass = "c-good"
-                cellStyle = "green"
+                val b = band(rp)
+                cellStyle = b.first
+                pctClass = b.second
             } else {
                 badge = "${GaugeMath.clampInt(rp, 0, 100)}%"
-                when {
-                    rp < 20 -> {
-                        pctClass = "c-stop"
-                        cellStyle = "red"
-                    }
-                    rp < 40 -> {
-                        pctClass = "c-mid"
-                        cellStyle = "amber"
-                    }
-                    rp >= 80 -> {
-                        pctClass = "c-good"
-                        cellStyle = "green"
-                    }
-                    else -> {
-                        pctClass = "c-neutral"
-                        cellStyle = ""
-                    }
-                }
+                val b = band(rp)
+                cellStyle = b.first
+                pctClass = b.second
             }
 
             if (item.key.startsWith("UPBIT_") && q.src == "Bithumb") tag = "Bithumb"
@@ -145,21 +140,21 @@ object WidgetModels {
 
     /**
      * 4×2 컴팩트 위젯용 핵심 4종목:
-     * 위험(손절 근접 red) → 경계(amber) → 목표 근접(green 80%+) → 돌파(cyan) → 일반 → 자동/2R 순.
+     * 위험(red <20%·손절!) → 주의(amber 20~39%) → 목표·과열(cyan 80%+·돌파!) → 평온(green 40~79%) → 미수신(neutral) 순.
      */
     fun priorityGroup(v: GaugeView): Int = when (v.cellStyle) {
         "red" -> 0
         "amber" -> 1
-        "green" -> 2
-        "cyan" -> 3
-        else -> if (v.tag == "자동" || v.tag == "2R") 5 else 4
+        "cyan" -> 2
+        "green" -> 3
+        else -> 4
     }
 
     private fun urgency(v: GaugeView): Double {
         val pct = v.model?.pct ?: 0.0
         return when (priorityGroup(v)) {
-            0, 1 -> pct          // 위험·경계: 손절에 가까운 순
-            2, 3 -> -pct         // 목표·돌파 근접: 목표에 가까운 순
+            0, 1 -> pct          // 위험·주의: 손절에 가까운 순
+            2, 3 -> -pct         // 목표·과열·평온: 목표에 가까운 순
             else -> v.order.toDouble()
         }
     }

@@ -7,6 +7,7 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.dicle.widget.R
 import com.dicle.widget.data.SnapshotStore
+import com.dicle.widget.data.ThemePalette
 import com.dicle.widget.data.WidgetSettings
 import kotlin.math.max
 
@@ -31,6 +32,7 @@ private class FullWidgetFactory(
     private var widthPx: Int = 0
     private var heightPx: Int = 0
     private var style: WidgetSettings.State = WidgetSettings.State()
+    private var palette: ThemePalette = ThemePalette.DEFAULT
 
     override fun onCreate() {
     }
@@ -51,6 +53,7 @@ private class FullWidgetFactory(
             style = WidgetSettings.load(ctx)
 
             val snap = SnapshotStore.loadSnapshot(ctx)
+            palette = snap.levels.theme
             val views = WidgetModels.buildGaugeViews(snap)
             val list = ArrayList<List<GaugeView?>>()
             var i = 0
@@ -78,7 +81,7 @@ private class FullWidgetFactory(
                 widthPx = max((200 * dm.density).toInt(), ((320 - 8) * dm.density).toInt())
                 heightPx = ctx.resources.getDimensionPixelSize(R.dimen.widget_row_height)
             }
-            val bmp = WidgetRenderer.renderFullRow(ctx, widthPx, heightPx, pair, style)
+            val bmp = WidgetRenderer.renderFullRow(ctx, widthPx, heightPx, pair, style, palette)
             rv.setImageViewBitmap(R.id.row_image, bmp)
         } catch (_: Exception) {
         }

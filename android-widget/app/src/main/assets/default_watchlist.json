@@ -120,17 +120,6 @@
     "wave_note": "신용 스트레스 감시용. 고 -0.15% vs 저 -0.09%(웨이브 엣지 미미) · 가격 하락=신용 위험, alert_pct_below -1%"
   },
   {
-    "key": "ALTEOGEN",
-    "name": "알테오젠 (196170)",
-    "source": "yahoo",
-    "symbol": "196170.KQ",
-    "unit": "원",
-    "target": 190000.0,
-    "stop": 167000.0,
-    "wave_mode": "reversion",
-    "wave_note": "고 +7.57%(51.1%) vs 저 +10.81%(76.6%) · 3색 기준: 손절 167k / 확정이익 190k / 돌파선 225k"
-  },
-  {
     "key": "SOXS",
     "name": "SOXS (반도체3배인버스)",
     "source": "yahoo",
@@ -195,36 +184,47 @@
     "wave_note": "미국 유틸리티 방어주"
   },
   {
-    "key": "APR",
-    "name": "에이피알 (278470)",
+    "key": "CHEIL",
+    "name": "제일기획 (030000)",
     "source": "yahoo",
-    "symbol": "278470.KS",
+    "symbol": "030000.KS",
     "unit": "원",
-    "target": 295000.0,
-    "stop": 270000.0,
+    "target": null,
+    "stop": null,
     "wave_mode": "reversion",
-    "wave_note": "3색 기준: 손절 270k / 확정이익 295k / 돌파선 320k"
+    "wave_note": "국내 배당/광고 · 12/29 배당락 완료"
   },
   {
-    "key": "LASERCELL",
-    "name": "레이저쎌 (412350)",
+    "key": "MACQUARIE",
+    "name": "맥쿼리인프라 (088980)",
     "source": "yahoo",
-    "symbol": "412350.KQ",
+    "symbol": "088980.KS",
     "unit": "원",
-    "target": 4100.0,
-    "stop": 3500.0,
+    "target": null,
+    "stop": null,
     "wave_mode": "reversion",
-    "wave_note": "반등 정리 목표 4,100원 / 손절 3,500원"
+    "wave_note": "국내 인프라 분배주 · 12/29 분배락 완료"
   },
   {
-    "key": "LS_ELECTRIC",
-    "name": "LS ELECTRIC (010120)",
+    "key": "KBFG",
+    "name": "KB금융 (105560)",
     "source": "yahoo",
-    "symbol": "010120.KS",
+    "symbol": "105560.KS",
     "unit": "원",
-    "target": 174000.0,
-    "stop": 149000.0,
+    "target": null,
+    "stop": null,
     "wave_mode": "reversion",
-    "wave_note": "전력기기/데이터센터 수혜주 · 3색 기준: 손절 149k / 돌파선 160k / 확정이익 174k"
+    "wave_note": "국내 금융지주 · 2027 봄 배당 대기"
+  },
+  {
+    "key": "LGES",
+    "name": "LG에너지솔루션 (373220)",
+    "source": "yahoo",
+    "symbol": "373220.KS",
+    "unit": "원",
+    "target": null,
+    "stop": null,
+    "wave_mode": "reversion",
+    "wave_note": "국내 2차전지 대형주"
   }
 ]

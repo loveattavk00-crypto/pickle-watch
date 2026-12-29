@@ -40,16 +40,16 @@ object GaugeMath {
         "GOLD" to "금 선물",
         "USDKRW" to "원/달러",
         "HYG" to "HYG 회사채",
-        "ALTEOGEN" to "알테오젠",
         "SOXS" to "SOXS",
         "IONQ" to "아이온큐",
         "ANT" to "앤트로픽",
         "KBANK" to "케이뱅크",
         "KODEX_INVERSE" to "KODEX 인버스",
         "EXC" to "엑셀론",
-        "APR" to "에이피알",
-        "LASERCELL" to "레이저쎌",
-        "LS_ELECTRIC" to "LS ELECTRIC"
+        "CHEIL" to "제일기획",
+        "MACQUARIE" to "맥쿼리인프라",
+        "KBFG" to "KB금융",
+        "LGES" to "LG에너지솔루션"
     )
 
     fun clamp(v: Double, lo: Double, hi: Double): Double = if (v < lo) lo else if (v > hi) hi else v

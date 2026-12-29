@@ -119,7 +119,7 @@ object WidgetUpdater {
         val dm = ctx.resources.displayMetrics
         val contentW = max((200 * dm.density).toInt(), ((wDp - 8) * dm.density).toInt())
         val sigH = ctx.resources.getDimensionPixelSize(R.dimen.widget_signals_height)
-        val sigBmp = WidgetRenderer.renderSignalsBitmap(ctx, contentW, sigH, signalViews, style)
+        val sigBmp = WidgetRenderer.renderSignalsBitmap(ctx, contentW, sigH, signalViews, style, snapshot.levels.theme)
 
         // 위젯 외곽 배경(라운드 패널)을 배경 투명도에 맞춰 비트맵으로 그림 (외곽만 투명, 내용은 불투명)
         var bgW = max((200 * dm.density).toInt(), (wDp * dm.density).toInt()).coerceAtMost(1600)
