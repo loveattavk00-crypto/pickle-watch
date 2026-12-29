@@ -182,5 +182,49 @@
     "unit": "$",
     "wave_mode": "reversion",
     "wave_note": "미국 유틸리티 방어주"
+  },
+  {
+    "key": "CHEIL",
+    "name": "제일기획 (030000)",
+    "source": "yahoo",
+    "symbol": "030000.KS",
+    "unit": "원",
+    "target": null,
+    "stop": null,
+    "wave_mode": "reversion",
+    "wave_note": "국내 배당/광고 · 12/29 배당락 완료"
+  },
+  {
+    "key": "MACQUARIE",
+    "name": "맥쿼리인프라 (088980)",
+    "source": "yahoo",
+    "symbol": "088980.KS",
+    "unit": "원",
+    "target": null,
+    "stop": null,
+    "wave_mode": "reversion",
+    "wave_note": "국내 인프라 분배주 · 12/29 분배락 완료"
+  },
+  {
+    "key": "KBFG",
+    "name": "KB금융 (105560)",
+    "source": "yahoo",
+    "symbol": "105560.KS",
+    "unit": "원",
+    "target": null,
+    "stop": null,
+    "wave_mode": "reversion",
+    "wave_note": "국내 금융지주 · 2027 봄 배당 대기"
+  },
+  {
+    "key": "LGES",
+    "name": "LG에너지솔루션 (373220)",
+    "source": "yahoo",
+    "symbol": "373220.KS",
+    "unit": "원",
+    "target": null,
+    "stop": null,
+    "wave_mode": "reversion",
+    "wave_note": "국내 2차전지 대형주"
   }
 ]
