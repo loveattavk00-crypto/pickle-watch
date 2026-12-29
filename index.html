@@ -112,22 +112,30 @@ button { font-family: inherit; }
   display: flex; flex-direction: column; gap: 1px;
   transition: background-color .5s ease, border-color .5s ease, box-shadow .5s ease;
 }
-/* v3 단색 전광판: 반투명 틴트 없이 깊은 솔리드 배경 + 선명한 테두리 + 흰 글씨
-   색은 levels.json 의 theme(원격 설정)을 CSS 변수로 적용하고, 없으면 4색 온도계 기본값으로 폴백한다. */
-.sig.st-green { background: var(--th-calm-bg, #166534); border-color: var(--th-calm-border, #4ade80); box-shadow: 0 0 8px rgba(74, 222, 128, .28); }
-.sig.st-yellow { background: var(--th-warn-bg, #d9461a); border-color: var(--th-warn-border, #fda47a); box-shadow: 0 0 8px rgba(217, 70, 26, .30); animation: amberpulse 1.6s ease-in-out infinite; }
-.sig.st-red { background: var(--th-danger-bg, #991b1b); border-color: var(--th-danger-border, #f87171); box-shadow: 0 0 10px rgba(248, 113, 113, .38); animation: redpulse .6s ease-in-out infinite; }
+/* v7 5단 신호등: v3 단색 전광판 유지 + 과방심·정상·경계초입·고경계·공포극단 5구간.
+   색(bg·border)은 levels.json signals.bands / dvol_bands(원격 설정)를 읽어 CSS 변수(--sig-*)로 적용하고,
+   없거나 잘못된 값이면 아래 5단 기본값으로 폴백한다. */
+.sig.sig-lit { background: var(--sig-bg, #166534); border-color: var(--sig-border, #4ade80); box-shadow: 0 0 8px var(--sig-halo, rgba(74, 222, 128, .30)); }
+.sig.sig-lit.pulse-slow { animation: sigpulseSlow 1.6s ease-in-out infinite; }
+.sig.sig-lit.pulse-fast { animation: sigpulseFast .6s ease-in-out infinite; }
+@keyframes sigpulseSlow {
+  0%, 100% { border-color: var(--sig-border, #facc15); box-shadow: 0 0 6px var(--sig-halo, rgba(250, 204, 21, .30)); }
+  50% { border-color: var(--sig-pulse-brd, #fde68a); box-shadow: 0 0 12px var(--sig-halo-strong, rgba(250, 204, 21, .62)); }
+}
+@keyframes sigpulseFast {
+  0%, 100% { border-color: var(--sig-border, #f87171); box-shadow: 0 0 5px var(--sig-halo, rgba(248, 113, 113, .38)); }
+  50% { border-color: var(--sig-pulse-brd, #fecaca); box-shadow: 0 0 14px var(--sig-halo-strong, rgba(248, 113, 113, .78)); }
+}
 .sig-top { display: flex; justify-content: space-between; align-items: center; gap: 2px; height: 13px; white-space: nowrap; }
 .sig-name { font-size: 10px; font-weight: 800; color: #a9bdde; overflow: hidden; text-overflow: ellipsis; }
 .sig-state { font-size: 9.5px; font-weight: 800; flex: 0 0 auto; }
-.sig.st-green .sig-name, .sig.st-yellow .sig-name, .sig.st-red .sig-name { color: #ffffff; }
-.sig.st-green .sig-state, .sig.st-yellow .sig-state, .sig.st-red .sig-state { color: #ffffff; }
+.sig.sig-lit .sig-name, .sig.sig-lit .sig-state { color: #ffffff; }
 .sig-gray .sig-state { color: #8fa3c8; }
-.sig.st-green .up, .sig.st-yellow .up, .sig.st-red .up { color: #fef08a; }
-.sig.st-green .down, .sig.st-yellow .down, .sig.st-red .down { color: #e0f2fe; }
-.sig.st-green .flat, .sig.st-yellow .flat, .sig.st-red .flat { color: #ffffff; }
-.sig.st-green .sig-sub, .sig.st-yellow .sig-sub, .sig.st-red .sig-sub { color: #f1f5f9; }
-.sig.st-green .sig-track, .sig.st-yellow .sig-track, .sig.st-red .sig-track { background: rgba(0, 0, 0, .32); }
+.sig.sig-lit .up { color: #fef08a; }
+.sig.sig-lit .down { color: #e0f2fe; }
+.sig.sig-lit .flat { color: #ffffff; }
+.sig.sig-lit .sig-sub { color: #f1f5f9; }
+.sig.sig-lit .sig-track { background: rgba(0, 0, 0, .32); }
 .sig-val-row { display: flex; align-items: baseline; gap: 4px; height: 20px; white-space: nowrap; }
 .sig-val { font-family: var(--mono); font-size: 17.5px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: #f6f9ff; font-variant-numeric: tabular-nums; }
 .sig-chg { font-size: 9.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -140,9 +148,12 @@ button { font-family: inherit; }
 .sig-gridcut { transition: clip-path .5s ease; }
 .sig-gridcut .gl { position: absolute; top: 0; height: 100%; width: 2px; transform: translateX(-50%); background: rgba(7, 12, 23, .42); }
 .sig-gridcut .gl.g50 { background: rgba(7, 12, 23, .62); }
-.sig-tick { position: absolute; top: 1.5px; width: 2px; height: 8px; border-radius: 1px; transform: translateX(-50%); }
-.sig-tick.t1 { background: #f5c542; }
-.sig-tick.t2 { background: #ff4d5e; }
+/* 5단 경계 틱(15/20/24/29 · 45/60/68/75) — 색은 다음 구간 테두리색을 JS가 --sig-tb1..4 로 넣는다 */
+.sig-tick { position: absolute; top: 1.5px; width: 2px; height: 8px; border-radius: 1px; transform: translateX(-50%); box-shadow: 0 0 0 1px rgba(5, 7, 13, .55); }
+.sig-tick.tb1 { background: var(--sig-tb1, #4ade80); }
+.sig-tick.tb2 { background: var(--sig-tb2, #facc15); }
+.sig-tick.tb3 { background: var(--sig-tb3, #fb923c); }
+.sig-tick.tb4 { background: var(--sig-tb4, #f87171); }
 .sig-mark {
   position: absolute; top: 0; width: 6px; height: 11px; margin-left: -3px; left: 0;
   border-radius: 2px; background: #ffe600;
@@ -239,11 +250,11 @@ button { font-family: inherit; }
 .gb-gridcut .gl.g50 { background: rgba(7, 12, 23, .62); }
 .gb-tick { position: absolute; top: 3px; height: 8px; width: 2px; border-radius: 1px; transform: translateX(-50%); }
 .gb-tick.t-stop { background: #ff4d5e; box-shadow: 0 0 3px rgba(255, 77, 94, .7); }
-.gb-tick.t-target { background: #2fd27a; box-shadow: 0 0 3px rgba(47, 210, 122, .7); }
+.gb-tick.t-target { background: var(--th-target, #f472b6); box-shadow: 0 0 3px var(--th-target, #f472b6); }
 .gb-tick.t-brk { background: #38bdf8; box-shadow: 0 0 3px rgba(56, 189, 248, .8); }
 .gb-mark { position: absolute; top: 0; width: 6px; height: 14px; border-radius: 2px; background: #ffe600; transform: translateX(-50%); box-shadow: 0 0 0 1px #05070d; transition: left .45s ease; }
 .lg-tick { display: inline-block; width: 2px; height: 8px; border-radius: 1px; vertical-align: -1px; margin-right: 1px; }
-.lg-tick.r { background: #ff4d5e; } .lg-tick.g { background: #2fd27a; } .lg-tick.c { background: #38bdf8; }
+.lg-tick.r { background: #ff4d5e; } .lg-tick.g { background: var(--th-target, #f472b6); } .lg-tick.c { background: #38bdf8; }
 
 /* ---------- 하단 ---------- */
 .foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 1px; padding: 0 2px; }
@@ -371,7 +382,7 @@ html[data-theme="light"] .theme-btn:active { background: #cbd5e1; }
 html[data-theme="light"] .panel { background: #dce3ec; border-color: #94a3b8; box-shadow: 0 1px 2px rgba(15, 23, 42, .10); }
 html[data-theme="light"] .sec-title { color: #0f172a; }
 html[data-theme="light"] .mut { color: #475569; }
-/* 3대 신호등: 대기(sig-gray)만 밝은 카드 · 색 신호등(st-red/st-yellow/st-green)은 그대로 */
+/* 3대 신호등: 대기(sig-gray)만 밝은 카드 · 색 신호등(sig-lit 5단)은 그대로 */
 html[data-theme="light"] .sig-gray { background: #e2e8f0; border-color: #94a3b8; box-shadow: none; }
 html[data-theme="light"] .sig-gray .sig-name { color: #475569; }
 html[data-theme="light"] .sig-gray .sig-state { color: #475569; }
@@ -384,8 +395,7 @@ html[data-theme="light"] .sig-gray .sig-grid .gl { background: rgba(15, 23, 42, 
 html[data-theme="light"] .sig-gray .sig-grid .gl.g50 { background: rgba(15, 23, 42, .40); }
 html[data-theme="light"] .sig-gray .sig-gridcut .gl { background: rgba(255, 255, 255, .75); }
 html[data-theme="light"] .sig-gray .sig-gridcut .gl.g50 { background: #ffffff; }
-html[data-theme="light"] .sig-gray .sig-tick.t1 { background: #ca8a04; }
-html[data-theme="light"] .sig-gray .sig-tick.t2 { background: #dc2626; }
+html[data-theme="light"] .sig-gray .sig-tick { box-shadow: none; }
 /* 2호 리포트 카드 */
 html[data-theme="light"] .report { border-left-color: #f59e0b; }
 html[data-theme="light"] .report:active { background: #cbd5e1; }
@@ -407,7 +417,7 @@ html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-gridcut .gl { background: rgba(255, 255, 255, .72); }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-gridcut .gl.g50 { background: #ffffff; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-tick.t-stop { background: #dc2626; box-shadow: none; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-tick.t-target { background: #16a34a; box-shadow: none; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-tick.t-target { background: var(--th-target, #f472b6); box-shadow: none; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-tick.t-brk { background: #0284c7; box-shadow: none; }
 html[data-theme="light"] .c-auto { color: #334155; }
 html[data-theme="light"] .c-neutral { color: #0f172a; }
@@ -419,7 +429,7 @@ html[data-theme="light"] .c-brk { color: #0369a1; }
 html[data-theme="light"] .flat { color: #475569; }
 html[data-theme="light"] .watch-legend { color: #475569; }
 html[data-theme="light"] .lg-tick.r { background: #dc2626; }
-html[data-theme="light"] .lg-tick.g { background: #16a34a; }
+html[data-theme="light"] .lg-tick.g { background: var(--th-target, #f472b6); }
 html[data-theme="light"] .lg-tick.c { background: #0284c7; }
 /* 하단 */
 html[data-theme="light"] .foot-row { color: #334155; }
@@ -544,18 +554,45 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   var UPBIT_MAP = { 'KRW-BTC': 'UPBIT_BTC', 'KRW-AVAX': 'UPBIT_AVAX' };
   var BITHUMB_MAP = { 'BTC_KRW': 'UPBIT_BTC', 'AVAX_KRW': 'UPBIT_AVAX' };
   var TV_FIELDS = 'close,change,change_abs,high,low,open,currency,price_52_week_high,price_52_week_low';
+  /* VKOSPI 보정용 HV20: ^KS11 최근 일봉 → 마지막 21개 종가의 20개 로그수익률 표준편차 × √252 × 100.
+     Yahoo 직접 요청이 CORS로 막히면 r.jina.ai 텍스트 프록시를 거치고, 둘 다 실패하면 signals.vkospi_hv20_fallback. */
+  var KS11_CHART_URL = 'https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=2mo&interval=1d';
+  var KS11_CHART_PROXY = 'https://r.jina.ai/' + KS11_CHART_URL;
 
-  /* 3대 신호등 기준 (v11.3 통일: 왼쪽=안정 / 오른쪽=공포) */
+  /* 3대 신호등 기준 (v7: 5단 = 과방심·정상·경계초입·고경계·공포극단, 왼쪽=안정 / 오른쪽=공포)
+     구간 경계·색·라벨은 levels.json signals.bands / dvol_bands(원격 설정)를 쓰고 없으면 5단 기본값으로 폴백.
+     VIX·VKOSPI는 15/20/24/29 구간, BTC DVOL은 45/60/68/75 구간. lo·hi는 게이지 양 끝(0%·100%) 스케일. */
   var SIGNALS = [
-    { key: 'VIX',      label: '🇺🇸 VIX',      t1: 20, t2: 30, lo: 10, hi: 45,  sub: '20 주의 · 30 경계' },
-    { key: 'VKOSPI',   label: '🇰🇷 VKOSPI',   t1: 30, t2: 50, lo: 15, hi: 75,  sub: '30 주의 · 50 경계' },
-    { key: 'BTC_DVOL', label: '🪙 BTC DVOL',  t1: 50, t2: 70, lo: 25, hi: 105, sub: '50 주의 · 70 경계' }
+    { key: 'VIX',      label: '🇺🇸 VIX',      bandsKey: 'bands',      lo: 10, hi: 40 },
+    { key: 'VKOSPI',   label: '🇰🇷 VKOSPI',   bandsKey: 'bands',      lo: 10, hi: 40 },
+    { key: 'BTC_DVOL', label: '🪙 BTC DVOL',  bandsKey: 'dvol_bands', lo: 30, hi: 90 }
   ];
+
+  /* 5단 신호등 기본값 — levels.json signals 가 없거나 잘못되면 이 값으로 폴백한다. */
+  var SIGNAL_FALLBACK = {
+    vkospiHv20Norm: true,
+    vkospiHv20Fallback: 38.54,
+    bands: [
+      { max: 15,  label: '과방심',   emoji: '🟣', bg: '#6b21a8', border: '#c084fc' },
+      { max: 20,  label: '정상',     emoji: '🟢', bg: '#166534', border: '#4ade80' },
+      { max: 24,  label: '경계초입', emoji: '🟡', bg: '#854d0e', border: '#facc15' },
+      { max: 29,  label: '고경계',   emoji: '🟠', bg: '#9a3412', border: '#fb923c' },
+      { max: 999, label: '공포극단', emoji: '🔴', bg: '#991b1b', border: '#f87171' }
+    ],
+    dvolBands: [
+      { max: 45,  label: '과방심',   emoji: '🟣', bg: '#6b21a8', border: '#c084fc' },
+      { max: 60,  label: '정상',     emoji: '🟢', bg: '#166534', border: '#4ade80' },
+      { max: 68,  label: '경계초입', emoji: '🟡', bg: '#854d0e', border: '#facc15' },
+      { max: 75,  label: '고경계',   emoji: '🟠', bg: '#9a3412', border: '#fb923c' },
+      { max: 999, label: '공포극단', emoji: '🔴', bg: '#991b1b', border: '#f87171' }
+    ]
+  };
 
   /* 4색 온도계 기본값 — levels.json 의 theme(원격 설정)이 있으면 colors·thresholds·light_auto 를 우선 사용한다.
      색·구간 기준(%)·자동 점등 여부를 코드 배포 없이 GitHub JSON 수정만으로 바꿀 수 있다. */
   var THEME_FALLBACK = {
     lightAuto: true,
+    targetMarker: '#f472b6',
     danger: 20, warn: 40, calm: 80,
     colors: {
       danger: { bg: '#991b1b', border: '#f87171' },
@@ -575,6 +612,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   function fallbackTheme() {
     return {
       lightAuto: THEME_FALLBACK.lightAuto,
+      targetMarker: THEME_FALLBACK.targetMarker,
       danger: THEME_FALLBACK.danger, warn: THEME_FALLBACK.warn, calm: THEME_FALLBACK.calm,
       colors: copyThemeColors(THEME_FALLBACK.colors)
     };
@@ -596,6 +634,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
         t.danger = Math.round(d); t.warn = Math.round(w); t.calm = Math.round(c);
       }
     }
+    if (validHex(raw.target_marker)) t.targetMarker = raw.target_marker;
     var cs = raw.colors;
     if (cs && typeof cs === 'object') {
       var names = ['danger', 'warn', 'calm', 'over'];
@@ -617,6 +656,77 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
       root.setProperty('--th-' + names[i] + '-bg', theme.colors[names[i]].bg);
       root.setProperty('--th-' + names[i] + '-border', theme.colors[names[i]].border);
     }
+    root.setProperty('--th-target', theme.targetMarker);
+  }
+
+  /* ====================== 5단 신호등 원격 설정 (levels.json signals) ====================== */
+  function copyBands(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      out.push({ max: list[i].max, label: list[i].label, emoji: list[i].emoji, bg: list[i].bg, border: list[i].border });
+    }
+    return out;
+  }
+  function fallbackSignals() {
+    return {
+      vkospiHv20Norm: SIGNAL_FALLBACK.vkospiHv20Norm,
+      vkospiHv20Fallback: SIGNAL_FALLBACK.vkospiHv20Fallback,
+      bands: copyBands(SIGNAL_FALLBACK.bands),
+      dvolBands: copyBands(SIGNAL_FALLBACK.dvolBands)
+    };
+  }
+  var signalCfg = fallbackSignals();
+  function parseBandList(raw, def) {
+    if (!Array.isArray(raw) || raw.length < 2 || raw.length > 8) return null;
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var b = raw[i];
+      if (!b || typeof b !== 'object') return null;
+      if (typeof b.max !== 'number' || !isFinite(b.max) || b.max <= 0) return null;
+      if (i > 0 && !(b.max > out[i - 1].max)) return null;
+      if (!validHex(b.bg) || !validHex(b.border)) return null;
+      var d = def[Math.min(i, def.length - 1)];
+      out.push({
+        max: b.max,
+        label: (typeof b.label === 'string' && b.label.trim()) ? b.label.trim() : d.label,
+        emoji: (typeof b.emoji === 'string') ? b.emoji.trim() : d.emoji,
+        bg: b.bg, border: b.border
+      });
+    }
+    return out;
+  }
+  /* 잘못된 값(구간 역전·잘못된 hex·타입 오류)은 항목별로 기본값 폴백 */
+  function parseSignals(raw) {
+    var s = fallbackSignals();
+    if (!raw || typeof raw !== 'object') return s;
+    if (typeof raw.vkospi_hv20_norm === 'boolean') s.vkospiHv20Norm = raw.vkospi_hv20_norm;
+    if (typeof raw.vkospi_hv20_fallback === 'number' && isFinite(raw.vkospi_hv20_fallback) &&
+        raw.vkospi_hv20_fallback >= 5 && raw.vkospi_hv20_fallback <= 200) {
+      s.vkospiHv20Fallback = raw.vkospi_hv20_fallback;
+    }
+    var b = parseBandList(raw.bands, SIGNAL_FALLBACK.bands); if (b) s.bands = b;
+    var d = parseBandList(raw.dvol_bands, SIGNAL_FALLBACK.dvolBands); if (d) s.dvolBands = d;
+    return s;
+  }
+  function hexToRgb(h) {
+    var m = /^#?([0-9a-fA-F]{6})$/.exec(String(h || ''));
+    if (!m) return null;
+    var n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function hexA(hex, a) {
+    var c = hexToRgb(hex);
+    return c ? 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')' : 'rgba(255,255,255,' + a + ')';
+  }
+  function tintHex(hex, ratio) {
+    var c = hexToRgb(hex);
+    if (!c) return '#ffffff';
+    var out = '#';
+    for (var i = 0; i < 3; i++) {
+      var v = Math.round(c[i] + (255 - c[i]) * ratio);
+      out += (v < 16 ? '0' : '') + v.toString(16);
+    }
+    return out;
   }
 
   /* 표시용 짧은 이름 (개인정보 아님 · 종목 식별용) */
@@ -630,6 +740,9 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   };
 
   /* ====================== 상태 ====================== */
+  /* 상단 3대 신호등 카드에만 표시하는 지표 — 하단 종목 타일 목록에서는 중복 제외.
+     watchlist.json 원본의 VIX 항목은 PC 오이 구버전 호환을 위해 그대로 두고, 화면 표시만 거른다. */
+  var TILE_EXCLUDE = { VIX: true, VKOSPI: true };
   var watchlist = [];
   var levels = {};
   var reports = [];
@@ -675,29 +788,37 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     return isNaN(n) ? null : n;
   }
   function fetchJSON(url, timeoutMs) {
+    return fetch(url, buildFetchOpts(timeoutMs)).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+  function buildFetchOpts(timeoutMs) {
+    var opts = { cache: 'no-store', credentials: 'omit' };
+    var limit = timeoutMs || FETCH_TIMEOUT;
+    if (typeof AbortController !== 'undefined') {
+      try {
+        var ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        setTimeout(function () { try { ctrl.abort(); } catch (e0) {} }, limit + 300);
+      } catch (e1) {}
+    }
+    return opts;
+  }
+  function fetchText(url, timeoutMs) {
+    var limit = timeoutMs || FETCH_TIMEOUT;
     return new Promise(function (resolve, reject) {
-      var finished = false;
-      var limit = timeoutMs || FETCH_TIMEOUT;
-      var timer = setTimeout(function () {
-        if (!finished) { finished = true; reject(new Error('timeout')); }
-      }, limit);
-      var opts = { cache: 'no-store', credentials: 'omit' };
-      if (typeof AbortController !== 'undefined') {
-        try {
-          var ctrl = new AbortController();
-          opts.signal = ctrl.signal;
-          setTimeout(function () { try { ctrl.abort(); } catch (e0) {} }, limit + 300);
-        } catch (e1) {}
-      }
-      fetch(url, opts).then(function (res) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, limit);
+      fetch(url, buildFetchOpts(limit)).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      }).then(function (json) {
-        if (finished) return;
-        finished = true; clearTimeout(timer); resolve(json);
+        return res.text();
+      }).then(function (txt) {
+        if (done) return;
+        done = true; clearTimeout(timer); resolve(txt);
       }).catch(function (err) {
-        if (finished) return;
-        finished = true; clearTimeout(timer); reject(err);
+        if (done) return;
+        done = true; clearTimeout(timer); reject(err);
       });
     });
   }
@@ -724,16 +845,41 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   }
 
   /* ====================== 3대 신호등 ====================== */
-  function fearPos(v, s) {
-    if (v <= s.t1) return clamp(50 * (v - s.lo) / (s.t1 - s.lo), 0, 50);
-    if (v <= s.t2) return 50 + 30 * (v - s.t1) / (s.t2 - s.t1);
-    return 80 + 20 * clamp((v - s.t2) / (s.hi - s.t2), 0, 1);
+  var hv20 = null;        // ^KS11 20일 역사적 변동성(연환산 %) — Yahoo 일봉에서 계산, 실패하면 null → signals.vkospi_hv20_fallback
+  var hv20Busy = false;
+
+  function bandListFor(s) { return s.bandsKey === 'dvol_bands' ? signalCfg.dvolBands : signalCfg.bands; }
+  /* 판정값: VIX·DVOL은 원값, VKOSPI는 signals.vkospi_hv20_norm 이 켜져 있으면 보정값 (VKOSPI / HV20) * 15 */
+  function sigValue(s) {
+    var q = quotes[s.key];
+    var v = (q && typeof q.price === 'number' && !isNaN(q.price)) ? q.price : null;
+    if (v === null) return { raw: null, judge: null, adj: null, hv: null, hvLive: false };
+    if (s.key === 'VKOSPI' && signalCfg.vkospiHv20Norm) {
+      var h = (hv20 && hv20 > 0) ? hv20 : signalCfg.vkospiHv20Fallback;
+      var adj = v / h * 15;
+      return { raw: v, judge: adj, adj: adj, hv: h, hvLive: !!hv20 };
+    }
+    return { raw: v, judge: v, adj: null, hv: null, hvLive: false };
   }
-  function sigState(v, s) {
-    if (v === null || typeof v === 'undefined' || isNaN(v)) return { cls: 'sig-gray', text: '⚪ 대기', rank: -1 };
-    if (v >= s.t2) return { cls: 'st-red', text: '🔴 경계', rank: 2 };
-    if (v >= s.t1) return { cls: 'st-yellow', text: '🟡 주의', rank: 1 };
-    return { cls: 'st-green', text: '🟢 안정', rank: 0 };
+  function bandIndex(v, bands) {
+    for (var i = 0; i < bands.length; i++) { if (v <= bands[i].max) return i; }
+    return bands.length - 1;
+  }
+  /* 구간 경계(bands[0..n-2].max)를 20%·40%·60%·80% 에, 양 끝 lo·hi 를 0%·100% 에 맞춘 구간별 선형 눈금 */
+  function sigPos(v, s, bands) {
+    var n = bands.length;
+    var pts = [{ v: s.lo, p: 0 }];
+    for (var i = 0; i < n - 1; i++) pts.push({ v: bands[i].max, p: (i + 1) * 100 / n });
+    pts.push({ v: s.hi, p: 100 });
+    if (v <= pts[0].v) return 0;
+    for (var j = 1; j < pts.length; j++) {
+      if (v <= pts[j].v) {
+        var a = pts[j - 1], b = pts[j];
+        if (!(b.v > a.v)) return a.p;
+        return a.p + (b.p - a.p) * (v - a.v) / (b.v - a.v);
+      }
+    }
+    return 100;
   }
   function chgText(pct) {
     if (pct === null || typeof pct === 'undefined' || isNaN(pct)) return { html: '─', cls: 'flat' };
@@ -753,13 +899,13 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
         '<div class="sig-val-row"><span class="sig-val" id="sigVal_' + s.key + '">–</span>' +
         '<span class="sig-chg flat" id="sigChg_' + s.key + '"></span></div>' +
         '<div class="sig-bar"><div class="sig-track">' +
-        '<i class="sig-grid"><i class="gl" style="left:25%"></i><i class="gl g50" style="left:50%"></i><i class="gl" style="left:75%"></i></i>' +
+        '<i class="sig-grid" id="sigGrid_' + s.key + '"></i>' +
         '<i class="sig-fill" id="sigFill_' + s.key + '" style="width:0%"></i>' +
-        '<i class="sig-gridcut" id="sigCut_' + s.key + '" style="clip-path:inset(0 100% 0 0)"><i class="gl" style="left:25%"></i><i class="gl g50" style="left:50%"></i><i class="gl" style="left:75%"></i></i>' +
+        '<i class="sig-gridcut" id="sigCut_' + s.key + '" style="clip-path:inset(0 100% 0 0)"></i>' +
         '</div>' +
-        '<i class="sig-tick t1" style="left:50%"></i><i class="sig-tick t2" style="left:80%"></i>' +
+        '<span id="sigTicks_' + s.key + '"></span>' +
         '<i class="sig-mark" id="sigMark_' + s.key + '" style="left:0%"></i></div>' +
-        '<div class="sig-sub">' + s.sub + '</div>' +
+        '<div class="sig-sub" id="sigSub_' + s.key + '"></div>' +
       '</div>';
     }
     box.innerHTML = html;
@@ -767,26 +913,71 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   function renderSignals() {
     for (var i = 0; i < SIGNALS.length; i++) {
       var s = SIGNALS[i];
-      var q = quotes[s.key];
       var el = $('sig_' + s.key);
       if (!el) continue;
-      var v = (q && typeof q.price === 'number' && !isNaN(q.price)) ? q.price : null;
-      var st = sigState(v, s);
-      el.className = 'sig ' + st.cls;
-      var stateEl = $('sigState_' + s.key);
-      if (stateEl) stateEl.textContent = st.text;
-      var valEl = $('sigVal_' + s.key);
-      if (valEl) valEl.textContent = (v === null) ? '–' : fmtNum(v, 2);
-      var c = chgText(q ? q.pct : null);
-      var chgEl = $('sigChg_' + s.key);
-      if (chgEl) { chgEl.className = 'sig-chg ' + c.cls; chgEl.textContent = (v === null) ? '' : c.html.replace('▲ ', '▲').replace('▼ ', '▼'); }
-      var pos = (v === null) ? 0 : clamp(fearPos(v, s), 0, 100);
-      var mark = $('sigMark_' + s.key);
-      if (mark) mark.style.left = pos + '%';
-      var fill = $('sigFill_' + s.key);
-      if (fill) fill.style.width = pos + '%';
-      var cut = $('sigCut_' + s.key);
-      if (cut) cut.style.clipPath = 'inset(0 ' + (100 - pos).toFixed(1) + '% 0 0)';
+      var bands = bandListFor(s);
+      var n = bands.length;
+      var sv = sigValue(s);
+      var v = sv.raw, jv = sv.judge;
+
+      /* 구간 경계선을 20/40/60/80% 에 세운다: 트랙 눈금(4선) + 경계 틱(다음 구간 테두리색) */
+      var gridHtml = '', ticksHtml = '';
+      for (var g = 0; g < n - 1; g++) {
+        var gp = ((g + 1) * 100 / n).toFixed(1);
+        gridHtml += '<i class="gl" style="left:' + gp + '%"></i>';
+        ticksHtml += '<i class="sig-tick tb' + (g + 1) + '" style="left:' + gp + '%"></i>';
+        el.style.setProperty('--sig-tb' + (g + 1), bands[g + 1].border);
+      }
+      var gridEl = $('sigGrid_' + s.key); if (gridEl) gridEl.innerHTML = gridHtml;
+      var cutEl = $('sigCut_' + s.key); if (cutEl) cutEl.innerHTML = gridHtml;
+      var ticksEl = $('sigTicks_' + s.key); if (ticksEl) ticksEl.innerHTML = ticksHtml;
+
+      var edgeTxt = '';
+      for (var e = 0; e < n - 1; e++) edgeTxt += (e ? '/' : '') + bands[e].max;
+
+      var stateEl = $('sigState_' + s.key), valEl = $('sigVal_' + s.key),
+          subEl = $('sigSub_' + s.key), chgEl = $('sigChg_' + s.key),
+          markEl = $('sigMark_' + s.key), fillEl = $('sigFill_' + s.key);
+
+      if (v === null) {
+        el.className = 'sig sig-gray';
+        if (stateEl) stateEl.textContent = '⚪ 대기';
+        if (valEl) valEl.textContent = '–';
+        if (chgEl) { chgEl.className = 'sig-chg flat'; chgEl.textContent = ''; }
+        if (subEl) subEl.textContent = s.key === 'VKOSPI' ? '보정 – · HV20 ' + (sv.hv || signalCfg.vkospiHv20Fallback).toFixed(2) : edgeTxt + ' 경계';
+        if (markEl) markEl.style.left = '0%';
+        if (fillEl) fillEl.style.width = '0%';
+        if (cutEl) cutEl.style.clipPath = 'inset(0 100% 0 0)';
+        continue;
+      }
+
+      var bi = bandIndex(jv, bands);
+      var band = bands[bi];
+      var cls = 'sig sig-lit';
+      if (bi === n - 1) cls += ' pulse-fast';        /* 공포극단: 0.6s 빠른 펄스 */
+      else if (bi === n - 2) cls += ' pulse-slow';   /* 고경계: 1.6s 느린 숨쉬기 */
+      el.className = cls;
+      el.style.setProperty('--sig-bg', band.bg);
+      el.style.setProperty('--sig-border', band.border);
+      el.style.setProperty('--sig-halo', hexA(band.border, .32));
+      el.style.setProperty('--sig-halo-strong', hexA(band.border, .68));
+      el.style.setProperty('--sig-pulse-brd', tintHex(band.border, .55));
+
+      if (stateEl) stateEl.textContent = (band.emoji ? band.emoji + ' ' : '') + band.label;
+      if (valEl) valEl.textContent = fmtNum(v, 2);
+      var c = chgText(quotes[s.key] ? quotes[s.key].pct : null);
+      if (chgEl) { chgEl.className = 'sig-chg ' + c.cls; chgEl.textContent = c.html.replace('▲ ', '▲').replace('▼ ', '▼'); }
+      if (subEl) {
+        if (s.key === 'VKOSPI' && sv.adj !== null) {
+          subEl.textContent = '보정 ' + sv.adj.toFixed(1) + ' · HV20 ' + sv.hv.toFixed(2);
+        } else {
+          subEl.textContent = edgeTxt + ' 경계';
+        }
+      }
+      var pos = clamp(sigPos(jv, s, bands), 0, 100);
+      if (markEl) markEl.style.left = pos + '%';
+      if (fillEl) fillEl.style.width = pos + '%';
+      if (cutEl) cutEl.style.clipPath = 'inset(0 ' + (100 - pos).toFixed(1) + '% 0 0)';
     }
   }
 
@@ -1015,7 +1206,9 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
       if (!Array.isArray(list)) throw new Error('watchlist format');
       levels = res[1] || {};
       applyTheme(levels.theme);
-      watchlist = list.filter(function (x) { return x && x.key; });
+      signalCfg = parseSignals(levels.signals);
+      renderSignals();
+      watchlist = list.filter(function (x) { return x && x.key && !TILE_EXCLUDE[x.key]; });
       errors.watchlist = false;
       lastFiles = Date.now();
       lastUpdatedAt = Math.max(lastUpdatedAt, lastFiles);
@@ -1124,6 +1317,56 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
       renderSignals();
       updateFooter();
     });
+  }
+
+  /* ====================== 데이터: KOSPI HV20 (^KS11 일봉) ====================== */
+  function computeHv20FromChart(d) {
+    try {
+      var r = d && d.chart && d.chart.result && d.chart.result[0];
+      var q = r && r.indicators && r.indicators.quote && r.indicators.quote[0];
+      var raw = (q && q.close) || [];
+      var c = [];
+      for (var i = 0; i < raw.length; i++) {
+        if (typeof raw[i] === 'number' && isFinite(raw[i]) && raw[i] > 0) c.push(raw[i]);
+      }
+      if (c.length < 21) return null;
+      c = c.slice(c.length - 21);
+      var rets = [];
+      for (var j = 1; j < c.length; j++) rets.push(Math.log(c[j] / c[j - 1]));
+      var mean = 0, k;
+      for (k = 0; k < rets.length; k++) mean += rets[k];
+      mean /= rets.length;
+      var ss = 0;
+      for (k = 0; k < rets.length; k++) ss += (rets[k] - mean) * (rets[k] - mean);
+      var sd = Math.sqrt(ss / (rets.length - 1));
+      var hv = sd * Math.sqrt(252) * 100;
+      return (isFinite(hv) && hv > 1 && hv < 300) ? Math.round(hv * 100) / 100 : null;
+    } catch (e) { return null; }
+  }
+  function loadHv20() {
+    if (hv20Busy) return Promise.resolve();
+    hv20Busy = true;
+    function parseProxyText(txt) {
+      var s = String(txt || '');
+      var i = s.indexOf('{"chart"');
+      if (i < 0) throw new Error('hv20 proxy format');
+      return JSON.parse(s.slice(i));
+    }
+    return fetchJSON(KS11_CHART_URL, 9000)
+      .catch(function () {
+        return fetchText(KS11_CHART_PROXY, 15000).then(parseProxyText);
+      })
+      .then(function (d) {
+        var hv = computeHv20FromChart(d);
+        if (hv === null) throw new Error('hv20 calc');
+        hv20 = hv;
+        hv20Busy = false;
+        renderSignals();
+      })
+      .catch(function () {
+        hv20Busy = false;   // 실패: hv20 은 null 유지 → signals.vkospi_hv20_fallback(38.54) 사용
+        renderSignals();
+      });
   }
 
   /* ====================== 데이터: 업비트 ====================== */
@@ -1415,7 +1658,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     return Promise.all([loadCnbc(), loadUpbit(), loadDvol(), loadTradingView()]);
   }
   function refreshFiles() {
-    return Promise.all([loadWatchlist(), loadReports()]);
+    return Promise.all([loadWatchlist(), loadReports(), loadHv20()]);
   }
   function refreshAll() {
     if (refreshing) return;
@@ -1497,7 +1740,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     acquireWakeLock();
     refreshAll();
     setInterval(function () { loadCnbc(); loadUpbit(); loadDvol(); loadTradingView(); }, REFRESH_LIVE);
-    setInterval(function () { loadWatchlist(); loadReports(); }, REFRESH_FILES);
+    setInterval(function () { loadWatchlist(); loadReports(); loadHv20(); }, REFRESH_FILES);
     setInterval(acquireWakeLock, 60000);
   }
 
