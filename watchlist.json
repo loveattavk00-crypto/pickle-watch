@@ -166,17 +166,6 @@
     "wave_note": "상장 초기(2026-11-19~, 25봉) 표본 부족 → 하위호환 기본값"
   },
   {
-    "key": "KBANK",
-    "name": "케이뱅크 (279570)",
-    "source": "yahoo",
-    "symbol": "279570.KS",
-    "unit": "원",
-    "target": 5070.0,
-    "stop": 4400.0,
-    "wave_mode": "reversion",
-    "wave_note": "상장 201봉(2026-03~), 이벤트 3/3회 소표본 → 고 -8.34% vs 저 -3.91%"
-  },
-  {
     "key": "KODEX_INVERSE",
     "name": "KODEX 인버스 (114800)",
     "source": "yahoo",
