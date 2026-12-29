@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T10:55:00+09:00",
+  "updated_at": "2026-12-29T18:15:00+09:00",
   "note": "공개 가격 기준선(돌파선)만 수록합니다. 보유수량·평단가·계좌 정보 없음.",
   "legend": {
     "stop": "🔴 손절가 = 게이지 0%",
@@ -9,11 +9,26 @@
   "breakout": {
     "UPBIT_BTC": 74000000,
     "UPBIT_AVAX": 8500,
-    "KOSPI": 5350,
-    "IONQ": 35
+    "KOSPI": 5680,
+    "IONQ": 35,
+    "TNX": 5.36,
+    "SOX": 10800,
+    "GOLD": 4000,
+    "USDKRW": 1380,
+    "HYG": 78.5,
+    "ANT": 170,
+    "EXC": 47.5,
+    "CHEIL": 19300,
+    "MACQUARIE": 9660,
+    "KBFG": 158000,
+    "LGES": 385000,
+    "FARMSTORY": 1190,
+    "UPBIT_XRP": 1250
   },
+  "tile_exclude": ["VIX", "VKOSPI"],
   "theme": {
     "light_auto": true,
+    "target_marker": "#f472b6",
     "thresholds": { "danger": 20, "warn": 40, "calm": 80 },
     "colors": {
       "danger": { "bg": "#991b1b", "border": "#f87171" },
@@ -21,5 +36,23 @@
       "calm":   { "bg": "#166534", "border": "#4ade80" },
       "over":   { "bg": "#075985", "border": "#38bdf8" }
     }
+  },
+  "signals": {
+    "vkospi_hv20_norm": true,
+    "vkospi_hv20_fallback": 38.54,
+    "bands": [
+      { "max": 15,  "label": "과방심",   "emoji": "🟣", "bg": "#6b21a8", "border": "#c084fc" },
+      { "max": 20,  "label": "정상",     "emoji": "🟢", "bg": "#166534", "border": "#4ade80" },
+      { "max": 24,  "label": "경계초입", "emoji": "🟡", "bg": "#854d0e", "border": "#facc15" },
+      { "max": 29,  "label": "고경계",   "emoji": "🟠", "bg": "#9a3412", "border": "#fb923c" },
+      { "max": 999, "label": "공포극단", "emoji": "🔴", "bg": "#991b1b", "border": "#f87171" }
+    ],
+    "dvol_bands": [
+      { "max": 45,  "label": "과방심",   "emoji": "🟣", "bg": "#6b21a8", "border": "#c084fc" },
+      { "max": 60,  "label": "정상",     "emoji": "🟢", "bg": "#166534", "border": "#4ade80" },
+      { "max": 68,  "label": "경계초입", "emoji": "🟡", "bg": "#854d0e", "border": "#facc15" },
+      { "max": 75,  "label": "고경계",   "emoji": "🟠", "bg": "#9a3412", "border": "#fb923c" },
+      { "max": 999, "label": "공포극단", "emoji": "🔴", "bg": "#991b1b", "border": "#f87171" }
+    ]
   }
 }

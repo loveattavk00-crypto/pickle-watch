@@ -8,7 +8,15 @@
 | 위젯 | 크기 | 구성 |
 |---|---|---|
 | **Dicle 4×2 컴팩트** | 4×2 | 상단 1줄 3대 신호등(VIX · VKOSPI · BTC DVOL) + 위험/경계/목표 근접 우선 핵심 4종목 2×2 + 우상단 [↻] + 마지막 갱신 시각 |
-| **Dicle 4×4 전광판** | 4×4 | 상단 1줄 3대 신호등 + 전 종목 2열 전광판(2종목/행, 50dp 초슬림 → 22종목 11줄이 4×4 한 화면에 스크롤 없이 표시, 더 작게 줄인 경우만 스크롤) |
+| **Dicle 4×4 전광판** | 4×4 | 상단 1줄 3대 신호등 + 전 종목 2열 전광판(2종목/행, 50dp 초슬림 → 23종목 12줄이 4×4 한 화면에 스크롤 없이 표시, 더 작게 줄인 경우만 스크롤) |
+
+### v1.3 변경 — 원격 JSON 100% 제어 (APK 재설치 없이 종목·코인·신호등·테마 변경)
+- **중복 타일 원격 제외**: `levels.json` 의 `tile_exclude`(없으면 기본 `["VIX", "VKOSPI"]`)를 읽어 하단 종목 타일에서 동적으로 제외. 상단 `VIX` 신호등과 중복되던 `VIX 공포` 타일 제거.
+- **업비트 코인 동적 호출**: 하드코딩 대신 `watchlist.json` 에서 `source == "upbit"` 인 모든 종목의 `symbol` 을 모아 `/v1/ticker?markets=...` 로 호출(Bithumb 폴백도 `KRW-XRP → XRP_KRW` 처럼 동적 변환). 리플 `KRW-XRP` 연결 포함.
+- **3대 신호등 5단 원격 테마 + `보정 VKOSPI`**: `levels.json` 의 `signals.bands` · `signals.dvol_bands` 로 배경색·테두리색·라벨(`과방심`·`정상`·`경계초입`·`고경계`·`공포극단`)을 적용. `VKOSPI` 는 원값을 보여 주며 판정은 `(VKOSPI / HV20) × 15` 보정값으로 계산(Yahoo `^KS11` 일봉 20일 역사적 변동성, 실패 시 `signals.vkospi_hv20_fallback` 38.54)하고 카드 하단에 `보정 16.4 · HV20 38.54` 병기. `signals.vkospi_hv20_norm=false` 면 원값 판정.
+- **미국 프리/애프터마켓**: CNBC `ExtendedMktQuote.last` 가 유효한 정규장 외 세션(`PRE_*` / `AFT`·`POST_*`, 또는 `last_timedate` AM/PM 폴백)이면 실시간 프리/애프터 가격·등락률을 우선 표시하고 타일 이름 옆에 작은 **`PRE`/`AFT` 배지** 표시 (`IONQ`·`ANT`·`NVDA`·`SOXS` 등).
+- **목표치 세로선 원격 색상**: `levels.json` 의 `theme.target_marker`(기본 핫핑크 `#f472b6`)를 모든 종목 게이지의 100% 목표치 세로선 색으로 적용.
+- `default_watchlist.json`(24종목, 표시 23개 · 리플 포함) · `default_levels.json`(signals · tile_exclude · target_marker 포함) 최신 동기화, 미사용 `KBANK` 참조 정리, `versionCode 4` · `versionName "1.3.0"`.
 
 ### v1.2 변경
 - **4색 온도계 전 종목 점등** (PC `오이 v11.5` · 웹 `Dicle 상황판` 과 100% 동일): `자동`·`2R` 종목도 `%` 구간대로 카드가 켜진다 (`자동`/`2R` 배지는 그대로 유지, 자동 범위 하단은 실제 손절가가 아니므로 `손절!` 대신 숫자 `%` + 빨강).
@@ -51,10 +59,11 @@
 
 ## 데이터 (모두 공개 데이터)
 - `watchlist.json` · `levels.json` — GitHub `loveattavk00-crypto/pickle-watch` `main`
-- CNBC quote 웹서비스 — `.VIX`, `.KSVKOSPI`, `.KS11`, `.SOX`, 미국주식, 금, 원/달러, 미 10년물
-- Upbit 공개 API (실패 시 Bithumb 보조) — `KRW-BTC`, `KRW-AVAX`
+- CNBC quote 웹서비스 — `.VIX`, `.KSVKOSPI`, `.KS11`, `.SOX`, 미국주식, 금, 원/달러, 미 10년물 (프리/애프터마켓 `ExtendedMktQuote` 포함)
+- Upbit 공개 API (실패 시 Bithumb 보조) — `watchlist.json` 의 `source == "upbit"` 종목을 동적으로 호출 (`KRW-BTC`, `KRW-AVAX`, `KRW-XRP` …)
 - Deribit 공개 API — `BTC DVOL`
-- TradingView 공개 스캐너 — 한국주식 8종목 (`KRX:005930` 등)
+- Yahoo `^KS11` 일봉 — VKOSPI 보정용 HV20(20일 역사적 변동성)
+- TradingView 공개 스캐너 — 한국주식 (`KRX:005930` 등)
 - 마지막 정상 스냅샷은 `SharedPreferences`에 캐싱 → 오프라인/일시 오류에도 빈 화면 없음.
   첫 실행 오프라인용 기본 목록은 `app/src/main/assets/default_*.json`에 내장.
 - 갱신: `WorkManager` 15분 주기(네트워크 연결 시) + `android:updatePeriodMillis="1800000"` +

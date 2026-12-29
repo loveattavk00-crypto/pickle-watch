@@ -3,7 +3,10 @@ package com.dicle.widget.widget
 import com.dicle.widget.data.GaugeMath
 import com.dicle.widget.data.GaugeModel
 import com.dicle.widget.data.Quote
+import com.dicle.widget.data.SignalBand
+import com.dicle.widget.data.SignalConfig
 import com.dicle.widget.data.Snapshot
+import java.util.Locale
 
 /** 위젯 그리기에 필요한 종목 1개의 표시 모델 (index.html renderGauge 규칙 포팅) */
 data class GaugeView(
@@ -17,7 +20,9 @@ data class GaugeView(
     val pctClass: String,
     val cellStyle: String, // "" | red | amber | green | cyan
     val tag: String,
-    val rp: Int
+    val rp: Int,
+    /** 프리/애프터마켓 실시간(CNBC ExtendedMktQuote) 표시 배지: "PRE" | "AFT" | "" */
+    val ext: String = ""
 )
 
 /** 3대 신호등 카드 1개의 표시 모델 */
@@ -25,20 +30,27 @@ data class SignalView(
     val key: String,
     val label: String,
     val quote: Quote?,
-    val stateCls: String,  // green | yellow | red | gray
-    val stateText: String, // 안정 | 주의 | 경계 | 대기
+    val stateCls: String,  // "lit" | "gray"
+    val stateText: String, // "🟢 정상" | "대기"
     val valueText: String,
     val chgText: String,
     val chgCls: String,    // up | down | flat
-    val pos: Double        // 0~100
+    val pos: Double,       // 0~100
+    val bg: Int = 0,
+    val border: Int = 0,
+    val subText: String = "",
+    val bands: List<SignalBand> = emptyList()
 )
 
 object WidgetModels {
 
     fun buildGaugeViews(snap: Snapshot): List<GaugeView> {
         val palette = snap.levels.theme
+        val exclude = snap.levels.tileExclude
         val out = ArrayList<GaugeView>(snap.watchlist.size)
         for ((idx, item) in snap.watchlist.withIndex()) {
+            // 상단 3대 신호등과 중복되는 타일은 levels.json tile_exclude(기본 VIX·VKOSPI)로 제외
+            if (item.key in exclude) continue
             val shortName = GaugeMath.SHORT_NAMES[item.key]
                 ?: item.name.replace(Regex("\\s*\\([^)]*\\)\\s*"), "").trim().ifEmpty { item.key }
             val q = snap.quotes[item.key]
@@ -119,6 +131,8 @@ object WidgetModels {
 
             if (item.key.startsWith("UPBIT_") && q.src == "Bithumb") tag = "Bithumb"
 
+            val extBadge = if (q.ext == "PRE" || q.ext == "AFT") q.ext else ""
+
             out.add(
                 GaugeView(
                     key = item.key,
@@ -131,7 +145,8 @@ object WidgetModels {
                     pctClass = pctClass,
                     cellStyle = cellStyle,
                     tag = tag,
-                    rp = rp
+                    rp = rp,
+                    ext = extBadge
                 )
             )
         }
@@ -179,46 +194,98 @@ object WidgetModels {
         return picked
     }
 
+    private fun edgeNum(v: Double): String =
+        if (v.isFinite() && v == Math.floor(v) && kotlin.math.abs(v) < 1e15) v.toLong().toString()
+        else String.format(Locale.US, "%.4g", v)
+
+    /** 5단 신호등 원격 설정(levels.json signals)에 따른 카드 표시 모델 (index.html renderSignals 포팅) */
     fun buildSignalViews(snap: Snapshot): List<SignalView> {
+        val cfg = snap.levels.signals
         val out = ArrayList<SignalView>(GaugeMath.SIGNALS.size)
         for (spec in GaugeMath.SIGNALS) {
-            val q = snap.quotes[spec.key]
-            val v = q?.price?.takeIf { it.isFinite() && it > 0.0 }
-
-            var stateCls = "gray"
-            var stateText = "대기"
-            if (v != null) {
-                if (v >= spec.t2) {
-                    stateCls = "red"
-                    stateText = "경계"
-                } else if (v >= spec.t1) {
-                    stateCls = "yellow"
-                    stateText = "주의"
-                } else {
-                    stateCls = "green"
-                    stateText = "안정"
-                }
-            }
-
-            val valueText = if (v == null) "–" else GaugeMath.fmtNum(v, 2)
-            val chg = GaugeMath.chg(q?.pct, withSpace = false)
-            val chgText = if (v == null) "" else chg.text
-            val pos = if (v == null) 0.0 else GaugeMath.clamp(GaugeMath.fearPos(v, spec), 0.0, 100.0)
-
-            out.add(
-                SignalView(
-                    key = spec.key,
-                    label = spec.label,
-                    quote = q,
-                    stateCls = stateCls,
-                    stateText = stateText,
-                    valueText = valueText,
-                    chgText = chgText,
-                    chgCls = chg.cls,
-                    pos = pos
-                )
-            )
+            out.add(signalViewFor(spec, snap, cfg))
         }
         return out
+    }
+
+    private fun signalViewFor(
+        spec: GaugeMath.SignalSpec,
+        snap: Snapshot,
+        cfg: SignalConfig
+    ): SignalView {
+        val bands = GaugeMath.bandsFor(spec, cfg)
+        val q = snap.quotes[spec.key]
+        val raw = q?.price?.takeIf { it.isFinite() && it > 0.0 }
+        val edgeTxt = bands.dropLast(1).joinToString("/") { edgeNum(it.max) }
+        val hv = if (snap.hv20 != null && snap.hv20.isFinite() && snap.hv20 > 0.0) {
+            snap.hv20
+        } else {
+            cfg.vkospiHv20Fallback
+        }
+
+        if (raw == null) {
+            val sub = if (spec.key == "VKOSPI") {
+                "보정 – · HV20 " + String.format(Locale.US, "%.2f", hv)
+            } else {
+                "$edgeTxt 경계"
+            }
+            return SignalView(
+                key = spec.key, label = spec.label, quote = q,
+                stateCls = "gray", stateText = "대기",
+                valueText = "–", chgText = "", chgCls = "flat", pos = 0.0,
+                bg = 0, border = 0, subText = sub, bands = bands
+            )
+        }
+
+        // 판정값: VIX·DVOL은 원값, VKOSPI는 signals.vkospi_hv20_norm 이 켜져 있으면 보정값 (VKOSPI / HV20) * 15
+        val isVkAdjusted = spec.key == "VKOSPI" && cfg.vkospiHv20Norm
+        val adj: Double? = if (isVkAdjusted) GaugeMath.vkospiAdjusted(raw, snap.hv20, cfg) else null
+        val judge = adj ?: raw
+        val bi = GaugeMath.bandIndex(judge, bands)
+        val band = bands[bi]
+        val subText = if (isVkAdjusted && adj != null) {
+            "보정 " + String.format(Locale.US, "%.1f", adj) + " · HV20 " + String.format(Locale.US, "%.2f", hv)
+        } else {
+            "$edgeTxt 경계"
+        }
+        val chg = GaugeMath.chg(q?.pct, withSpace = false)
+        val pos = GaugeMath.clamp(GaugeMath.sigPos(judge, spec, bands), 0.0, 100.0)
+        val stateText = (if (band.emoji.isNotEmpty()) band.emoji + " " else "") + band.label
+        return SignalView(
+            key = spec.key,
+            label = spec.label,
+            quote = q,
+            stateCls = "lit",
+            stateText = stateText,
+            valueText = GaugeMath.fmtNum(raw, 2),
+            chgText = chg.text,
+            chgCls = chg.cls,
+            pos = pos,
+            bg = band.bg,
+            border = band.border,
+            subText = subText,
+            bands = bands
+        )
+    }
+
+    /** 위젯 렌더러에서 신호등 목록이 비었을 때 쓰는 대기(gray) 카드 */
+    fun emptySignalView(index: Int, cfg: SignalConfig = SignalConfig.DEFAULT): SignalView {
+        val spec = GaugeMath.SIGNALS[index]
+        val bands = GaugeMath.bandsFor(spec, cfg)
+        return SignalView(
+            key = spec.key,
+            label = spec.label,
+            quote = null,
+            stateCls = "gray",
+            stateText = "대기",
+            valueText = "–",
+            chgText = "",
+            chgCls = "flat",
+            pos = 0.0,
+            bg = 0,
+            border = 0,
+            subText = "",
+            bands = bands
+        )
     }
 }

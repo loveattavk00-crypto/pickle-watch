@@ -22,6 +22,7 @@ object SnapshotStore {
     const val KEY_LAST_ATTEMPT = "last_attempt"
     const val KEY_LAST_OK = "last_ok"
     const val KEY_LAST_MSG = "last_msg"
+    const val KEY_HV20 = "hv20_value"
 
     fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -49,11 +50,13 @@ object SnapshotStore {
         } catch (_: Exception) {
             Levels()
         }
+        val hv20 = p.getString(KEY_HV20, null)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
         return Snapshot(
             watchlist = wl,
             levels = levels,
             quotes = loadQuotes(app),
-            savedAt = p.getLong(KEY_SAVED_AT, 0L)
+            savedAt = p.getLong(KEY_SAVED_AT, 0L),
+            hv20 = hv20
         )
     }
 
@@ -112,7 +115,29 @@ object SnapshotStore {
         } catch (_: Exception) {
             ThemePalette.DEFAULT
         }
-        return Levels(map, theme)
+        val tileExclude = try {
+            parseTileExclude(root)
+        } catch (_: Exception) {
+            Levels.DEFAULT_TILE_EXCLUDE
+        }
+        val signals = try {
+            SignalConfig.fromJson(root.optJSONObject("signals"))
+        } catch (_: Exception) {
+            SignalConfig.DEFAULT
+        }
+        return Levels(map, theme, tileExclude, signals)
+    }
+
+    /** levels.json 의 tile_exclude(배열) — 없거나 배열이 아니면 기본 ["VIX", "VKOSPI"] */
+    fun parseTileExclude(root: JSONObject): Set<String> {
+        val arr = root.optJSONArray("tile_exclude") ?: return Levels.DEFAULT_TILE_EXCLUDE
+        val out = HashSet<String>()
+        for (i in 0 until arr.length()) {
+            if (arr.isNull(i)) continue
+            val s = arr.optString(i, "").trim()
+            if (s.isNotEmpty()) out.add(s)
+        }
+        return out
     }
 
     fun loadQuotes(ctx: Context): Map<String, Quote> {
@@ -133,7 +158,8 @@ object SnapshotStore {
                     low = optPositive(o, "low"),
                     src = o.optString("src", ""),
                     time = o.optLong("time", 0L),
-                    delayed = o.optBoolean("delayed", false)
+                    delayed = o.optBoolean("delayed", false),
+                    ext = strOf(o, "ext") ?: ""
                 )
             }
         } catch (_: Exception) {
@@ -153,6 +179,7 @@ object SnapshotStore {
             o.put("src", q.src)
             o.put("time", q.time)
             o.put("delayed", q.delayed)
+            if (q.ext.isNotEmpty()) o.put("ext", q.ext)
             root.put(k, o)
         }
         return root.toString()

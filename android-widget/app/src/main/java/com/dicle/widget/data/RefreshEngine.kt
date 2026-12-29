@@ -6,6 +6,7 @@ import java.util.Collections
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * watchlist.json / levels.json + 공개 시세를 병렬로 받아
@@ -49,6 +50,9 @@ object RefreshEngine {
 
         // 2) 공개 시세 병렬 수집
         val fresh = Collections.synchronizedMap(HashMap<String, Quote>())
+        val hv20Holder = AtomicReference<Double?>(null)
+        // 업비트 코인은 watchlist.json 의 source == "upbit" 종목을 동적으로 모아 호출한다 (KRW-BTC·KRW-AVAX·KRW-XRP …)
+        val upbitItems = wl.filter { it.source.equals("upbit", ignoreCase = true) && it.symbol.isNotBlank() }
         val pool = Executors.newFixedThreadPool(4)
         try {
             val tasks = ArrayList<Callable<Unit>>()
@@ -59,12 +63,13 @@ object RefreshEngine {
                 }
             })
             tasks.add(Callable {
+                if (upbitItems.isEmpty()) return@Callable
                 try {
-                    val u = QuoteFetcher.fetchUpbit()
+                    val u = QuoteFetcher.fetchUpbit(upbitItems)
                     fresh.putAll(u)
                 } catch (_: Exception) {
                     try {
-                        fresh.putAll(QuoteFetcher.fetchBithumb())
+                        fresh.putAll(QuoteFetcher.fetchBithumb(upbitItems))
                     } catch (_: Exception) {
                     }
                 }
@@ -72,6 +77,12 @@ object RefreshEngine {
             tasks.add(Callable {
                 try {
                     QuoteFetcher.fetchDvol()?.let { fresh["BTC_DVOL"] = it }
+                } catch (_: Exception) {
+                }
+            })
+            tasks.add(Callable {
+                try {
+                    hv20Holder.set(QuoteFetcher.fetchHv20())
                 } catch (_: Exception) {
                 }
             })
@@ -119,6 +130,13 @@ object RefreshEngine {
         if (watchlistJson != null) editor.putString(SnapshotStore.KEY_WATCHLIST, watchlistJson)
         if (levelsJson != null) editor.putString(SnapshotStore.KEY_LEVELS, levelsJson)
         if (fresh.isNotEmpty()) editor.putString(SnapshotStore.KEY_QUOTES, SnapshotStore.encodeQuotes(merged))
+        val hv20 = hv20Holder.get()
+        if (hv20 != null && hv20.isFinite() && hv20 > 0.0) {
+            editor.putString(SnapshotStore.KEY_HV20, hv20.toString())
+        } else {
+            // HV20 수신 실패 → signals.vkospi_hv20_fallback 사용 (캐시된 보정값은 지운다)
+            editor.remove(SnapshotStore.KEY_HV20)
+        }
         editor.putLong(SnapshotStore.KEY_LAST_ATTEMPT, now)
         editor.putBoolean(SnapshotStore.KEY_LAST_OK, anySuccess)
         editor.putString(SnapshotStore.KEY_LAST_MSG, msg)

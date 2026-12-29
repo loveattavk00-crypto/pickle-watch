@@ -45,7 +45,6 @@ object WidgetRenderer {
     private const val C_TICK_RED = 0xFFff4d5e.toInt()
     private const val C_TICK_GREEN = 0xFF2fd27a.toInt()
     private const val C_TICK_CYAN = 0xFF38bdf8.toInt()
-    private const val C_TICK_AMBER = 0xFFf5c542.toInt()
 
     /** 위젯 외곽 배경 비트맵 최대 픽셀 수(RemoteViews 전송 크기 절약, 4바이트/px → ~0.8MB) */
     private const val BG_BITMAP_MAX_PIXELS = 200_000L
@@ -313,6 +312,25 @@ object WidgetRenderer {
             nameRight = tagLeft - 3f * u
         }
 
+        // 미국 프리/애프터마켓 실시간 배지 (PRE / AFT) — 타일 이름 옆 작은 알약
+        if (gv.ext.isNotEmpty()) {
+            val extP = textPaint(if (cc.colored) 0xFFe0f2fe.toInt() else 0xFF7dd3fc.toInt(), 7.5f * u, true, true)
+            val extW = extP.measureText(gv.ext) + 4f * u
+            val extH = 10.5f * u
+            val extLeft = nameRight - extW
+            val extTop = r1Cy - extH / 2f
+            fillRoundRect(
+                c, extLeft, extTop, extLeft + extW, extTop + extH, 3f * u,
+                if (cc.colored) Color.argb(46, 56, 189, 248) else Color.argb(28, 56, 189, 248)
+            )
+            strokeRoundRect(
+                c, extLeft, extTop, extLeft + extW, extTop + extH, 3f * u,
+                if (cc.colored) Color.argb(200, 125, 211, 252) else 0xFF0ea5e9.toInt(), 1f * u
+            )
+            c.drawText(gv.ext, extLeft + 2f * u, baselineFor(r1Cy, extP), extP)
+            nameRight = extLeft - 3f * u
+        }
+
         val nameP = textPaint(if (cc.colored) Color.WHITE else 0xFFdbe7ff.toInt(), 12f * u, true, false)
         val nameMax = max(0f, nameRight - (x + padX))
         c.drawText(fitText(gv.name, nameP, nameMax), x + padX, baselineFor(r1Cy, nameP), nameP)
@@ -336,7 +354,8 @@ object WidgetRenderer {
         val grid = if (m.mode == "3color") floatArrayOf(20f, 40f, 60f) else floatArrayOf(25f, 50f, 75f)
         val ticks = ArrayList<Pair<Float, Int>>(3)
         m.stopPos?.let { ticks.add(it.toFloat() to C_TICK_RED) }
-        m.targetPos?.let { ticks.add(it.toFloat() to C_TICK_GREEN) }
+        // 100% 목표치 세로선 색은 levels.json theme.target_marker (기본 핫핑크 #f472b6)
+        m.targetPos?.let { ticks.add(it.toFloat() to palette.targetMarker) }
         m.brkPos?.let { ticks.add(it.toFloat() to C_TICK_CYAN) }
         drawBar(c, barLeft, barCy, barW, barH, m.pos, grid, ticks, cc.colored, u)
     }
@@ -345,94 +364,86 @@ object WidgetRenderer {
 
     private fun drawSignalCard(
         c: Canvas, x: Float, y: Float, w: Float, h: Float,
-        sv: SignalView, d: Float, style: WidgetSettings.State,
-        palette: ThemePalette = ThemePalette.DEFAULT
+        sv: SignalView, d: Float, style: WidgetSettings.State
     ) {
         if (w <= 1f || h <= 1f) return
-        val cc = when (sv.stateCls) {
-            "green" -> CardColors(palette.calmBg, palette.calmBorder, true)
-            "yellow" -> CardColors(palette.warnBg, palette.warnBorder, true)
-            "red" -> CardColors(palette.dangerBg, palette.dangerBorder, true)
-            else -> CardColors(C_CARD_BG, C_CARD_LINE, false)
-        }
+        // 5단 신호등 색은 levels.json signals.bands / dvol_bands 에서 온 sv.bg · sv.border 를 그대로 쓴다
+        val lit = sv.stateCls == "lit"
+        val bgCol = if (lit) sv.bg else C_CARD_BG
+        val borderCol = if (lit) sv.border else C_CARD_LINE
         val rad = 9f * d
-        fillRoundRect(c, x, y, x + w, y + h, rad, withAlpha(cc.bg, style.cardAlpha))
-        strokeRoundRect(c, x, y, x + w, y + h, rad, withAlpha(cc.border, style.cardAlpha), 1f * d)
+        fillRoundRect(c, x, y, x + w, y + h, rad, withAlpha(bgCol, style.cardAlpha))
+        strokeRoundRect(c, x, y, x + w, y + h, rad, withAlpha(borderCol, style.cardAlpha), 1f * d)
 
-        // v1.1 초슬림: 신호등 42dp 높이에서도 값 글씨 크기를 유지하도록 세로 간격 압축.
-        val s = fclamp(min(w / (106f * d), h / (45f * d)), 0.55f, 1.35f)
+        // v1.1 초슬림: 신호등 42dp 높이에서도 값 글씨 크기를 유지하도록 세로 간격 압축 + 하단 안내줄
+        val s = fclamp(min(w / (106f * d), h / (46f * d)), 0.55f, 1.35f)
         val u = d * s
         val padX = 5f * u
-        val contentH = 44f * u
-        val top = y + max((h - contentH) / 2f, 1f * u)
-        val r1Cy = top + 6f * u
-        val r2Cy = top + 21.5f * u
-        val barCy = top + 37.5f * u
-        val barH = 13f * u
+        val contentH = 46f * u
+        val top = y + max((h - contentH) / 2f, 0f)
+        val r1Cy = top + 5.5f * u
+        val r2Cy = top + 18.5f * u
+        val barCy = top + 32f * u
+        val barH = 10.5f * u
+        val subCy = top + 41.8f * u
         val innerRight = x + w - padX
 
-        // 상단: 이름 + 상태 점/텍스트
-        val stateP = textPaint(if (cc.colored) Color.WHITE else 0xFF8fa3c8.toInt(), 9f * u, true, false, Paint.Align.RIGHT)
-        c.drawText(sv.stateText, innerRight, baselineFor(r1Cy, stateP), stateP)
-        val stW = stateP.measureText(sv.stateText)
-        val dotColor = when (sv.stateCls) {
-            "green" -> 0xFF86efac.toInt()
-            "yellow" -> 0xFFfde68a.toInt()
-            "red" -> 0xFFfca5a5.toInt()
-            else -> 0xFF8fa3c8.toInt()
-        }
-        val dotR = 2.6f * u
-        val dotCx = innerRight - stW - 3f * u - dotR
-        c.drawCircle(dotCx, r1Cy, dotR, fillPaint(dotColor))
-
-        val nameP = textPaint(if (cc.colored) Color.WHITE else 0xFFa9bdde.toInt(), 10f * u, true, false)
-        val nameMax = max(0f, (dotCx - dotR - 3f * u) - (x + padX))
+        // 상단: 이름 + 5단 상태(이모지+라벨: 과방심·정상·경계초입·고경계·공포극단)
+        val stateP = textPaint(if (lit) Color.WHITE else 0xFF8fa3c8.toInt(), 9f * u, true, false, Paint.Align.RIGHT)
+        val stateMaxW = w * 0.62f
+        val stateShown = fitText(sv.stateText, stateP, stateMaxW)
+        c.drawText(stateShown, innerRight, baselineFor(r1Cy, stateP), stateP)
+        val stW = stateP.measureText(stateShown)
+        val nameP = textPaint(if (lit) Color.WHITE else 0xFFa9bdde.toInt(), 10f * u, true, false)
+        val nameMax = max(0f, (innerRight - stW - 4f * u) - (x + padX))
         c.drawText(fitText(sv.label, nameP, nameMax), x + padX, baselineFor(r1Cy, nameP), nameP)
 
-        // 중단: 값 + 등락률
-        val valP = textPaint(0xFFf6f9ff.toInt(), 16f * u, true, true)
+        // 중단: 원값(VIX 15.78 · VKOSPI 42.02 · BTC DVOL 60.23) + 등락률
+        val valP = textPaint(0xFFf6f9ff.toInt(), 15f * u, true, true)
         c.drawText(sv.valueText, x + padX, baselineFor(r2Cy, valP), valP)
         if (sv.chgText.isNotEmpty()) {
             val chgColor = when (sv.chgCls) {
-                "up" -> if (cc.colored) 0xFFfef08a.toInt() else 0xFFff5b5b.toInt()
-                "down" -> if (cc.colored) 0xFFe0f2fe.toInt() else 0xFF4f8cff.toInt()
-                else -> if (cc.colored) Color.WHITE else 0xFF8fa3c8.toInt()
+                "up" -> if (lit) 0xFFfef08a.toInt() else 0xFFff5b5b.toInt()
+                "down" -> if (lit) 0xFFe0f2fe.toInt() else 0xFF4f8cff.toInt()
+                else -> if (lit) Color.WHITE else 0xFF8fa3c8.toInt()
             }
-            val chgP = textPaint(chgColor, 9f * u, true, true, Paint.Align.RIGHT)
+            val chgP = textPaint(chgColor, 8.5f * u, true, true, Paint.Align.RIGHT)
             c.drawText(sv.chgText, innerRight, baselineFor(r2Cy, chgP), chgP)
         }
 
-        // 하단: 공포 온도 게이지 바 (t1=50% 주의 · t2=80% 경계)
+        // 하단: 공포 온도 게이지 바 — 구간 경계를 20/40/60/80% 에, 경계 틱은 다음 구간 테두리색
         val barLeft = x + padX + 3f * u
         val barW = w - 2f * padX - 6f * u
-        val ticks = listOf(50f to C_TICK_AMBER, 80f to C_TICK_RED)
-        drawBar(c, barLeft, barCy, barW, barH, sv.pos, floatArrayOf(25f, 50f, 75f), ticks, cc.colored, u)
+        val bands = sv.bands
+        val n = bands.size.coerceAtLeast(2)
+        val grid = FloatArray(n - 1) { (it + 1) * 100f / n }
+        val ticks = ArrayList<Pair<Float, Int>>(n - 1)
+        for (g in 0 until n - 1) ticks.add((g + 1) * 100f / n to bands[g + 1].border)
+        drawBar(c, barLeft, barCy, barW, barH, sv.pos, grid, ticks, lit, u)
+
+        // 맨 아래 안내줄: VKOSPI "보정 16.4 · HV20 38.54", 그 외 "15/20/24/29 경계"
+        if (sv.subText.isNotEmpty()) {
+            val subP = textPaint(
+                if (lit) Color.argb(214, 255, 255, 255) else 0xFF7f93b8.toInt(),
+                7f * u, false, true
+            )
+            c.drawText(fitText(sv.subText, subP, w - 2f * padX), x + padX, baselineFor(subCy, subP), subP)
+        }
     }
 
     private fun signalAt(signals: List<SignalView>, i: Int): SignalView {
-        return signals.getOrNull(i) ?: SignalView(
-            key = GaugeMath.SIGNALS[i].key,
-            label = GaugeMath.SIGNALS[i].label,
-            quote = null,
-            stateCls = "gray",
-            stateText = "대기",
-            valueText = "–",
-            chgText = "",
-            chgCls = "flat",
-            pos = 0.0
-        )
+        return signals.getOrNull(i) ?: WidgetModels.emptySignalView(i)
     }
 
     private fun drawSignalsRow(
         c: Canvas, left: Float, top: Float, width: Float, height: Float,
-        signals: List<SignalView>, d: Float, style: WidgetSettings.State,
-        palette: ThemePalette = ThemePalette.DEFAULT
+        signals: List<SignalView>, d: Float, style: WidgetSettings.State
     ) {
         if (width <= 0f || height <= 0f) return
         val gap = 4f * d
         val cw = (width - 2f * gap) / 3f
         for (i in 0 until 3) {
-            drawSignalCard(c, left + i * (cw + gap), top, cw, height, signalAt(signals, i), d, style, palette)
+            drawSignalCard(c, left + i * (cw + gap), top, cw, height, signalAt(signals, i), d, style)
         }
     }
 
@@ -469,7 +480,7 @@ object WidgetRenderer {
         return bmp
     }
 
-    /** 4×4 전광판 상단: 3대 신호등 한 줄 */
+    /** 4×4 전광판 상단: 3대 신호등 한 줄 (색·라벨은 signals 목록의 원격 5단 설정에서 옴) */
     fun renderSignalsBitmap(
         ctx: Context,
         widthPx: Int,
@@ -481,7 +492,7 @@ object WidgetRenderer {
         val d = ctx.resources.displayMetrics.density
         val bmp = Bitmap.createBitmap(max(1, widthPx), max(1, heightPx), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        drawSignalsRow(c, 0f, 0f, widthPx.toFloat(), heightPx.toFloat(), signals, d, style, palette)
+        drawSignalsRow(c, 0f, 0f, widthPx.toFloat(), heightPx.toFloat(), signals, d, style)
         return bmp
     }
 
@@ -582,11 +593,11 @@ object WidgetRenderer {
         val sigH = 42f * d * base
         val sigLeft = pad
         val sigW = w - 2f * pad
-        val palette = snapshot.levels.theme
-        drawSignalsRow(c, sigLeft, sigTop, sigW, sigH, signals, d, style, palette)
+        drawSignalsRow(c, sigLeft, sigTop, sigW, sigH, signals, d, style)
 
         // 핵심 4종목 2×2
         val picked = WidgetModels.selectCompact(gaugeViews)
+        val palette = snapshot.levels.theme
         val gap = 3f * d
         val gridTop = sigTop + sigH + 3f * d
         val gridBottom = h - pad

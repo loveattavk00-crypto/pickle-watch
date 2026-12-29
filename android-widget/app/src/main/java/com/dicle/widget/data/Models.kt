@@ -1,5 +1,6 @@
 package com.dicle.widget.data
 
+import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.floor
 
@@ -25,17 +26,26 @@ data class Quote(
     val low: Double? = null,
     val src: String = "",
     val time: Long = 0L,
-    val delayed: Boolean = false
+    val delayed: Boolean = false,
+    /** 프리/애프터마켓 실시간(CNBC ExtendedMktQuote) 표시일 때 "PRE" | "AFT", 아니면 "" */
+    val ext: String = ""
 )
 
 data class Levels(
     val breakout: Map<String, Double> = emptyMap(),
-    val theme: ThemePalette = ThemePalette()
-)
+    val theme: ThemePalette = ThemePalette(),
+    val tileExclude: Set<String> = DEFAULT_TILE_EXCLUDE,
+    val signals: SignalConfig = SignalConfig()
+) {
+    companion object {
+        /** levels.json 에 tile_exclude 가 없거나 잘못됐을 때 하단 타일에서 제외할 키 (상단 신호등과 중복) */
+        val DEFAULT_TILE_EXCLUDE: Set<String> = setOf("VIX", "VKOSPI")
+    }
+}
 
 /**
- * levels.json 의 theme 블록 — 4색 온도계의 색·구간 기준·자동 점등 여부를 JSON 데이터만으로 원격 변경한다.
- * 값이 없거나 잘못된 hex·구간이면 4색 온도계 기본값으로 폴백한다.
+ * levels.json 의 theme 블록 — 4색 온도계의 색·구간 기준·자동 점등 여부·목표치 세로선 색을
+ * JSON 데이터만으로 원격 변경한다. 값이 없거나 잘못된 hex·구간이면 기본값으로 폴백한다.
  */
 data class ThemePalette(
     val lightAuto: Boolean = true,
@@ -49,7 +59,9 @@ data class ThemePalette(
     val calmBg: Int = 0xFF166534.toInt(),
     val calmBorder: Int = 0xFF4ade80.toInt(),
     val overBg: Int = 0xFF075985.toInt(),
-    val overBorder: Int = 0xFF38bdf8.toInt()
+    val overBorder: Int = 0xFF38bdf8.toInt(),
+    /** 게이지 100% 목표치 세로선 색 (levels.json theme.target_marker · 기본 핫핑크 #f472b6) */
+    val targetMarker: Int = 0xFFf472b6.toInt()
 ) {
     companion object {
         val DEFAULT = ThemePalette()
@@ -85,7 +97,7 @@ data class ThemePalette(
             val colors = theme.optJSONObject("colors")
             fun pairOf(name: String, bgDef: Int, borderDef: Int): Pair<Int, Int> {
                 val o = colors?.optJSONObject(name) ?: return bgDef to borderDef
-                return parseHex(o.optString("bg", ""), bgDef) to parseHex(o.optString("border", ""), borderDef)
+                return parseHex(strOf(o, "bg"), bgDef) to parseHex(strOf(o, "border"), borderDef)
             }
             val (dbg, dbr) = pairOf("danger", d.dangerBg, d.dangerBorder)
             val (wbg, wbr) = pairOf("warn", d.warnBg, d.warnBorder)
@@ -96,13 +108,15 @@ data class ThemePalette(
             } else {
                 d.lightAuto
             }
+            val targetMarker = parseHex(strOf(theme, "target_marker"), d.targetMarker)
             return ThemePalette(
                 lightAuto = lightAuto,
                 dangerPct = danger, warnPct = warn, calmPct = calm,
                 dangerBg = dbg, dangerBorder = dbr,
                 warnBg = wbg, warnBorder = wbr,
                 calmBg = cbg, calmBorder = cbr,
-                overBg = obg, overBorder = obr
+                overBg = obg, overBorder = obr,
+                targetMarker = targetMarker
             )
         }
 
@@ -118,6 +132,116 @@ data class ThemePalette(
         }
     }
 }
+
+/** 5단 신호등 구간 1개 (levels.json signals.bands / dvol_bands 원소) */
+data class SignalBand(
+    val max: Double,
+    val label: String,
+    val emoji: String,
+    val bg: Int,
+    val border: Int
+)
+
+/**
+ * levels.json 의 signals 블록 — 3대 신호등의 5단 구간 경계·라벨·색과 VKOSPI HV20 보정 설정.
+ * 잘못된 값(구간 역전·잘못된 hex·타입 오류)은 항목별로 기본값으로 폴백한다.
+ */
+data class SignalConfig(
+    val vkospiHv20Norm: Boolean = true,
+    val vkospiHv20Fallback: Double = 38.54,
+    val bands: List<SignalBand> = DEFAULT_BANDS,
+    val dvolBands: List<SignalBand> = DEFAULT_DVOL_BANDS
+) {
+    companion object {
+        /** VIX · VKOSPI(보정값) 5단 기본값: 15 / 20 / 24 / 29 / 999 */
+        val DEFAULT_BANDS: List<SignalBand> = listOf(
+            SignalBand(15.0, "과방심", "🟣", 0xFF6b21a8.toInt(), 0xFFc084fc.toInt()),
+            SignalBand(20.0, "정상", "🟢", 0xFF166534.toInt(), 0xFF4ade80.toInt()),
+            SignalBand(24.0, "경계초입", "🟡", 0xFF854d0e.toInt(), 0xFFfacc15.toInt()),
+            SignalBand(29.0, "고경계", "🟠", 0xFF9a3412.toInt(), 0xFFfb923c.toInt()),
+            SignalBand(999.0, "공포극단", "🔴", 0xFF991b1b.toInt(), 0xFFf87171.toInt())
+        )
+
+        /** BTC DVOL 5단 기본값: 45 / 60 / 68 / 75 / 999 */
+        val DEFAULT_DVOL_BANDS: List<SignalBand> = listOf(
+            SignalBand(45.0, "과방심", "🟣", 0xFF6b21a8.toInt(), 0xFFc084fc.toInt()),
+            SignalBand(60.0, "정상", "🟢", 0xFF166534.toInt(), 0xFF4ade80.toInt()),
+            SignalBand(68.0, "경계초입", "🟡", 0xFF854d0e.toInt(), 0xFFfacc15.toInt()),
+            SignalBand(75.0, "고경계", "🟠", 0xFF9a3412.toInt(), 0xFFfb923c.toInt()),
+            SignalBand(999.0, "공포극단", "🔴", 0xFF991b1b.toInt(), 0xFFf87171.toInt())
+        )
+
+        val DEFAULT = SignalConfig()
+
+        fun fromJson(signals: JSONObject?): SignalConfig {
+            val d = DEFAULT
+            if (signals == null) return d
+            val norm = if (signals.has("vkospi_hv20_norm") && signals.opt("vkospi_hv20_norm") is Boolean) {
+                signals.optBoolean("vkospi_hv20_norm", d.vkospiHv20Norm)
+            } else {
+                d.vkospiHv20Norm
+            }
+            var fallback = d.vkospiHv20Fallback
+            val fb = optNum(signals, "vkospi_hv20_fallback")
+            if (fb != null && fb >= 5.0 && fb <= 200.0) fallback = fb
+            val bands = parseBandList(signals.optJSONArray("bands"), DEFAULT_BANDS) ?: d.bands
+            val dvol = parseBandList(signals.optJSONArray("dvol_bands"), DEFAULT_DVOL_BANDS) ?: d.dvolBands
+            return SignalConfig(
+                vkospiHv20Norm = norm,
+                vkospiHv20Fallback = fallback,
+                bands = bands,
+                dvolBands = dvol
+            )
+        }
+
+        private fun parseBandList(arr: JSONArray?, def: List<SignalBand>): List<SignalBand>? {
+            if (arr == null || arr.length() < 2 || arr.length() > 8) return null
+            val out = ArrayList<SignalBand>(arr.length())
+            for (i in 0 until arr.length()) {
+                val b = arr.optJSONObject(i) ?: return null
+                val max = optNum(b, "max") ?: return null
+                if (max <= 0.0) return null
+                if (i > 0 && !(max > out[i - 1].max)) return null
+                val bgHex = strOf(b, "bg")
+                val borderHex = strOf(b, "border")
+                if (!THEME_HEX_RE.matches(bgHex.orEmpty()) || !THEME_HEX_RE.matches(borderHex.orEmpty())) return null
+                val d = def[minOf(i, def.size - 1)]
+                val label = strOf(b, "label")?.trim()?.takeIf { it.isNotEmpty() } ?: d.label
+                val emojiRaw = strOf(b, "emoji")
+                val emoji = if (emojiRaw != null) emojiRaw.trim() else d.emoji
+                out.add(
+                    SignalBand(
+                        max = max,
+                        label = label,
+                        emoji = emoji,
+                        bg = ThemePalette.parseHex(bgHex, d.bg),
+                        border = ThemePalette.parseHex(borderHex, d.border)
+                    )
+                )
+            }
+            return out
+        }
+
+        private fun optNum(o: JSONObject, key: String): Double? {
+            if (!o.has(key) || o.isNull(key)) return null
+            val v = try {
+                o.getDouble(key)
+            } catch (_: Exception) {
+                return null
+            }
+            return if (v.isFinite()) v else null
+        }
+    }
+}
+
+/** JSON 값이 실제 문자열일 때만 꺼낸다 (null·다른 타입은 null). */
+internal fun strOf(o: JSONObject, key: String): String? {
+    if (!o.has(key) || o.isNull(key)) return null
+    val v = o.opt(key) ?: return null
+    return if (v is String) v else null
+}
+
+internal val THEME_HEX_RE = Regex("^#[0-9a-fA-F]{6}$")
 
 data class GaugeModel(
     val mode: String,
@@ -137,5 +261,7 @@ data class Snapshot(
     val watchlist: List<WatchItem>,
     val levels: Levels,
     val quotes: Map<String, Quote>,
-    val savedAt: Long = 0L
+    val savedAt: Long = 0L,
+    /** Yahoo ^KS11 일봉으로 계산한 20일 역사적 변동성(연환산 %) — 실패/null 이면 signals.vkospi_hv20_fallback 사용 */
+    val hv20: Double? = null
 )

@@ -255,9 +255,11 @@ class MainActivity : Activity() {
     private fun updateStatus() {
         val snap = SnapshotStore.loadSnapshot(this)
         val p = SnapshotStore.prefs(this)
-        val observed = snap.watchlist.count { snap.quotes.containsKey(it.key) }
+        // levels.json tile_exclude 로 하단 타일에서 빠진 상단 신호등(VIX 등)은 표시 개수에서 제외
+        val tiles = snap.watchlist.filter { it.key !in snap.levels.tileExclude }
+        val observed = tiles.count { snap.quotes.containsKey(it.key) }
         val sb = StringBuilder()
-        sb.append("관심 종목 ${snap.watchlist.size}개 · 시세 $observed/${snap.watchlist.size}개 수신\n")
+        sb.append("관심 종목 ${tiles.size}개 · 시세 $observed/${tiles.size}개 수신\n")
         sb.append("마지막 갱신: ")
         if (snap.savedAt > 0L) {
             sb.append(fmtFull(snap.savedAt))

@@ -2,34 +2,39 @@ package com.dicle.widget.data
 
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
- * Dicle 상황판 v5 (index.html) 의 신호등·게이지 계산 규칙을 그대로 옮긴 순수 계산 모음.
+ * Dicle 상황판 v7 (index.html) 의 신호등·게이지 계산 규칙을 그대로 옮긴 순수 계산 모음.
  */
 object GaugeMath {
 
     data class SignalSpec(
         val key: String,
         val label: String,
-        val t1: Double,
-        val t2: Double,
+        /** levels.json signals 안에서 사용할 구간 목록 키: "bands" | "dvol_bands" */
+        val bandsKey: String,
+        /** 게이지 왼쪽 끝(0%) 스케일 값 */
         val lo: Double,
+        /** 게이지 오른쪽 끝(100%) 스케일 값 */
         val hi: Double
     )
 
     /** 3대 신호등 기준 (index.html SIGNALS 와 동일) */
     val SIGNALS: List<SignalSpec> = listOf(
-        SignalSpec("VIX", "VIX", 20.0, 30.0, 10.0, 45.0),
-        SignalSpec("VKOSPI", "VKOSPI", 30.0, 50.0, 15.0, 75.0),
-        SignalSpec("BTC_DVOL", "BTC DVOL", 50.0, 70.0, 25.0, 105.0)
+        SignalSpec("VIX", "VIX", "bands", 10.0, 40.0),
+        SignalSpec("VKOSPI", "VKOSPI", "bands", 10.0, 40.0),
+        SignalSpec("BTC_DVOL", "BTC DVOL", "dvol_bands", 30.0, 90.0)
     )
 
     /** 웹 상황판과 같은 짧은 표시 이름 */
     val SHORT_NAMES: Map<String, String> = mapOf(
         "UPBIT_BTC" to "비트코인",
         "UPBIT_AVAX" to "아발란체",
+        "UPBIT_XRP" to "리플",
         "VIX" to "VIX 공포",
         "TNX" to "미 10년물",
         "NVDA" to "엔비디아",
@@ -43,25 +48,85 @@ object GaugeMath {
         "SOXS" to "SOXS",
         "IONQ" to "아이온큐",
         "ANT" to "앤트로픽",
-        "KBANK" to "케이뱅크",
         "KODEX_INVERSE" to "KODEX 인버스",
         "EXC" to "엑셀론",
         "CHEIL" to "제일기획",
         "MACQUARIE" to "맥쿼리인프라",
         "KBFG" to "KB금융",
-        "LGES" to "LG에너지솔루션"
+        "LGES" to "LG에너지솔루션",
+        "HANMI" to "한미약품",
+        "FARMSTORY" to "팜스토리"
     )
 
     fun clamp(v: Double, lo: Double, hi: Double): Double = if (v < lo) lo else if (v > hi) hi else v
 
     fun clampInt(v: Int, lo: Int, hi: Int): Int = if (v < lo) lo else if (v > hi) hi else v
 
-    /** 공포 온도 게이지 위치 0~100 (왼쪽 안정 0, 오른쪽 공포 100) */
-    fun fearPos(v: Double, s: SignalSpec): Double {
-        if (v <= s.t1) return clamp(50.0 * (v - s.lo) / (s.t1 - s.lo), 0.0, 50.0)
-        if (v <= s.t2) return 50.0 + 30.0 * (v - s.t1) / (s.t2 - s.t1)
-        return 80.0 + 20.0 * clamp((v - s.t2) / (s.hi - s.t2), 0.0, 1.0)
+    /* ====================== 3대 신호등 (5단 원격 구간) ====================== */
+
+    fun bandsFor(spec: SignalSpec, cfg: SignalConfig): List<SignalBand> =
+        if (spec.bandsKey == "dvol_bands") cfg.dvolBands else cfg.bands
+
+    /** 판정값이 속한 구간 인덱스: v <= bands[i].max 인 첫 구간 */
+    fun bandIndex(v: Double, bands: List<SignalBand>): Int {
+        for (i in bands.indices) {
+            if (v <= bands[i].max) return i
+        }
+        return bands.size - 1
     }
+
+    /**
+     * 구간 경계(bands[0..n-2].max)를 20%·40%·60%·80% 에, 양 끝 lo·hi 를 0%·100% 에 맞춘
+     * 구간별 선형 눈금 (index.html sigPos 와 동일).
+     */
+    fun sigPos(v: Double, spec: SignalSpec, bands: List<SignalBand>): Double {
+        val n = bands.size
+        val ptsV = ArrayList<Double>(n + 1)
+        val ptsP = ArrayList<Double>(n + 1)
+        ptsV.add(spec.lo)
+        ptsP.add(0.0)
+        for (i in 0 until n - 1) {
+            ptsV.add(bands[i].max)
+            ptsP.add((i + 1) * 100.0 / n)
+        }
+        ptsV.add(spec.hi)
+        ptsP.add(100.0)
+        if (v <= ptsV[0]) return 0.0
+        for (j in 1 until ptsV.size) {
+            if (v <= ptsV[j]) {
+                val dv = ptsV[j] - ptsV[j - 1]
+                if (dv <= 0.0) return ptsP[j - 1]
+                return ptsP[j - 1] + (ptsP[j] - ptsP[j - 1]) * (v - ptsV[j - 1]) / dv
+            }
+        }
+        return 100.0
+    }
+
+    /** VKOSPI 보정 판정값 = (VKOSPI / HV20) * 15 (HV20 없으면 signals.vkospi_hv20_fallback) */
+    fun vkospiAdjusted(v: Double, hv20: Double?, cfg: SignalConfig): Double {
+        val h = if (hv20 != null && hv20.isFinite() && hv20 > 0.0) hv20 else cfg.vkospiHv20Fallback
+        return v / h * 15.0
+    }
+
+    /**
+     * ^KS11 일봉 종가 → 20일 역사적 변동성(연환산 %).
+     * 마지막 21개 종가의 20개 로그수익률 표본표준편차 × √252 × 100 (index.html computeHv20FromChart 와 동일).
+     */
+    fun computeHv20(closes: List<Double>): Double? {
+        val c = closes.filter { it.isFinite() && it > 0.0 }
+        if (c.size < 21) return null
+        val last = c.subList(c.size - 21, c.size)
+        val rets = DoubleArray(last.size - 1) { i -> ln(last[i + 1] / last[i]) }
+        val mean = rets.sum() / rets.size
+        var ss = 0.0
+        for (r in rets) ss += (r - mean) * (r - mean)
+        val sd = sqrt(ss / (rets.size - 1))
+        val hv = sd * sqrt(252.0) * 100.0
+        if (!hv.isFinite() || hv <= 1.0 || hv >= 300.0) return null
+        return Math.round(hv * 100.0) / 100.0
+    }
+
+    /* ====================== 종목 게이지 ====================== */
 
     private fun getNum(v: Double?): Double? = if (v != null && v.isFinite() && v > 0) v else null
 

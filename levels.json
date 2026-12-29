@@ -25,6 +25,7 @@
     "FARMSTORY": 1190,
     "UPBIT_XRP": 1250
   },
+  "tile_exclude": ["VIX", "VKOSPI"],
   "theme": {
     "light_auto": true,
     "target_marker": "#f472b6",
