@@ -108,7 +108,7 @@ button { font-family: inherit; }
 .sig-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .sig {
   background: #131c2e; border: 1px solid #273449; border-radius: 9px;
-  padding: 4px 6px 4px; min-width: 0;
+  padding: 4px 5px 4px; min-width: 0;
   display: flex; flex-direction: column; gap: 1px;
   transition: background-color .5s ease, border-color .5s ease, box-shadow .5s ease;
 }
@@ -126,9 +126,9 @@ button { font-family: inherit; }
   0%, 100% { border-color: var(--sig-border, #f87171); box-shadow: 0 0 5px var(--sig-halo, rgba(248, 113, 113, .38)); }
   50% { border-color: var(--sig-pulse-brd, #fecaca); box-shadow: 0 0 14px var(--sig-halo-strong, rgba(248, 113, 113, .78)); }
 }
-.sig-top { display: flex; justify-content: space-between; align-items: center; gap: 2px; height: 13px; white-space: nowrap; }
-.sig-name { font-size: 10px; font-weight: 800; color: #a9bdde; overflow: hidden; text-overflow: ellipsis; }
-.sig-state { font-size: 9.5px; font-weight: 800; flex: 0 0 auto; }
+.sig-top { display: flex; justify-content: space-between; align-items: center; gap: 1px; height: 13px; white-space: nowrap; }
+.sig-name { font-size: 10px; font-weight: 800; letter-spacing: -.015em; color: #a9bdde; overflow: hidden; text-overflow: ellipsis; }
+.sig-state { font-size: 8.5px; font-weight: 800; flex: 0 0 auto; }
 .sig.sig-lit .sig-name, .sig.sig-lit .sig-state { color: #ffffff; }
 .sig-gray .sig-state { color: #8fa3c8; }
 .sig.sig-lit .up { color: #fef08a; }
@@ -183,13 +183,21 @@ button { font-family: inherit; }
 .watch-legend { font-size: 9px; color: #8ea3c7; display: flex; align-items: center; gap: 3px; }
 .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
 .dot.r { background: var(--red); } .dot.g { background: var(--grn); } .dot.c { background: var(--cyan); }
+/* 카드 줄 수를 고정하지 않는다: 23개(12줄)·30개가 되어도 카드가 압축·잘리지 않게
+   grid-auto-rows 최소 52px(자연 높이)로 쌓고, 화면에 다 안 들어가면 이 영역만 세로 스크롤한다. */
 .gauge-grid {
   flex: 1 1 auto; min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(11, minmax(0, 1fr));
+  grid-auto-rows: minmax(52px, auto);
+  align-content: start;
   gap: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
+.gauge-grid::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .gcell {
   background: #131c2e;
   border: 1px solid #273449; border-radius: 8px;
@@ -332,7 +340,7 @@ button { font-family: inherit; }
   .rp-title { font-size: 15px; }
   .rp-sum { font-size: 12px; }
   .rp-meta { font-size: 11px; }
-  .gauge-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 58px)); align-content: start; gap: 6px; }
+  .gauge-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(58px, auto); align-content: start; gap: 6px; }
   .gcell { padding: 5px 9px 4px; }
   .g-name { font-size: 13px; }
   .g-pct { font-size: 12.5px; }
@@ -342,7 +350,7 @@ button { font-family: inherit; }
   .foot-src { font-size: 9.5px; }
 }
 @media (max-height: 700px) {
-  .sig-sub { display: none; }
+  /* 신호등 하단 보조 텍스트(경계·VKOSPI 보정값)는 짧은 화면에서도 숨기지 않는다. */
   .foot-src { display: none; }
   .rp-sum { display: none; }
 }
@@ -567,7 +575,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   var SIGNALS = [
     { key: 'VIX',      label: '🇺🇸 VIX',      bandsKey: 'bands',      lo: 10, hi: 40 },
     { key: 'VKOSPI',   label: '🇰🇷 VKOSPI',   bandsKey: 'bands',      lo: 10, hi: 40 },
-    { key: 'BTC_DVOL', label: '🪙 BTC DVOL',  bandsKey: 'dvol_bands', lo: 30, hi: 90 }
+    { key: 'BTC_DVOL', label: 'BTC DVOL',    bandsKey: 'dvol_bands', lo: 30, hi: 90 }
   ];
 
   /* 5단 신호등 기본값 — levels.json signals 가 없거나 잘못되면 이 값으로 폴백한다. */
@@ -737,7 +745,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     NVDA: '엔비디아', SAMSUNG: '삼성전자', SAMSUNG_PREF: '삼성전자우', KOSPI: '코스피',
     SOX: 'SOX 반도체', GOLD: '금 선물', USDKRW: '원/달러', HYG: 'HYG 회사채',
     SOXS: 'SOXS', IONQ: '아이온큐', ANT: '앤트로픽',
-    KBANK: '케이뱅크', KODEX_INVERSE: 'KODEX 인버스', EXC: '엑셀론',
+    KODEX_INVERSE: 'KODEX 인버스', EXC: '엑셀론',
     CHEIL: '제일기획', MACQUARIE: '맥쿼리인프라', KBFG: 'KB금융', LGES: 'LG에너지솔루션',
     FARMSTORY: '팜스토리', UPBIT_XRP: '리플'
   };
