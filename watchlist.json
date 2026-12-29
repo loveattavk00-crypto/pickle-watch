@@ -204,7 +204,7 @@
     "source": "yahoo",
     "symbol": "030000.KS",
     "unit": "원",
-    "target": 18400.0,
+    "target": 18260.0,
     "stop": 17000.0,
     "wave_mode": "reversion",
     "wave_note": "국내 배당/광고 · 12/29 배당락 완료"
@@ -252,5 +252,14 @@
     "stop": 410000.0,
     "wave_mode": "reversion",
     "wave_note": "국내 제약 대형주 (KOSPI) · 3색 기준: 손절 410,000원 / 확정이익 470,000원"
+  },
+  {
+    "key": "FARMSTORY",
+    "name": "팜스토리 (027710)",
+    "source": "yahoo",
+    "symbol": "027710.KQ",
+    "unit": "원",
+    "stop": 1000,
+    "target": 1140
   }
 ]
