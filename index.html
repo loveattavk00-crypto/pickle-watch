@@ -215,6 +215,7 @@ button { font-family: inherit; }
 .g-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; height: 16px; }
 .g-name { font-size: 12px; font-weight: 800; color: #dbe7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .g-tag { font-style: normal; font-size: 8px; font-weight: 800; color: #8fb4e6; border: 1px solid #2c4a77; border-radius: 3px; padding: 0 2px; margin-left: 3px; vertical-align: 1px; }
+.g-tag.g-ext { color: #fde68a; border-color: #b45309; background: #3b2205; }
 .g-pct { font-family: var(--mono); font-size: 11.5px; font-weight: 800; white-space: nowrap; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .g-mid { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; height: 14px; }
 .g-price { font-family: var(--mono); font-size: 11px; font-weight: 700; color: #e6eeff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: tabular-nums; }
@@ -410,6 +411,7 @@ html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-name { color: #0f172a; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-price { color: #0f172a; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-tag { color: #1d4ed8; border-color: #93c5fd; background: #dbeafe; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-tag.g-ext { color: #92400e; border-color: #f59e0b; background: #fef3c7; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-track { background: #cbd5e1; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-fill { background: #334155; }
 html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-grid .gl { background: rgba(15, 23, 42, .16); }
@@ -1170,6 +1172,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     }
 
     var c = chgText(q.pct);
+    var extTag = q.ext ? '<em class="g-tag g-ext">' + escapeHtml(q.ext) + '</em>' : '';
     cell.className = 'gcell' + (cellCls ? ' ' + cellCls : '');
     /* 4등분 눈금: 돌파선 확장(3색) 게이지는 목표 0~80% 구간을 20·40·60%로 4등분 */
     var g1 = (m.mode === '3color') ? 20 : 25;
@@ -1178,7 +1181,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     var gridHtml = '<i class="gl" style="left:' + g1 + '%"></i><i class="gl g50" style="left:' + g2 + '%"></i><i class="gl" style="left:' + g3 + '%"></i>';
     var fillPct = clamp(m.pos, 0, 100);
     cell.innerHTML =
-      '<div class="g-top"><span class="g-name">' + escapeHtml(name) + (tag ? '<em class="g-tag">' + tag + '</em>' : '') + '</span>' +
+      '<div class="g-top"><span class="g-name">' + escapeHtml(name) + extTag + (tag ? '<em class="g-tag">' + tag + '</em>' : '') + '</span>' +
       '<span class="g-pct ' + pctCls + '">' + escapeHtml(badge) + '</span></div>' +
       '<div class="g-mid"><span class="g-price">' + escapeHtml(fmtPrice(q.price, item.unit, item.key)) + '</span>' +
       '<span class="g-chg ' + c.cls + '">' + escapeHtml(c.html) + '</span></div>' +
@@ -1293,6 +1296,31 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
         if (price === null) continue;
         var prev = parseNum(it.previous_day_closing);
         var pct = parseNum(it.change_pct);
+        var extBadge = '', extTime = null;
+        /* 정규장 외 PRE/AFT 세션: CNBC ExtendedMktQuote(실시간 프리/애프터마켓)를 우선 표시 */
+        var ext = it.ExtendedMktQuote;
+        if (ext && typeof ext === 'object') {
+          var extLast = parseNum(ext.last);
+          var mktStatus = String(it.curmktstatus || '').toUpperCase();
+          var extType = String(ext.type || '').toUpperCase();
+          var statusStr = mktStatus || extType;
+          var session = '';
+          if (/PRE/.test(statusStr)) session = 'PRE';
+          else if (/AFT|POST/.test(statusStr)) session = 'AFT';
+          if (!session && !/REG/.test(statusStr)) {
+            var etimed = String(ext.last_timedate || '').toUpperCase();
+            if (/\bAM\b/.test(etimed)) session = 'PRE';
+            else if (/\bPM\b/.test(etimed)) session = 'AFT';
+          }
+          if (session && extLast !== null && extLast > 0) {
+            price = extLast;
+            extBadge = session;
+            prev = parseNum(it.last); /* 정규장 마감가 = 등락률 기준 */
+            pct = parseNum(ext.change_pct);
+            if (pct === null && prev) pct = (price - prev) / prev * 100;
+            extTime = cnbcTimeEpoch(ext.last_time);
+          }
+        }
         if (pct === null && prev) pct = (price - prev) / prev * 100;
         if (prev && pct !== null && Math.abs(pct) > 0.001 && Math.abs(prev - price) < 1e-9) {
           prev = price / (1 + pct / 100);
@@ -1302,7 +1330,8 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
         if (low !== null && low <= 0) low = null;
         quotes[key] = {
           price: price, prev: prev, pct: pct, high: high, low: low,
-          src: 'CNBC', time: cnbcTimeEpoch(it.last_time), ok: true
+          ext: extBadge || null,
+          src: 'CNBC', time: (extBadge && extTime) ? extTime : cnbcTimeEpoch(it.last_time), ok: true
         };
         got++;
       }
