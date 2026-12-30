@@ -23,6 +23,10 @@ object SnapshotStore {
     const val KEY_LAST_OK = "last_ok"
     const val KEY_LAST_MSG = "last_msg"
     const val KEY_HV20 = "hv20_value"
+    // v1.4 — 스파크라인 시계열 · 날씨 · 뉴스 헤드라인 캐시
+    const val KEY_SPARKS = "sparks_json"
+    const val KEY_WEATHER = "weather_json"
+    const val KEY_NEWS = "news_json"
 
     fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -56,8 +60,113 @@ object SnapshotStore {
             levels = levels,
             quotes = loadQuotes(app),
             savedAt = p.getLong(KEY_SAVED_AT, 0L),
-            hv20 = hv20
+            hv20 = hv20,
+            sparks = loadSparks(p.getString(KEY_SPARKS, null)),
+            weather = parseWeather(p.getString(KEY_WEATHER, null)),
+            news = parseNews(p.getString(KEY_NEWS, null))
         )
+    }
+
+    /* ====================== v1.4 스파크라인 / 날씨 / 뉴스 ====================== */
+
+    fun loadSparks(raw: String?): Map<String, SparkSeries> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        val out = HashMap<String, SparkSeries>()
+        try {
+            val root = JSONObject(raw)
+            val keys = root.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val o = root.optJSONObject(k) ?: continue
+                val arr = o.optJSONArray("closes") ?: continue
+                val closes = ArrayList<Double>(arr.length())
+                for (i in 0 until arr.length()) {
+                    val c = try { arr.getDouble(i) } catch (_: Exception) { Double.NaN }
+                    if (c.isFinite() && c > 0.0) closes.add(c)
+                }
+                if (closes.size < 2) continue
+                out[k] = SparkSeries(closes, optAny(o, "prevClose") ?: Double.NaN, o.optLong("savedAt", 0L))
+            }
+        } catch (_: Exception) {
+        }
+        return out
+    }
+
+    fun encodeSparks(sparks: Map<String, SparkSeries>): String {
+        val root = JSONObject()
+        for ((k, s) in sparks) {
+            if (s.closes.size < 2) continue
+            val o = JSONObject()
+            val arr = JSONArray()
+            for (v in s.closes) arr.put(v)
+            o.put("closes", arr)
+            if (s.prevClose.isFinite() && s.prevClose > 0.0) o.put("prevClose", s.prevClose)
+            o.put("savedAt", s.savedAt)
+            root.put(k, o)
+        }
+        return root.toString()
+    }
+
+    fun parseWeather(raw: String?): WeatherInfo? {
+        if (raw.isNullOrBlank()) return null
+        return try {
+            val o = JSONObject(raw)
+            val temp = o.optDouble("tempC", Double.NaN)
+            if (!temp.isFinite()) return null
+            WeatherInfo(
+                tempC = temp,
+                code = o.optInt("code", -1),
+                tmax = o.optDouble("tmax", Double.NaN),
+                tmin = o.optDouble("tmin", Double.NaN),
+                pm10 = o.optInt("pm10", -1),
+                pm25 = o.optInt("pm25", -1),
+                savedAt = o.optLong("savedAt", 0L)
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun encodeWeather(w: WeatherInfo): String {
+        val o = JSONObject()
+        if (w.tempC.isFinite()) o.put("tempC", w.tempC)
+        o.put("code", w.code)
+        if (w.tmax.isFinite()) o.put("tmax", w.tmax)
+        if (w.tmin.isFinite()) o.put("tmin", w.tmin)
+        o.put("pm10", w.pm10)
+        o.put("pm25", w.pm25)
+        o.put("savedAt", w.savedAt)
+        return o.toString()
+    }
+
+    fun parseNews(raw: String?): List<NewsItem> {
+        if (raw.isNullOrBlank()) return emptyList()
+        val out = ArrayList<NewsItem>()
+        try {
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val title = o.optString("title", "").trim()
+                val link = o.optString("link", "").trim()
+                if (title.isEmpty() || !link.startsWith("http")) continue
+                out.add(NewsItem(title, link, o.optLong("pubDate", 0L)))
+            }
+        } catch (_: Exception) {
+        }
+        return out
+    }
+
+    fun encodeNews(items: List<NewsItem>): String {
+        val arr = JSONArray()
+        for (n in items) {
+            if (n.title.isBlank() || !n.link.startsWith("http")) continue
+            val o = JSONObject()
+            o.put("title", n.title)
+            o.put("link", n.link)
+            o.put("pubDate", n.pubDate)
+            arr.put(o)
+        }
+        return arr.toString()
     }
 
     fun readAsset(ctx: Context, name: String): String = try {

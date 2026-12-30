@@ -286,7 +286,8 @@ class MainActivity : Activity() {
                 .append(if (lastOk) " · 성공" else " · 실패").append("\n")
         }
         if (lastMsg.isNotEmpty()) ds.append(lastMsg).append("\n")
-        ds.append("소스: CNBC · Upbit/Bithumb · TradingView · Deribit · GitHub")
+        ds.append("소스: CNBC · Upbit/Bithumb · TradingView · Deribit · GitHub").append("\n")
+        ds.append("차트: Yahoo 일중 · 날씨: Open-Meteo(천안) · 뉴스: 연합뉴스 RSS")
         detailText.text = ds.toString()
     }
 

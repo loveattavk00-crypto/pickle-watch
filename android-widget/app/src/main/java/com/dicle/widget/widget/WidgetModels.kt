@@ -6,6 +6,7 @@ import com.dicle.widget.data.Quote
 import com.dicle.widget.data.SignalBand
 import com.dicle.widget.data.SignalConfig
 import com.dicle.widget.data.Snapshot
+import com.dicle.widget.data.SparkSeries
 import java.util.Locale
 
 /** 위젯 그리기에 필요한 종목 1개의 표시 모델 (index.html renderGauge 규칙 포팅) */
@@ -266,6 +267,89 @@ object WidgetModels {
             subText = subText,
             bands = bands
         )
+    }
+
+    /* ====================== v1.4 오른쪽 시장 패널 (지수 4 + 삼성전자·앤트로픽) ====================== */
+
+    /** 3색 직관 상태: 0 = 좋음(안정, 초록) · 1 = 불장(강세/상승, 빨강) · 2 = 나쁨(하락/위험, 파랑) */
+    const val STATUS_GOOD = 0
+    const val STATUS_HOT = 1
+    const val STATUS_COLD = 2
+
+    data class MarketRowView(
+        val key: String,
+        val name: String,
+        val valueText: String,
+        val chgText: String,
+        val status: Int,
+        val spark: SparkSeries? = null,
+        val subText: String = ""
+    )
+
+    /** 등락률 부호 → 3색 상태 (오르면 빨강·내리면 파랑·보합은 초록) */
+    fun directionStatus(pct: Double?): Int = when {
+        pct == null || !pct.isFinite() || kotlin.math.abs(pct) < 0.05 -> STATUS_GOOD
+        pct > 0.0 -> STATUS_HOT
+        else -> STATUS_COLD
+    }
+
+    /** VIX 5단 구간 → 3색 상태: 과방심(과열·강세)=빨강 · 정상=초록 · 경계초입 이상=파랑(위험) */
+    fun vixStatus(vixPrice: Double, cfg: SignalConfig): Int {
+        val spec = GaugeMath.SIGNALS[0]
+        val bands = GaugeMath.bandsFor(spec, cfg)
+        return when (GaugeMath.bandIndex(vixPrice, bands)) {
+            0 -> STATUS_HOT
+            1 -> STATUS_GOOD
+            else -> STATUS_COLD
+        }
+    }
+
+    /**
+     * 4×4 대시보드 오른쪽 시장 패널의 6줄:
+     * 코스피 · 나스닥 · S&P500 · VIX(보조: VKOSPI) · 삼성전자 · 앤트로픽.
+     * 각 줄은 현재가·등락률·스파크라인(일중 선 차트)과 3색 상태를 가진다.
+     */
+    fun buildMarketRows(snap: Snapshot): List<MarketRowView> {
+        val vk = snap.quotes["VKOSPI"]
+        val vkSub = if (vk != null && vk.price.isFinite() && vk.price > 0.0) {
+            "VK " + GaugeMath.fmtNum(vk.price, 2)
+        } else ""
+        val specs = listOf(
+            Triple("KOSPI", "코스피", ""),
+            Triple("NASDAQ", "나스닥", ""),
+            Triple("SP500", "S&P500", ""),
+            Triple("VIX", "VIX 공포", ""),
+            Triple("SAMSUNG", "삼성전자", "원"),
+            Triple("ANT", "앤트로픽", "$")
+        )
+        val out = ArrayList<MarketRowView>(specs.size)
+        for ((key, name, unit) in specs) {
+            val q = snap.quotes[key]
+            val spark = snap.sparks[key]
+            if (q == null || !q.price.isFinite() || q.price <= 0.0) {
+                out.add(MarketRowView(key, name, "–", "", STATUS_GOOD, spark, if (key == "VIX") vkSub else ""))
+                continue
+            }
+            val status = if (key == "VIX") {
+                vixStatus(q.price, snap.levels.signals)
+            } else {
+                directionStatus(q.pct)
+            }
+            val chg = GaugeMath.chg(q.pct, withSpace = true)
+            val chgText = if (chg.cls == "flat") "0.00%" else chg.text
+            out.add(
+                MarketRowView(
+                    key = key,
+                    name = name,
+                    valueText = GaugeMath.fmtPrice(q.price, unit, key),
+                    chgText = chgText,
+                    status = status,
+                    spark = spark,
+                    subText = if (key == "VIX") vkSub else ""
+                )
+            )
+        }
+        return out
     }
 
     /** 위젯 렌더러에서 신호등 목록이 비었을 때 쓰는 대기(gray) 카드 */

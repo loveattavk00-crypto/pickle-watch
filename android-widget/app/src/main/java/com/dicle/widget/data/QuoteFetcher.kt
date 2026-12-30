@@ -23,15 +23,16 @@ import kotlin.math.abs
  */
 object QuoteFetcher {
 
-    private const val UA = "Mozilla/5.0 (Linux; Android 14) DicleWidget/1.3"
-    private const val CNBC_SYMBOLS = ".VIX|.KSVKOSPI|.KS11|.SOX|NVDA|SOXS|IONQ|EXC|HYG|ANT|@GC.1|US10Y|KRW="
+    private const val UA = "Mozilla/5.0 (Linux; Android 14) DicleWidget/1.4"
+    private const val CNBC_SYMBOLS = ".VIX|.KSVKOSPI|.KS11|.SOX|.IXIC|.SPX|NVDA|SOXS|IONQ|EXC|HYG|ANT|@GC.1|US10Y|KRW="
     private const val TV_FIELDS = "close,change,change_abs,high,low,open,currency,price_52_week_high,price_52_week_low"
     private const val KS11_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=2mo&interval=1d"
 
     private val CNBC_MAP = mapOf(
         ".VIX" to "VIX", ".KSVKOSPI" to "VKOSPI", ".KS11" to "KOSPI", ".SOX" to "SOX",
         "NVDA" to "NVDA", "SOXS" to "SOXS", "IONQ" to "IONQ", "EXC" to "EXC", "HYG" to "HYG",
-        "ANT" to "ANT", "@GC.1" to "GOLD", "US10Y" to "TNX", "KRW=" to "USDKRW"
+        "ANT" to "ANT", "@GC.1" to "GOLD", "US10Y" to "TNX", "KRW=" to "USDKRW",
+        ".IXIC" to "NASDAQ", ".SPX" to "SP500"
     )
 
     fun get(url: String, timeoutMs: Int = 10000): String {
@@ -330,5 +331,172 @@ object QuoteFetcher {
         val high = parseNum(o.opt("high"))?.takeIf { it > 0.0 }
         val low = parseNum(o.opt("low"))?.takeIf { it > 0.0 }
         return Quote(close, prev, change, high, low, "TradingView", System.currentTimeMillis() / 1000L, true)
+    }
+
+    /* ====================== v1.4 스파크라인 (Yahoo 일중 5분봉) ====================== */
+
+    data class SparkSpec(val key: String, val symbol: String)
+
+    /** 오른쪽 시장 패널에 선 차트를 그릴 지수·종목 6개 (삼성전자·앤트로픽만 개별 종목) */
+    val SPARKS: List<SparkSpec> = listOf(
+        SparkSpec("KOSPI", "^KS11"),
+        SparkSpec("NASDAQ", "^IXIC"),
+        SparkSpec("SP500", "^GSPC"),
+        SparkSpec("VIX", "^VIX"),
+        SparkSpec("SAMSUNG", "005930.KS"),
+        SparkSpec("ANT", "ANT")
+    )
+
+    /** 스파크라인 포인트 상한 (JSON 저장·전송 크기 절약) */
+    const val SPARK_MAX_POINTS = 64
+
+    fun fetchSpark(symbol: String): SparkSeries? {
+        val enc = URLEncoder.encode(symbol, "UTF-8")
+        val url = "https://query1.finance.yahoo.com/v8/finance/chart/$enc?range=1d&interval=5m"
+        val body = get(url, 9000)
+        return parseSparkFromYahoo(body, System.currentTimeMillis())
+    }
+
+    /** Yahoo chart(1d/5m) 응답 → 일중 종가 목록 + 전일종가(기준선). 2점 미만이면 null */
+    fun parseSparkFromYahoo(body: String, nowMs: Long): SparkSeries? {
+        val trimmed = body.trimStart()
+        val json = if (trimmed.startsWith("{")) trimmed else {
+            val i = body.indexOf("{\"chart\"")
+            if (i < 0) return null
+            body.substring(i)
+        }
+        val root = try {
+            JSONObject(json)
+        } catch (_: Exception) {
+            return null
+        }
+        val result = root.optJSONObject("chart")?.optJSONArray("result")?.optJSONObject(0) ?: return null
+        val meta = result.optJSONObject("meta")
+        val prev = parseNum(meta?.opt("chartPreviousClose")) ?: parseNum(meta?.opt("previousClose"))
+        val closes = result.optJSONObject("indicators")?.optJSONArray("quote")
+            ?.optJSONObject(0)?.optJSONArray("close") ?: return null
+        val list = ArrayList<Double>(closes.length())
+        for (i in 0 until closes.length()) {
+            val v = parseNum(closes.opt(i)) ?: continue
+            if (v > 0.0) list.add(v)
+        }
+        if (list.size < 2) return null
+        return SparkSeries(downsample(list, SPARK_MAX_POINTS), prev ?: Double.NaN, nowMs)
+    }
+
+    /** 선 차트용으로 균등 샘플링 (첫·마지막 점 유지) */
+    fun downsample(points: List<Double>, maxPoints: Int): List<Double> {
+        if (points.size <= maxPoints || maxPoints < 2) return ArrayList(points)
+        val out = ArrayList<Double>(maxPoints)
+        for (i in 0 until maxPoints) {
+            val idx = Math.round(i * (points.size - 1).toDouble() / (maxPoints - 1).toDouble()).toInt()
+                .coerceIn(0, points.size - 1)
+            out.add(points[idx])
+        }
+        return out
+    }
+
+    /* ====================== v1.4 날씨 (Open-Meteo · 천안 고정 좌표) ====================== */
+
+    /** 천안 성정동 좌표 (기기 위치 권한 없이 고정값 사용 — 주소·위치 정보 수집 없음) */
+    const val CHEONAN_LAT = 36.815
+    const val CHEONAN_LON = 127.114
+
+    fun fetchWeather(): WeatherInfo? {
+        val url = "https://api.open-meteo.com/v1/forecast?latitude=$CHEONAN_LAT&longitude=$CHEONAN_LON" +
+            "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min" +
+            "&timezone=Asia%2FSeoul&forecast_days=1"
+        val body = get(url, 9000)
+        var pm10 = -1
+        var pm25 = -1
+        try {
+            val aq = get(
+                "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$CHEONAN_LAT&longitude=$CHEONAN_LON" +
+                    "&current=pm10,pm2_5&timezone=Asia%2FSeoul",
+                7000
+            )
+            val cur = JSONObject(aq).optJSONObject("current")
+            pm10 = parseNum(cur?.opt("pm10"))?.let { Math.round(it).toInt() } ?: -1
+            pm25 = parseNum(cur?.opt("pm2_5"))?.let { Math.round(it).toInt() } ?: -1
+        } catch (_: Exception) {
+        }
+        return parseWeather(body, pm10, pm25, System.currentTimeMillis())
+    }
+
+    fun parseWeather(body: String, pm10: Int, pm25: Int, nowMs: Long): WeatherInfo? {
+        val root = try {
+            JSONObject(body)
+        } catch (_: Exception) {
+            return null
+        }
+        val cur = root.optJSONObject("current") ?: return null
+        val temp = parseNum(cur.opt("temperature_2m")) ?: return null
+        val code = parseNum(cur.opt("weather_code"))?.toInt() ?: -1
+        val daily = root.optJSONObject("daily")
+        val tmax = parseNum(daily?.optJSONArray("temperature_2m_max")?.opt(0)) ?: Double.NaN
+        val tmin = parseNum(daily?.optJSONArray("temperature_2m_min")?.opt(0)) ?: Double.NaN
+        return WeatherInfo(temp, code, tmax, tmin, pm10, pm25, nowMs)
+    }
+
+    /* ====================== v1.4 뉴스 헤드라인 (연합뉴스 RSS) ====================== */
+
+    const val NEWS_URL = "https://www.yna.co.kr/rss/economy.xml"
+    const val NEWS_FALLBACK_URL = "https://www.yna.co.kr/rss/news.xml"
+
+    /** 연합뉴스 경제 최신기사 헤드라인 (실패·부족 시 전체 최신기사로 폴백) */
+    fun fetchNews(limit: Int = 8): List<NewsItem> {
+        val out = ArrayList<NewsItem>()
+        try {
+            out.addAll(parseRss(get(NEWS_URL, 9000), limit))
+        } catch (_: Exception) {
+        }
+        if (out.size < 3) {
+            try {
+                val extra = parseRss(get(NEWS_FALLBACK_URL, 9000), limit)
+                for (n in extra) {
+                    if (out.size >= limit) break
+                    if (out.none { it.title == n.title }) out.add(n)
+                }
+            } catch (_: Exception) {
+            }
+        }
+        return out
+    }
+
+    /** RSS 2.0 XML → 제목·링크·게시시각 목록 (CDATA·엔티티 해석) */
+    fun parseRss(xml: String, limit: Int): List<NewsItem> {
+        val out = ArrayList<NewsItem>()
+        if (xml.isBlank()) return out
+        val itemRe = Regex("<item[^>]*>(.*?)</item>", RegexOption.DOT_MATCHES_ALL)
+        val titleRe = Regex("<title[^>]*>(.*?)</title>", RegexOption.DOT_MATCHES_ALL)
+        val linkRe = Regex("<link[^>]*>(.*?)</link>", RegexOption.DOT_MATCHES_ALL)
+        val dateRe = Regex("<pubDate[^>]*>(.*?)</pubDate>", RegexOption.DOT_MATCHES_ALL)
+        for (m in itemRe.findAll(xml)) {
+            val block = m.groupValues[1]
+            val title = titleRe.find(block)?.groupValues?.get(1)?.let { cleanXmlText(it) } ?: continue
+            val link = linkRe.find(block)?.groupValues?.get(1)?.let { cleanXmlText(it) } ?: continue
+            if (title.isBlank() || !link.startsWith("http")) continue
+            val pub = dateRe.find(block)?.groupValues?.get(1)?.let { cleanXmlText(it) }?.let { parseRfc1123(it) } ?: 0L
+            out.add(NewsItem(title, link, pub))
+            if (out.size >= limit) break
+        }
+        return out
+    }
+
+    fun cleanXmlText(s: String): String {
+        var t = s.trim()
+        if (t.startsWith("<![CDATA[") && t.endsWith("]]>")) t = t.substring(9, t.length - 3)
+        t = t.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+            .replace("&#39;", "'").replace("&apos;", "'").replace("&amp;", "&")
+        return t.replace(Regex("\\s+"), " ").trim()
+    }
+
+    fun parseRfc1123(s: String): Long {
+        return try {
+            val fmt = java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.US)
+            fmt.parse(s.trim())?.time ?: 0L
+        } catch (_: Exception) {
+            0L
+        }
     }
 }

@@ -275,9 +275,9 @@ object WidgetRenderer {
         val q = gv.quote
         val m = gv.model
         if (q == null || m == null) {
-            val nameP = textPaint(if (cc.colored) Color.WHITE else 0xFFdbe7ff.toInt(), 12f * u, true, false)
+            val nameP = textPaint(Color.WHITE, 12f * u, true, false)
             c.drawText(fitText(gv.name, nameP, w - 2f * padX), x + padX, baselineFor(r1Cy, nameP), nameP)
-            val waitP = textPaint(if (cc.colored) Color.WHITE else 0xFF7f93b8.toInt(), 10f * u, true, false)
+            val waitP = textPaint(if (cc.colored) Color.WHITE else 0xFFDCE8FF.toInt(), 10f * u, true, false)
             c.drawText("불러오는 중…", x + padX, baselineFor(r2Cy, waitP), waitP)
             val trackP = fillPaint(if (cc.colored) Color.argb(82, 0, 0, 0) else Color.argb(31, 255, 255, 255))
             val bl = x + padX
@@ -296,7 +296,7 @@ object WidgetRenderer {
         var nameRight = innerRight - badgeW - 4f * u
 
         if (gv.tag.isNotEmpty()) {
-            val tagP = textPaint(if (cc.colored) Color.WHITE else 0xFF8fb4e6.toInt(), 8f * u, true, false)
+            val tagP = textPaint(if (cc.colored) Color.WHITE else 0xFFDCEBFF.toInt(), 8f * u, true, false)
             val tagW = tagP.measureText(gv.tag) + 4f * u
             val tagH = 11f * u
             val tagLeft = nameRight - tagW
@@ -331,19 +331,19 @@ object WidgetRenderer {
             nameRight = extLeft - 3f * u
         }
 
-        val nameP = textPaint(if (cc.colored) Color.WHITE else 0xFFdbe7ff.toInt(), 12f * u, true, false)
+        val nameP = textPaint(Color.WHITE, 12f * u, true, false)
         val nameMax = max(0f, nameRight - (x + padX))
         c.drawText(fitText(gv.name, nameP, nameMax), x + padX, baselineFor(r1Cy, nameP), nameP)
 
         // 행 2: 현재가 + 등락률
-        val priceP = textPaint(if (cc.colored) Color.WHITE else 0xFFe6eeff.toInt(), 11f * u, true, true)
+        val priceP = textPaint(Color.WHITE, 11f * u, true, true)
         c.drawText(GaugeMath.fmtPrice(q.price, gv.unit, gv.key), x + padX, baselineFor(r2Cy, priceP), priceP)
 
         val chg = GaugeMath.chg(q.pct, withSpace = true)
         val chgColor = when (chg.cls) {
             "up" -> if (cc.colored) 0xFFfef08a.toInt() else 0xFFff5b5b.toInt()
             "down" -> if (cc.colored) 0xFFe0f2fe.toInt() else 0xFF4f8cff.toInt()
-            else -> if (cc.colored) Color.WHITE else 0xFF8fa3c8.toInt()
+            else -> if (cc.colored) Color.WHITE else 0xFFE6EEFF.toInt()
         }
         val chgP = textPaint(chgColor, 9.5f * u, true, true, Paint.Align.RIGHT)
         c.drawText(chg.text, innerRight, baselineFor(r2Cy, chgP), chgP)
@@ -389,23 +389,23 @@ object WidgetRenderer {
         val innerRight = x + w - padX
 
         // 상단: 이름 + 5단 상태(이모지+라벨: 과방심·정상·경계초입·고경계·공포극단)
-        val stateP = textPaint(if (lit) Color.WHITE else 0xFF8fa3c8.toInt(), 9f * u, true, false, Paint.Align.RIGHT)
+        val stateP = textPaint(if (lit) Color.WHITE else 0xFFDCE8FF.toInt(), 9f * u, true, false, Paint.Align.RIGHT)
         val stateMaxW = w * 0.62f
         val stateShown = fitText(sv.stateText, stateP, stateMaxW)
         c.drawText(stateShown, innerRight, baselineFor(r1Cy, stateP), stateP)
         val stW = stateP.measureText(stateShown)
-        val nameP = textPaint(if (lit) Color.WHITE else 0xFFa9bdde.toInt(), 10f * u, true, false)
+        val nameP = textPaint(if (lit) Color.WHITE else 0xFFE6EEFF.toInt(), 10f * u, true, false)
         val nameMax = max(0f, (innerRight - stW - 4f * u) - (x + padX))
         c.drawText(fitText(sv.label, nameP, nameMax), x + padX, baselineFor(r1Cy, nameP), nameP)
 
         // 중단: 원값(VIX 15.78 · VKOSPI 42.02 · BTC DVOL 60.23) + 등락률
-        val valP = textPaint(0xFFf6f9ff.toInt(), 15f * u, true, true)
+        val valP = textPaint(0xFFFFFFFF.toInt(), 15f * u, true, true)
         c.drawText(sv.valueText, x + padX, baselineFor(r2Cy, valP), valP)
         if (sv.chgText.isNotEmpty()) {
             val chgColor = when (sv.chgCls) {
                 "up" -> if (lit) 0xFFfef08a.toInt() else 0xFFff5b5b.toInt()
                 "down" -> if (lit) 0xFFe0f2fe.toInt() else 0xFF4f8cff.toInt()
-                else -> if (lit) Color.WHITE else 0xFF8fa3c8.toInt()
+                else -> if (lit) Color.WHITE else 0xFFE6EEFF.toInt()
             }
             val chgP = textPaint(chgColor, 8.5f * u, true, true, Paint.Align.RIGHT)
             c.drawText(sv.chgText, innerRight, baselineFor(r2Cy, chgP), chgP)
@@ -424,7 +424,7 @@ object WidgetRenderer {
         // 맨 아래 안내줄: VKOSPI "보정 16.4 · HV20 38.54", 그 외 "15/20/24/29 경계"
         if (sv.subText.isNotEmpty()) {
             val subP = textPaint(
-                if (lit) Color.argb(214, 255, 255, 255) else 0xFF7f93b8.toInt(),
+                if (lit) Color.argb(240, 255, 255, 255) else 0xFFDCE8FF.toInt(),
                 7f * u, false, true
             )
             c.drawText(fitText(sv.subText, subP, w - 2f * padX), x + padX, baselineFor(subCy, subP), subP)
@@ -574,19 +574,10 @@ object WidgetRenderer {
         val dotR = 3.2f * d
         val dotCx = pad + dotR
         c.drawCircle(dotCx, headCy, dotR, fillPaint(C_TICK_GREEN))
-        val titleP = textPaint(0xFFf2f7ff.toInt(), 12.5f * d, true, false)
+        val titleP = textPaint(0xFFFFFFFF.toInt(), 12.5f * d, true, false)
         c.drawText("Dicle 상황판", dotCx + dotR + 4f * d, baselineFor(headCy, titleP), titleP)
 
-        // 마지막 갱신 시각 (우상단 네이티브 [↻] 버튼 자리는 비워 둔다)
-        val refreshReserve = 36f * d
-        val stale = isStale(snapshot.savedAt)
-        val timeP = textPaint(if (stale) 0xFFff9d6b.toInt() else 0xFF93a9cf.toInt(), 10f * d, true, true, Paint.Align.RIGHT)
-        val timeText = if (snapshot.savedAt > 0L) {
-            formatUpdated(snapshot.savedAt) + (if (stale) " ⚠" else "")
-        } else {
-            "불러오는 중…"
-        }
-        c.drawText(timeText, w - pad - refreshReserve, baselineFor(headCy, timeP), timeP)
+        // v1.4: 헤더 시각은 네이티브 TextClock(widget_compact.xml 의 widget_clock)이 항상 표시한다.
 
         // 3대 신호등 1줄 (v1.1 슬림: 42dp)
         val sigTop = pad + headerH + 2f * d

@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- 위젯 외곽 배경: 업데이트 때 배경 투명도를 반영한 비트맵으로 교체된다 -->
+    <!-- v1.4 위젯 외곽 배경: 업데이트 때 배경 투명도를 반영한 비트맵으로 교체된다 -->
     <ImageView
         android:id="@+id/widget_bg"
         android:layout_width="match_parent"
@@ -18,11 +18,12 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="@dimen/widget_padding">
+        android:padding="5dp">
 
+        <!-- 헤더: 제목 터치=웹 상황판, 마지막 갱신 시각, 우상단 [↻] 즉시 새로고침 -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/widget_header_height"
+            android:layout_height="16dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -35,8 +36,8 @@
                 android:includeFontPadding="false"
                 android:singleLine="true"
                 android:text="@string/widget_title"
-                android:textColor="#f2f7ff"
-                android:textSize="12dp"
+                android:textColor="#FFFFFFFF"
+                android:textSize="11dp"
                 android:textStyle="bold"
                 tools:ignore="SpUsage" />
 
@@ -50,54 +51,176 @@
                 android:includeFontPadding="false"
                 android:singleLine="true"
                 android:text="@string/widget_updated_placeholder"
-                android:textColor="#93a9cf"
-                android:textSize="10dp"
+                android:textColor="#FFE6EEFF"
+                android:textSize="9dp"
                 tools:ignore="SpUsage" />
 
             <TextView
                 android:id="@+id/widget_refresh"
-                android:layout_width="28dp"
-                android:layout_height="18dp"
+                android:layout_width="26dp"
+                android:layout_height="15dp"
                 android:background="@drawable/bg_refresh_btn"
                 android:contentDescription="@string/widget_refresh_desc"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:singleLine="true"
                 android:text="@string/widget_refresh_symbol"
-                android:textColor="#dbe7ff"
-                android:textSize="13dp"
+                android:textColor="#FFFFFFFF"
+                android:textSize="11dp"
                 android:textStyle="bold"
                 tools:ignore="SpUsage" />
         </LinearLayout>
 
-        <ImageView
-            android:id="@+id/widget_signals"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/widget_signals_height"
-            android:layout_marginTop="2dp"
-            android:contentDescription="@string/widget_signals_desc"
-            android:scaleType="fitXY" />
-
-        <ListView
-            android:id="@+id/widget_list"
+        <!-- 본문: 왼쪽(날씨 + 대형 TextClock) / 오른쪽(지수·삼성전자·앤트로픽 스파크라인) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="2dp"
             android:layout_weight="1"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="0dp"
-            android:listSelector="@android:color/transparent"
-            android:overScrollMode="never"
-            android:scrollbars="none" />
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/widget_empty"
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.42"
+                android:background="@drawable/bg_panel_hi"
+                android:orientation="vertical"
+                android:padding="2dp">
+
+                <!-- 날씨 블록 (Canvas Bitmap: 아이콘·기온·최고/최저·미세먼지) -->
+                <ImageView
+                    android:id="@+id/widget_weather"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.30"
+                    android:contentDescription="@string/widget_weather_desc"
+                    android:scaleType="fitXY" />
+
+                <!-- 네이티브 TextClock: 시스템이 매분 갱신 → Doze·배터리 최적화와 무관하게 항상 작동 -->
+                <TextClock
+                    android:id="@+id/widget_clock"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.62"
+                    android:fontFamily="sans-serif-condensed"
+                    android:format12Hour="HH&#10;mm"
+                    android:format24Hour="HH&#10;mm"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="0.9"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="52dp"
+                    android:textStyle="bold"
+                    tools:ignore="SpUsage" />
+
+                <TextClock
+                    android:id="@+id/widget_date"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.08"
+                    android:format12Hour="M.d EEE"
+                    android:format24Hour="M.d EEE"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="11dp"
+                    android:textStyle="bold"
+                    tools:ignore="SpUsage" />
+            </LinearLayout>
+
+            <!-- 오른쪽 시장 패널 (Canvas Bitmap: 6줄 + 스파크라인) -->
+            <ImageView
+                android:id="@+id/widget_market"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_weight="0.58"
+                android:contentDescription="@string/widget_market_desc"
+                android:scaleType="fitXY" />
+        </LinearLayout>
+
+        <!-- 하단 뉴스: 제목만 크게 · 각 줄 클릭 시 원문 URL 브라우저로 열기 -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="@string/widget_empty_text"
-            android:textColor="#8ea3c7"
-            android:textSize="12sp" />
+            android:layout_marginTop="3dp"
+            android:layout_weight="0.44"
+            android:background="@drawable/bg_panel_hi"
+            android:orientation="vertical"
+            android:paddingStart="4dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/widget_news_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="@string/widget_news_title"
+                android:textColor="#FFFFFFFF"
+                android:textSize="10dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/widget_news_0"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="@string/widget_news_loading"
+                android:textColor="#FFFFFFFF"
+                android:textSize="12dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/widget_news_1"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="12dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/widget_news_2"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="12dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/widget_news_3"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="12dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

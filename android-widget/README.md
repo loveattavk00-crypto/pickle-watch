@@ -7,8 +7,18 @@
 
 | 위젯 | 크기 | 구성 |
 |---|---|---|
-| **Dicle 4×2 컴팩트** | 4×2 | 상단 1줄 3대 신호등(VIX · VKOSPI · BTC DVOL) + 위험/경계/목표 근접 우선 핵심 4종목 2×2 + 우상단 [↻] + 마지막 갱신 시각 |
-| **Dicle 4×4 전광판** | 4×4 | 상단 1줄 3대 신호등 + 전 종목 2열 전광판(2종목/행, 50dp 초슬림 → 23종목 12줄이 4×4 한 화면에 스크롤 없이 표시, 더 작게 줄인 경우만 스크롤) |
+| **Dicle 4×2 컴팩트** | 4×2 | 상단 1줄 3대 신호등(VIX · VKOSPI · BTC DVOL) + 우상단 실시간 `TextClock`(HH:mm) · [↻] + 위험/경계/목표 근접 우선 핵심 4종목 2×2 |
+| **Dicle 4×4 대시보드** | 4×4 | 왼쪽 = 날씨 블록 + 초대형 `TextClock`(시간/분 2줄 스택) + 날짜 · 오른쪽 = 코스피·나스닥·S&P500·VIX(+VKOSPI)·삼성전자·앤트로픽 6줄 스파크라인 · 하단 = 뉴스 헤드라인 4줄(탭하면 원문) |
+
+### v1.4 변경 — 대시보드 레이아웃 (TextClock · 날씨 · 스파크라인 · 3색 · 뉴스)
+- **항상 흘러가는 시계 (`TextClock`)**: v1.3까지는 시계가 없거나 비트맵 글자라 갱신 때만 바뀌었다. v1.4 4×4는 안드로이드 네이티브 **`TextClock`**(`HH\nmm` — 시간/분 2줄 스택)과 날짜 `TextClock`(`M.d EEE`)을 레이아웃에 직접 두어 시스템이 매분 갱신한다 → Doze·배터리 최적화와 무관하게 절대 멈추지 않는다. 4×2 컴팩트 헤더에도 `TextClock`(HH:mm)을 넣었다.
+- **초대형 · 고휘도 시계**: 왼쪽 패널의 날씨 블록 아래를 꽉 채우고, 글자 크기를 위젯 크기에서 자동 계산(4×4 기준 약 56dp, `sans-serif-condensed` Bold, 순백 `#FFFFFF`). 위젯을 키우면 시계도 함께 커진다(16~120dp).
+- **오른쪽 시장 패널 단순화 + 스파크라인**: 22종목 숫자 타일을 없애고 **코스피 · 나스닥 · S&P500 · VIX(보조: VKOSPI) · 삼성전자 · 앤트로픽** 6줄만 남겼다. 각 줄은 현재가·등락률 + Yahoo 일중 5분봉 종가를 `Canvas`로 그린 **굵은 이어지는 선 차트(스파크라인)** — 전일 종가 흰 점선 기준선·아래로 사라지는 그라디언트 채움·현재가 점 포함. (CNBC `.IXIC`·`.SPX` 추가)
+- **3색 직관 상태**: 좋음(안정) = **초록 `#22C55E`/`#4ADE80`** · 불장(강세/상승) = **빨강 `#EF4444`/`#FF5C5C`** · 나쁨(하락/위험) = **파랑 `#3B82F6`/`#60A5FA`**. 줄 배경 틴트·테두리·왼쪽 강조 바·차트선·등락률 글자에 연동된다. 지수·종목은 등락 방향(오르면 빨강·내리면 파랑·보합 초록), VIX 줄은 5단 구간(과방심=빨강 · 정상=초록 · 경계초입 이상=파랑)으로 정한다.
+- **하단 뉴스 헤드라인**: 연합뉴스 경제 RSS 최신 헤드라인 4줄을 **제목만 크게**(약 12.4dp Bold 순백) 표시. 줄마다 원문 기사 URL로 `PendingIntent`가 걸려 있어 **탭하면 기본 브라우저로 본문이 열린다** (제목 줄 "📰 주요 뉴스" 터치는 웹 상황판).
+- **전체 고휘도화**: 4×4 대시보드의 모든 글자는 순백 `#FFFFFF` 또는 고휘도 3색만 사용(회색 `#666/#888/#999` 제거). 4×2 컴팩트 글자색도 `#FFFFFF`/`#E6EEFF` 수준으로 올렸다.
+- **날씨 블록**(신규): Open-Meteo 공개 API로 천안 성정동 고정 좌표의 현재 기온·날씨 아이콘/라벨·오늘 최고/최저·미세먼지(PM10·PM2.5 등급)를 표시. **기기 위치 권한은 쓰지 않는다.**
+- `default_watchlist.json`(28종목) · `default_levels.json` 최신 동기화, `versionCode 5` · `versionName "1.4.0"`. 4×4 스크롤 ListView(`DicleFullWidgetService`)는 제거.
 
 ### v1.3 변경 — 원격 JSON 100% 제어 (APK 재설치 없이 종목·코인·신호등·테마 변경)
 - **중복 타일 원격 제외**: `levels.json` 의 `tile_exclude`(없으면 기본 `["VIX", "VKOSPI"]`)를 읽어 하단 종목 타일에서 동적으로 제외. 상단 `VIX` 신호등과 중복되던 `VIX 공포` 타일 제거.
@@ -59,7 +69,10 @@
 
 ## 데이터 (모두 공개 데이터)
 - `watchlist.json` · `levels.json` — GitHub `loveattavk00-crypto/pickle-watch` `main`
-- CNBC quote 웹서비스 — `.VIX`, `.KSVKOSPI`, `.KS11`, `.SOX`, 미국주식, 금, 원/달러, 미 10년물 (프리/애프터마켓 `ExtendedMktQuote` 포함)
+- CNBC quote 웹서비스 — `.VIX`, `.KSVKOSPI`, `.KS11`, `.SOX`, `.IXIC`(나스닥), `.SPX`(S&P500), 미국주식, 금, 원/달러, 미 10년물 (프리/애프터마켓 `ExtendedMktQuote` 포함)
+- Yahoo chart 공개 API — 스파크라인용 일중 5분봉(`^KS11`·`^IXIC`·`^GSPC`·`^VIX`·`005930.KS`·`ANT`)
+- Open-Meteo 공개 API — 천안(36.815, 127.114) 날씨·미세먼지 (기기 위치 권한 없음)
+- 연합뉴스 RSS — `yna.co.kr/rss/economy.xml` 경제 헤드라인 (실패 시 `news.xml` 폴백, 제목·링크만 보관)
 - Upbit 공개 API (실패 시 Bithumb 보조) — `watchlist.json` 의 `source == "upbit"` 종목을 동적으로 호출 (`KRW-BTC`, `KRW-AVAX`, `KRW-XRP` …)
 - Deribit 공개 API — `BTC DVOL`
 - Yahoo `^KS11` 일봉 — VKOSPI 보정용 HV20(20일 역사적 변동성)
@@ -111,27 +124,31 @@ android-widget/
    │  ├─ data/SnapshotStore.kt      (SharedPreferences 스냅샷 캐시)
    │  ├─ work/RefreshWorker.kt · RefreshScheduler.kt  (WorkManager 15분)
    │  └─ widget/
-   │     ├─ WidgetModels.kt         (GaugeView · SignalView · 컴팩트 4종목 선정)
-   │     ├─ WidgetRenderer.kt       (v5 디자인 Bitmap 렌더러)
-   │     ├─ WidgetUpdater.kt        (RemoteViews 조립 · PendingIntent)
+   │     ├─ WidgetModels.kt         (GaugeView · SignalView · 컴팩트 4종목 선정 · 시장 패널 6줄)
+   │     ├─ WidgetRenderer.kt       (4×2 컴팩트 Bitmap 렌더러 · 배경 패널)
+   │     ├─ DashboardRenderer.kt    (v1.4 4×4: 날씨 Bitmap · 스파크라인 시장 패널 · 3색 팔레트 · 레이아웃 계산)
+   │     ├─ WidgetUpdater.kt        (RemoteViews 조립 · TextClock 크기 · 뉴스 PendingIntent)
    │     ├─ WidgetProviders.kt      (4×2/4×4 AppWidgetProvider)
-   │     ├─ DicleFullWidgetService.kt (전광판 스크롤 2열 ListView)
    │     └─ WidgetActionReceiver.kt ([↻] 즉시 갱신)
    └─ res/ (layout · drawable · values · xml · mipmap)
 ```
 
-## 디자인 미리보기
+## 디자인 미리보기 (v1.4)
 
-실제 `WidgetRenderer`(Canvas Bitmap)로 렌더링한 미리보기 이미지입니다.
+실제 `DashboardRenderer`·`WidgetRenderer`(Canvas Bitmap)로 렌더링하고 레이아웃 비율(330dp×330dp, xxhdpi)대로 합성한 미리보기입니다. (시계 자리는 실제 기기에서는 `TextClock`이 그린다)
+
+| 4×4 대시보드 (실시간 데이터: 하락장) | 4×4 대시보드 (3색 혼합 장세 예시: 상승 빨강 · 정상 초록 · 하락 파랑) |
+|---|---|
+| ![4x4 대시보드](preview/full_4x4_v14_preview.png) | ![4x4 대시보드 3색](preview/full_4x4_v14_preview_mixed.png) |
+
+<details><summary>구버전 미리보기 (v1.1~v1.3 전광판)</summary>
 
 | 4×2 컴팩트 | 3대 신호등 | 전광판 카드 한 줄 |
 |---|---|---|
 | ![컴팩트](preview/compact_4x2_preview.png) | ![신호등](preview/signals_preview.png) | ![카드](preview/full_card_row_preview.png) |
 
-| 4×4 초슬림 22종목 1화면 (투명도 0%) | 투명도 40% 적용 | 투명도 전/후 비교 |
-|---|---|---|
-| ![4x4 슬림](preview/full_4x4_slim_preview.png) | ![투명도 40%](preview/transparency_40_preview.png) | ![전후 비교](preview/transparency_before_after.png) |
+</details>
 
 ## 개인정보
-- 수집·저장하는 개인정보 없음. 계좌·보유수량·이메일·전화번호·위치 접근 없음.
-- 인터넷 권한은 공개 시세 조회에만 사용합니다.
+- 수집·저장하는 개인정보 없음. 계좌·보유수량·이메일·전화번호·위치 접근 없음(위치 권한 미요청 — 날씨는 천안 고정 좌표).
+- 인터넷 권한은 공개 시세·차트·날씨·뉴스 헤드라인 조회에만 사용합니다.

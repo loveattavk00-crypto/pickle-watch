@@ -51,9 +51,13 @@ object RefreshEngine {
         // 2) 공개 시세 병렬 수집
         val fresh = Collections.synchronizedMap(HashMap<String, Quote>())
         val hv20Holder = AtomicReference<Double?>(null)
+        // v1.4 — 스파크라인 시계열 · 날씨 · 뉴스 헤드라인
+        val sparkFresh = Collections.synchronizedMap(HashMap<String, SparkSeries>())
+        val weatherHolder = AtomicReference<WeatherInfo?>(null)
+        val newsHolder = AtomicReference<List<NewsItem>>(emptyList())
         // 업비트 코인은 watchlist.json 의 source == "upbit" 종목을 동적으로 모아 호출한다 (KRW-BTC·KRW-AVAX·KRW-XRP …)
         val upbitItems = wl.filter { it.source.equals("upbit", ignoreCase = true) && it.symbol.isNotBlank() }
-        val pool = Executors.newFixedThreadPool(4)
+        val pool = Executors.newFixedThreadPool(6)
         try {
             val tasks = ArrayList<Callable<Unit>>()
             tasks.add(Callable {
@@ -86,6 +90,31 @@ object RefreshEngine {
                 } catch (_: Exception) {
                 }
             })
+            // v1.4 스파크라인 (지수 4 + 삼성전자·앤트로픽 2)
+            for (spec in QuoteFetcher.SPARKS) {
+                tasks.add(Callable {
+                    try {
+                        val s = QuoteFetcher.fetchSpark(spec.symbol)
+                        if (s != null) sparkFresh[spec.key] = s
+                    } catch (_: Exception) {
+                    }
+                })
+            }
+            // v1.4 날씨 (Open-Meteo) · 뉴스 헤드라인 (연합뉴스 RSS)
+            tasks.add(Callable {
+                try {
+                    val w = QuoteFetcher.fetchWeather()
+                    if (w != null) weatherHolder.set(w)
+                } catch (_: Exception) {
+                }
+            })
+            tasks.add(Callable {
+                try {
+                    val n = QuoteFetcher.fetchNews()
+                    if (n.isNotEmpty()) newsHolder.set(n)
+                } catch (_: Exception) {
+                }
+            })
             for (item in wl) {
                 val sym = QuoteFetcher.tvSymbol(item) ?: continue
                 tasks.add(Callable {
@@ -115,12 +144,18 @@ object RefreshEngine {
 
         val now = System.currentTimeMillis()
         val filesOk = watchlistJson != null || levelsJson != null
-        val anySuccess = fresh.isNotEmpty() || filesOk
+        val newWeather = weatherHolder.get()
+        val newNews = newsHolder.get()
+        val sparksOk = sparkFresh.isNotEmpty()
+        val anySuccess = fresh.isNotEmpty() || filesOk || sparksOk || newWeather != null || newNews.isNotEmpty()
         val msg = if (anySuccess) {
             val sb = StringBuilder()
             sb.append("시세 ${fresh.size}개 수신")
             if (watchlistJson != null) sb.append(" · 관심종목 갱신")
             if (levelsJson != null) sb.append(" · 기준선 갱신")
+            if (sparksOk) sb.append(" · 차트 ${sparkFresh.size}")
+            if (newWeather != null) sb.append(" · 날씨")
+            if (newNews.isNotEmpty()) sb.append(" · 뉴스 ${newNews.size}")
             sb.toString()
         } else {
             "수신 실패 — 마지막 정상 캐시 유지"
@@ -130,6 +165,18 @@ object RefreshEngine {
         if (watchlistJson != null) editor.putString(SnapshotStore.KEY_WATCHLIST, watchlistJson)
         if (levelsJson != null) editor.putString(SnapshotStore.KEY_LEVELS, levelsJson)
         if (fresh.isNotEmpty()) editor.putString(SnapshotStore.KEY_QUOTES, SnapshotStore.encodeQuotes(merged))
+        if (sparksOk) {
+            val mergedSparks = HashMap<String, SparkSeries>()
+            mergedSparks.putAll(SnapshotStore.loadSparks(p.getString(SnapshotStore.KEY_SPARKS, null)))
+            mergedSparks.putAll(sparkFresh)
+            editor.putString(SnapshotStore.KEY_SPARKS, SnapshotStore.encodeSparks(mergedSparks))
+        }
+        if (newWeather != null && newWeather.tempC.isFinite()) {
+            editor.putString(SnapshotStore.KEY_WEATHER, SnapshotStore.encodeWeather(newWeather))
+        }
+        if (newNews.isNotEmpty()) {
+            editor.putString(SnapshotStore.KEY_NEWS, SnapshotStore.encodeNews(newNews))
+        }
         val hv20 = hv20Holder.get()
         if (hv20 != null && hv20.isFinite() && hv20 > 0.0) {
             editor.putString(SnapshotStore.KEY_HV20, hv20.toString())

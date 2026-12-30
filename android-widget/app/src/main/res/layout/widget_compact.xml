@@ -24,6 +24,24 @@
         android:includeFontPadding="false"
         android:singleLine="true" />
 
+    <!-- v1.4 네이티브 TextClock: 항상 흘러가는 실제 시각 (우상단 [↻] 왼쪽) -->
+    <TextClock
+        android:id="@+id/widget_clock"
+        android:layout_width="wrap_content"
+        android:layout_height="18dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="3dp"
+        android:layout_marginEnd="40dp"
+        android:format12Hour="HH:mm"
+        android:format24Hour="HH:mm"
+        android:gravity="center_vertical"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:textColor="#FFFFFFFF"
+        android:textSize="13dp"
+        android:textStyle="bold"
+        tools:ignore="SpUsage" />
+
     <TextView
         android:id="@+id/widget_refresh"
         android:layout_width="30dp"

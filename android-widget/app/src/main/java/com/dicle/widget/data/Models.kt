@@ -263,5 +263,37 @@ data class Snapshot(
     val quotes: Map<String, Quote>,
     val savedAt: Long = 0L,
     /** Yahoo ^KS11 일봉으로 계산한 20일 역사적 변동성(연환산 %) — 실패/null 이면 signals.vkospi_hv20_fallback 사용 */
-    val hv20: Double? = null
+    val hv20: Double? = null,
+    /** v1.4 스파크라인: key(KOSPI·NASDAQ·SP500·VIX·SAMSUNG·ANT)별 일중 종가 시계열 */
+    val sparks: Map<String, SparkSeries> = emptyMap(),
+    /** v1.4 왼쪽 날씨 블록 (Open-Meteo · 천안 고정 좌표) */
+    val weather: WeatherInfo? = null,
+    /** v1.4 하단 뉴스 헤드라인 (연합뉴스 경제 RSS) — 제목·원문 URL만 */
+    val news: List<NewsItem> = emptyList()
+)
+
+/** v1.4 날씨 1건 — Open-Meteo 공개 API. 기기 위치 권한 없이 천안 성정동 좌표 고정 사용 */
+data class WeatherInfo(
+    val tempC: Double = Double.NaN,
+    val code: Int = -1,
+    val tmax: Double = Double.NaN,
+    val tmin: Double = Double.NaN,
+    val pm10: Int = -1,
+    val pm25: Int = -1,
+    val savedAt: Long = 0L
+)
+
+/** v1.4 뉴스 헤드라인 1건 (제목 + 원문 URL + 게시 시각) */
+data class NewsItem(
+    val title: String = "",
+    val link: String = "",
+    val pubDate: Long = 0L
+)
+
+/** v1.4 스파크라인용 일중 종가 시계열 (Yahoo chart range=1d&interval=5m) */
+data class SparkSeries(
+    val closes: List<Double> = emptyList(),
+    /** 전일 종가(기준선) — 값이 없으면 NaN */
+    val prevClose: Double = Double.NaN,
+    val savedAt: Long = 0L
 )
