@@ -1349,6 +1349,7 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
   var health = null;
   var avgPrices = {};
   var selKey = null;
+  var selExplicit = false;
   var AVG_KEY = 'dicle_avg_v1';
   var SEL_KEY = 'dicle_sel_v1';
 
@@ -1497,26 +1498,28 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     return m ? (parseInt(m[2], 10) + '/' + parseInt(m[3], 10)) : s;
   }
 
+  function inWatchlist(key) {
+    for (var i = 0; i < watchlist.length; i++) { if (watchlist[i].key === key) return true; }
+    return false;
+  }
   function ensureSel() {
-    var found = false;
-    if (selKey) {
-      for (var i = 0; i < watchlist.length; i++) { if (watchlist[i].key === selKey) { found = true; break; } }
-    }
-    if (found) return;
-    selKey = null;
+    /* 사용자가 직접 고른 종목(탭)은 그대로 유지 */
+    if (selExplicit && selKey && inWatchlist(selKey)) return;
     try {
       var s = localStorage.getItem(SEL_KEY);
-      if (s) { for (var j = 0; j < watchlist.length; j++) { if (watchlist[j].key === s) { selKey = s; return; } } }
+      if (s && inWatchlist(s) && healthFor(s)) { selKey = s; selExplicit = true; return; }
     } catch (e) {}
     /* 기본 선택: 대표 종목(삼성전자) → 일반 종목 → 데이터 있는 첫 종목 */
-    if (healthFor('SAMSUNG')) {
-      for (var m = 0; m < watchlist.length; m++) { if (watchlist[m].key === 'SAMSUNG') { selKey = 'SAMSUNG'; return; } }
+    /* health_gauge.json이 아직 안 왔으면 기본 선택을 미룬다(먼저 온 watchlist의 첫 종목으로 굳지 않게). */
+    if (health) {
+      if (healthFor('SAMSUNG') && inWatchlist('SAMSUNG')) { selKey = 'SAMSUNG'; return; }
+      for (var n = 0; n < watchlist.length; n++) {
+        var hn = healthFor(watchlist[n].key);
+        if (hn && hn.asset_class === 'stock' && hn.type !== 'technical') { selKey = watchlist[n].key; return; }
+      }
+      for (var k = 0; k < watchlist.length; k++) { if (healthFor(watchlist[k].key)) { selKey = watchlist[k].key; return; } }
     }
-    for (var n = 0; n < watchlist.length; n++) {
-      var hn = healthFor(watchlist[n].key);
-      if (hn && hn.asset_class === 'stock' && hn.type !== 'technical') { selKey = watchlist[n].key; return; }
-    }
-    for (var k = 0; k < watchlist.length; k++) { if (healthFor(watchlist[k].key)) { selKey = watchlist[k].key; return; } }
+    if (selKey && inWatchlist(selKey)) return;
     if (watchlist.length) selKey = watchlist[0].key;
   }
 
@@ -1573,6 +1576,7 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     for (var i = 0; i < watchlist.length; i++) { if (watchlist[i].key === key) { exists = true; break; } }
     if (!exists) return;
     selKey = key;
+    selExplicit = true;
     try { localStorage.setItem(SEL_KEY, key); } catch (e) {}
     renderAllGauges();
   }
