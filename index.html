@@ -1505,6 +1505,14 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
       var s = localStorage.getItem(SEL_KEY);
       if (s) { for (var j = 0; j < watchlist.length; j++) { if (watchlist[j].key === s) { selKey = s; return; } } }
     } catch (e) {}
+    /* 기본 선택: 대표 종목(삼성전자) → 일반 종목 → 데이터 있는 첫 종목 */
+    if (healthFor('SAMSUNG')) {
+      for (var m = 0; m < watchlist.length; m++) { if (watchlist[m].key === 'SAMSUNG') { selKey = 'SAMSUNG'; return; } }
+    }
+    for (var n = 0; n < watchlist.length; n++) {
+      var hn = healthFor(watchlist[n].key);
+      if (hn && hn.asset_class === 'stock' && hn.type !== 'technical') { selKey = watchlist[n].key; return; }
+    }
     for (var k = 0; k < watchlist.length; k++) { if (healthFor(watchlist[k].key)) { selKey = watchlist[k].key; return; } }
     if (watchlist.length) selKey = watchlist[0].key;
   }
