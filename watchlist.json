@@ -263,6 +263,17 @@
     "wave_note": "국내 건설 대형주 (KOSPI) · 3색 기준: 손절 11,100원 / 확정이익 12,300원 / 돌파선 12,550원"
   },
   {
+    "key": "APR",
+    "name": "에이피알 (278470)",
+    "source": "yahoo",
+    "symbol": "278470.KS",
+    "unit": "원",
+    "target": 320000.0,
+    "stop": 289000.0,
+    "wave_mode": "reversion",
+    "wave_note": "K-뷰티 고성장 순환매 관찰 (KOSPI) · 3색 기준: 지지 289,000원 / 목표 320,000원 / 돌파선 335,000원"
+  },
+  {
     "key": "UPBIT_BTC",
     "name": "비트코인 (업비트)",
     "source": "upbit",
