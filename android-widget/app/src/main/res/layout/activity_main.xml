@@ -233,6 +233,25 @@
                 android:text="@string/main_transparency_keep_hint"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
+
+            <CheckBox
+                android:id="@+id/checkKeepScreenOn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:buttonTint="@color/accent"
+                android:includeFontPadding="false"
+                android:text="@string/main_keep_screen_on"
+                android:textColor="#eaf1ff"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/main_keep_screen_hint"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -326,7 +345,7 @@
             android:gravity="center"
             android:minHeight="48dp"
             android:stateListAnimator="@null"
-            android:text="@string/main_btn_open_web"
+            android:text="@string/main_btn_open_dashboard"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="15sp"

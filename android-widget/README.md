@@ -10,6 +10,21 @@
 | **Dicle 4×2 컴팩트** | 4×2 | 상단 1줄 3대 신호등(VIX · VKOSPI · BTC DVOL) + 우상단 실시간 `TextClock`(HH:mm) · [↻] + 위험/경계/목표 근접 우선 핵심 4종목 2×2 |
 | **Dicle 4×4 대시보드** | 4×4 | 왼쪽 = 날씨 블록 + 초대형 `TextClock`(시간/분 2줄 스택) + 날짜 · 오른쪽 = 코스피·나스닥·S&P500·VIX(+VKOSPI)·삼성전자·앤트로픽 6줄 스파크라인 · 하단 = 뉴스 헤드라인 4줄(탭하면 원문) |
 
+## 앱 아이콘 = 전체화면 대시보드 (v1.5)
+
+앱 아이콘을 누르면 `https://loveattavk00-crypto.github.io/pickle-watch/` 가 **진짜 전체화면 몰입형(상태바·내비게이션 바 숨김) WebView 대시보드**로 열립니다. 위젯 2종은 v1.4 와 100% 동일합니다.
+
+### v1.5 변경 — 전체화면 앱 모드 + 위젯 설정 분리
+- **`MainActivity` → 전체화면 WebView 대시보드**: JavaScript · `domStorageEnabled`(페이지의 `localStorage` — `dicle_avg_v1` 평단, `dicle_theme` 테마 유지) · `databaseEnabled` · 캐시(LOAD_DEFAULT) 활성, 핀치 줌 허용(버튼 숨김), `viewport` 메타 적용(wide viewport). 같은 GitHub Pages 호스트는 WebView 안에서, 외부 링크는 기본 브라우저로 엽니다.
+- **진짜 전체화면 몰입**: `WindowCompat.setDecorFitsSystemWindows(false)` + `WindowInsetsControllerCompat.hide(systemBars())` · `BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE`(위에서 쓸어내리면 상태바·내비바가 잠시 나타났다 사라짐), 컷아웃 영역까지 꽉 채우는 테마(`AppTheme.Dashboard`).
+- **`FLAG_KEEP_SCREEN_ON` 기본 ON**: 베드사이드·책상 상시 표시용. 대시보드 우상단 **[🔆]** 버튼 또는 위젯 설정 화면의 `앱 화면 항상 켜짐` 체크박스로 끄고 켜며, 설정은 `dicle_dashboard` SharedPreferences 에 저장됩니다.
+- **우상단 작은 플로팅 필** (반투명 · 4.5초 뒤 자동으로 alpha 0.32 로 흐려짐, 터치하면 다시 선명):
+  `↻` 대시보드 새로고침(페이지 자체 `refreshAll()` 로 no-store 재수집, 실패 시 전체 reload) · `🌓` 다크/라이트 테마 전환(페이지의 테마 버튼을 대신 클릭, localStorage 유지) · `🔆/🔅` 화면 항상 켜짐 · `⚙` 위젯 설정(`SettingsActivity`).
+- **뒤로가기**: WebView 히스토리가 있으면 뒤로, 없으면 앱 종료.
+- **오프라인·오류 안내**: 메인 프레임 로드 실패(네트워크 오류·HTTP 4xx/5xx) 시 `📡 대시보드를 불러오지 못했습니다` + 사유 + **[다시 시도]** 버튼. 로딩 중에는 화면 맨 위 3dp 진행 막대.
+- **위젯 설정 화면 분리**: v1.4 의 설정 화면(터치 동작 · 배경/카드 투명도 · 위젯 추가 · 지금 새로고침 · 상태 표시)은 `SettingsActivity` 로 옮겨 대시보드 우상단 **[⚙]** 에서 엽니다. 설정 화면의 `전체화면 대시보드 열기` 버튼은 외부 브라우저 대신 앱 대시보드로 돌아갑니다. `앱 화면 항상 켜짐` 체크박스 추가.
+- 패키지명 `com.dicle.widget` · 디버그 서명 동일(덮어쓰기 설치 가능). `versionCode 6` · `versionName "1.5.0"`. **위젯 4×4 · 4×2 · RefreshEngine · 원격 JSON 은 변경 없음.**
+
 ### v1.4 변경 — 대시보드 레이아웃 (TextClock · 날씨 · 스파크라인 · 3색 · 뉴스)
 - **항상 흘러가는 시계 (`TextClock`)**: v1.3까지는 시계가 없거나 비트맵 글자라 갱신 때만 바뀌었다. v1.4 4×4는 안드로이드 네이티브 **`TextClock`**(`HH\nmm` — 시간/분 2줄 스택)과 날짜 `TextClock`(`M.d EEE`)을 레이아웃에 직접 두어 시스템이 매분 갱신한다 → Doze·배터리 최적화와 무관하게 절대 멈추지 않는다. 4×2 컴팩트 헤더에도 `TextClock`(HH:mm)을 넣었다.
 - **초대형 · 고휘도 시계**: 왼쪽 패널의 날씨 블록 아래를 꽉 채우고, 글자 크기를 위젯 크기에서 자동 계산(4×4 기준 약 56dp, `sans-serif-condensed` Bold, 순백 `#FFFFFF`). 위젯을 키우면 시계도 함께 커진다(16~120dp).
@@ -115,7 +130,10 @@ android-widget/
    ├─ AndroidManifest.xml
    ├─ assets/default_watchlist.json · default_levels.json   (첫 실행 오프라인 기본값)
    ├─ java/com/dicle/widget/
-   │  ├─ MainActivity.kt            (위젯 추가·새로고침·상태 표시)
+   │  ├─ MainActivity.kt            (v1.5 전체화면 몰입형 WebView 대시보드 · 플로팅 필 · 뒤로가기 · 오류 안내)
+   │  ├─ DashboardWeb.kt            (대시보드 URL · 호스트 판정 · 새로고침/테마 JS · 설정 키 — 순수 로직)
+   │  ├─ DashboardPrefs.kt          (화면 항상 켜짐 설정 저장)
+   │  ├─ SettingsActivity.kt        (구 MainActivity: 위젯 추가·새로고침·터치/투명도 설정·상태 표시)
    │  ├─ data/Models.kt
    │  ├─ data/GaugeMath.kt          (index.html 게이지·신호등 계산식 포팅)
    │  ├─ data/WidgetSettings.kt     (카드 터치 동작 · 배경/카드 투명도 설정 저장)

@@ -35,12 +35,33 @@
     <string name="main_btn_add_compact">4×2 컴팩트 위젯 추가</string>
     <string name="main_btn_add_full">4×4 대시보드 위젯 추가</string>
     <string name="main_btn_refresh">지금 새로고침</string>
-    <string name="main_btn_open_web">Dicle 상황판 웹 열기</string>
-    <string name="main_guide">• 홈 화면을 길게 눌러 [위젯]에서도 두 위젯을 찾을 수 있습니다.\n• 4×4 대시보드: 왼쪽 날씨 + 대형 실시간 시계(TextClock) · 오른쪽 코스피·나스닥·S&amp;P500·VIX·삼성전자·앤트로픽 스파크라인 · 하단 뉴스 헤드라인(누르면 원문 열기).\n• 위젯은 15분마다 자동으로 시세를 갱신하고, 우상단 [↻]를 누르면 즉시 갱신합니다.\n• 제목(Dicle 상황판)을 누르면 웹 상황판이 열립니다. 차트·시계 터치는 기본 ‘없음’이라 실수로 눌러도 앱이 열리지 않습니다.\n• 4×2 컴팩트는 3대 신호등 + 핵심 4종목 위젯입니다.\n• 배경·카드 투명도는 0~100%까지 조절되며 글자·차트는 항상 선명하게 유지됩니다.\n• 공개 시세·공개 날씨·공개 뉴스 헤드라인만 사용하며 계좌·위치 같은 개인정보는 수집하거나 저장하지 않습니다.</string>
+    <string name="main_btn_open_dashboard">전체화면 대시보드 열기</string>
+    <string name="main_keep_screen_on">앱 화면 항상 켜짐 (베드사이드·책상용)</string>
+    <string name="main_keep_screen_hint">앱 아이콘으로 여는 전체화면 대시보드에서 화면이 꺼지지 않습니다. 대시보드 우상단 [🔆] 버튼과 같은 설정입니다.</string>
+    <string name="main_guide">• 홈 화면을 길게 눌러 [위젯]에서도 두 위젯을 찾을 수 있습니다.\n• 4×4 대시보드: 왼쪽 날씨 + 대형 실시간 시계(TextClock) · 오른쪽 코스피·나스닥·S&amp;P500·VIX·삼성전자·앤트로픽 스파크라인 · 하단 뉴스 헤드라인(누르면 원문 열기).\n• 위젯은 15분마다 자동으로 시세를 갱신하고, 우상단 [↻]를 누르면 즉시 갱신합니다.\n• 제목(Dicle 상황판)을 누르면 웹 상황판이 열립니다. 차트·시계 터치는 기본 ‘없음’이라 실수로 눌러도 앱이 열리지 않습니다.\n• 4×2 컴팩트는 3대 신호등 + 핵심 4종목 위젯입니다.\n• 배경·카드 투명도는 0~100%까지 조절되며 글자·차트는 항상 선명하게 유지됩니다.\n• 공개 시세·공개 날씨·공개 뉴스 헤드라인만 사용하며 계좌·위치 같은 개인정보는 수집하거나 저장하지 않습니다.\n• 앱 아이콘을 누르면 Dicle 상황판이 전체화면 몰입형 대시보드(상태바 숨김)로 열리고, 우상단 [⚙] 로 이 설정 화면을 엽니다.</string>
     <string name="toast_refresh_started">새로고침 시작…</string>
     <string name="toast_refresh_running">갱신 중…</string>
     <string name="toast_pin_unavailable">홈 화면을 길게 눌러 [위젯]에서 DicleWidget을 선택하세요.</string>
     <string name="toast_pin_requested">위젯 배치 창을 열었습니다.</string>
     <string name="toast_pin_failed">위젯 배치 창을 열지 못했습니다. 홈 화면 위젯 목록에서 추가하세요.</string>
     <string name="status_loading">불러오는 중…</string>
+
+    <!-- v1.5 전체화면 대시보드 -->
+    <string name="settings_title">DicleWidget 위젯 설정</string>
+    <string name="dashboard_symbol_refresh">↻</string>
+    <string name="dashboard_symbol_theme">🌓</string>
+    <string name="dashboard_symbol_keep_on">🔆</string>
+    <string name="dashboard_symbol_keep_off">🔅</string>
+    <string name="dashboard_symbol_settings">⚙️</string>
+    <string name="dashboard_refresh">대시보드 새로고침</string>
+    <string name="dashboard_theme">테마 전환 (다크/라이트)</string>
+    <string name="dashboard_keep_screen">화면 항상 켜짐</string>
+    <string name="dashboard_settings">위젯 설정 열기</string>
+    <string name="dashboard_error_icon">📡</string>
+    <string name="dashboard_error_title">대시보드를 불러오지 못했습니다</string>
+    <string name="dashboard_error_detail">인터넷 연결을 확인한 뒤 다시 시도해 주세요.</string>
+    <string name="dashboard_retry">다시 시도</string>
+    <string name="dashboard_no_browser">열 수 있는 브라우저가 없습니다.</string>
+    <string name="dashboard_keep_screen_on_toast">화면 항상 켜짐</string>
+    <string name="dashboard_keep_screen_off_toast">화면 자동 꺼짐 (시스템 설정 따름)</string>
 </resources>

@@ -9,4 +9,28 @@
         <item name="android:navigationBarColor">@color/bg_app</item>
         <item name="android:colorAccent">@color/accent</item>
     </style>
+
+    <!-- v1.5 전체화면 대시보드(MainActivity) 테마: 상태바·내비게이션 바 투명, 컷아웃 영역까지 꽉 채움 -->
+    <style name="AppTheme.Dashboard">
+        <item name="android:windowBackground">@color/dash_bg</item>
+        <item name="android:colorBackground">@color/dash_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- 우상단 플로팅 필의 작은 아이콘 버튼 (30dp) -->
+    <style name="DashboardPillButton">
+        <item name="android:layout_width">30dp</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:background">@drawable/bg_pill_btn</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">#eaf1ff</item>
+        <item name="android:textSize">13sp</item>
+    </style>
 </resources>

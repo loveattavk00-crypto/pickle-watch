@@ -12,8 +12,8 @@ android {
         applicationId = "com.dicle.widget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.5.0"
     }
 
     buildTypes {
@@ -42,5 +42,6 @@ android {
 
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("androidx.core:core:1.9.0") // WindowCompat / WindowInsetsControllerCompat (v1.5 전체화면 몰입)
     testImplementation("junit:junit:4.13.2")
 }

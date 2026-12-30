@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DicleWidget v1.5 전체화면 앱 모드: Dicle 상황판 웹 대시보드를 꽉 채우는 WebView -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dashboardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/dash_bg">
+
+    <WebView
+        android:id="@+id/dashboardWebView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/dash_bg" />
+
+    <!-- 로딩 진행 막대 (화면 맨 위 얇은 선) -->
+    <ProgressBar
+        android:id="@+id/dashboardProgress"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_gravity="top"
+        android:indeterminate="false"
+        android:max="100"
+        android:progress="0"
+        android:progressTint="@color/accent"
+        android:visibility="gone" />
+
+    <!-- 오프라인 · 오류 안내 (재시도 버튼) -->
+    <LinearLayout
+        android:id="@+id/dashboardError"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/dash_bg"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:text="@string/dashboard_error_icon"
+            android:textSize="44sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="@string/dashboard_error_title"
+            android:textColor="#f2f7ff"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/dashboardErrorDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/dashboard_error_detail"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnDashboardRetry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_button_primary"
+            android:gravity="center"
+            android:minWidth="160dp"
+            android:minHeight="48dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:stateListAnimator="@null"
+            android:text="@string/dashboard_retry"
+            android:textAllCaps="false"
+            android:textColor="#ffffff"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 우상단 작은 반투명 플로팅 필 (4.5초 뒤 자동으로 흐려짐) -->
+    <LinearLayout
+        android:id="@+id/dashboardPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/bg_pill"
+        android:orientation="horizontal"
+        android:padding="2dp">
+
+        <TextView
+            android:id="@+id/pillRefresh"
+            style="@style/DashboardPillButton"
+            android:contentDescription="@string/dashboard_refresh"
+            android:text="@string/dashboard_symbol_refresh" />
+
+        <TextView
+            android:id="@+id/pillTheme"
+            style="@style/DashboardPillButton"
+            android:contentDescription="@string/dashboard_theme"
+            android:text="@string/dashboard_symbol_theme" />
+
+        <TextView
+            android:id="@+id/pillKeepScreen"
+            style="@style/DashboardPillButton"
+            android:contentDescription="@string/dashboard_keep_screen"
+            android:text="@string/dashboard_symbol_keep_on" />
+
+        <TextView
+            android:id="@+id/pillSettings"
+            style="@style/DashboardPillButton"
+            android:contentDescription="@string/dashboard_settings"
+            android:text="@string/dashboard_symbol_settings" />
+    </LinearLayout>
+</FrameLayout>

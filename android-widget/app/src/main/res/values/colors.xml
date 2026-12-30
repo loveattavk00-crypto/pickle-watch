@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bg_app">#070c17</color>
+    <color name="dash_bg">#050913</color>
     <color name="text_primary">#eaf1ff</color>
     <color name="text_muted">#8ea3c7</color>
     <color name="accent">#38bdf8</color>

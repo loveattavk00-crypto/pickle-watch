@@ -1,305 +1,355 @@
 package com.dicle.widget
 
+import android.annotation.SuppressLint
 import android.app.Activity
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Button
-import android.widget.ImageView
-import android.widget.RadioGroup
-import android.widget.SeekBar
+import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import com.dicle.widget.data.GaugeMath
-import com.dicle.widget.data.SnapshotStore
-import com.dicle.widget.data.WidgetSettings
-import com.dicle.widget.widget.DicleCompactWidgetProvider
-import com.dicle.widget.widget.DicleFullWidgetProvider
-import com.dicle.widget.widget.WidgetModels
-import com.dicle.widget.widget.WidgetRenderer
-import com.dicle.widget.widget.WidgetUpdater
-import com.dicle.widget.work.RefreshScheduler
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
+/**
+ * DicleWidget v1.5 — 앱 아이콘으로 여는 전체화면 몰입형 Dicle 상황판 대시보드.
+ *
+ * - `https://loveattavk00-crypto.github.io/pickle-watch/` 를 WebView 로 꽉 채워 연다.
+ *   (JavaScript · DOM storage(localStorage dicle_avg_v1·dicle_theme) · database · cache 활성)
+ * - 상태바·내비게이션 바를 숨기는 진짜 전체화면(immersive) + 스와이프 시 일시 표시.
+ * - FLAG_KEEP_SCREEN_ON 기본 ON (베드사이드·책상 상시 표시용).
+ * - 우상단 작은 반투명 필: [↻ 새로고침] [🌓 테마] [🔆 화면 항상 켜짐] [⚙ 위젯 설정] — 4.5초 뒤 자동으로 흐려진다.
+ * - 뒤로가기: WebView 히스토리가 있으면 뒤로, 없으면 종료.
+ * - 오프라인·오류 시 재시도 버튼이 있는 안내 화면.
+ *
+ * 위젯(4×4 대시보드 · 4×2 컴팩트)은 이 Activity 와 무관하게 그대로 동작한다.
+ */
 class MainActivity : Activity() {
 
-    private lateinit var statusText: TextView
-    private lateinit var detailText: TextView
-    private lateinit var previewImage: ImageView
-    private lateinit var previewSummary: TextView
-    private lateinit var radioTouchGroup: RadioGroup
-    private lateinit var seekBgTransparency: SeekBar
-    private lateinit var seekCardTransparency: SeekBar
-    private lateinit var bgTransparencyValue: TextView
-    private lateinit var cardTransparencyValue: TextView
-
-    private var settingsState = WidgetSettings.State()
-    private var updatingUi = false
-    private var widgetUpdatePending = false
+    private lateinit var webView: WebView
+    private lateinit var progressBar: ProgressBar
+    private lateinit var errorOverlay: View
+    private lateinit var errorDetail: TextView
+    private lateinit var actionPill: LinearLayout
+    private lateinit var btnRefresh: TextView
+    private lateinit var btnTheme: TextView
+    private lateinit var btnKeepScreen: TextView
+    private lateinit var btnSettings: TextView
 
     private val handler = Handler(Looper.getMainLooper())
-    private val ticker = object : Runnable {
-        override fun run() {
-            updateStatus()
-            handler.postDelayed(this, 1000L)
-        }
-    }
-    private val widgetUpdateRunnable = Runnable {
-        widgetUpdatePending = false
-        try {
-            WidgetUpdater.updateAll(this)
-        } catch (_: Exception) {
-        }
-    }
+    private var keepScreenOn = true
+    private var pageLoaded = false
+    private var mainFrameFailed = false
 
+    private val dimRunnable = Runnable { actionPill.alpha = PILL_ALPHA_DIM }
+
+    @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        statusText = findViewById(R.id.statusText)
-        detailText = findViewById(R.id.detailText)
-        previewImage = findViewById(R.id.previewImage)
-        previewSummary = findViewById(R.id.previewSummary)
-        radioTouchGroup = findViewById(R.id.radioTouchGroup)
-        seekBgTransparency = findViewById(R.id.seekBgTransparency)
-        seekCardTransparency = findViewById(R.id.seekCardTransparency)
-        bgTransparencyValue = findViewById(R.id.bgTransparencyValue)
-        cardTransparencyValue = findViewById(R.id.cardTransparencyValue)
+        setContentView(R.layout.activity_dashboard)
 
-        setupSettingsUi()
+        webView = findViewById(R.id.dashboardWebView)
+        progressBar = findViewById(R.id.dashboardProgress)
+        errorOverlay = findViewById(R.id.dashboardError)
+        errorDetail = findViewById(R.id.dashboardErrorDetail)
+        actionPill = findViewById(R.id.dashboardPill)
+        btnRefresh = findViewById(R.id.pillRefresh)
+        btnTheme = findViewById(R.id.pillTheme)
+        btnKeepScreen = findViewById(R.id.pillKeepScreen)
+        btnSettings = findViewById(R.id.pillSettings)
 
-        findViewById<Button>(R.id.btnAddCompact).setOnClickListener {
-            requestPin(DicleCompactWidgetProvider::class.java)
-        }
-        findViewById<Button>(R.id.btnAddFull).setOnClickListener {
-            requestPin(DicleFullWidgetProvider::class.java)
-        }
-        findViewById<Button>(R.id.btnRefreshNow).setOnClickListener {
-            RefreshScheduler.schedulePeriodic(this)
-            RefreshScheduler.triggerNow(this)
-            Toast.makeText(this, R.string.toast_refresh_started, Toast.LENGTH_SHORT).show()
-        }
-        findViewById<Button>(R.id.btnOpenWeb).setOnClickListener {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WidgetUpdater.WEB_URL)))
-            } catch (_: Exception) {
+        findViewById<Button>(R.id.btnDashboardRetry).setOnClickListener { loadDashboard() }
+
+        keepScreenOn = DashboardPrefs.isKeepScreenOn(this)
+        applyKeepScreenFlag()
+        updateKeepScreenButton()
+
+        setupWebView()
+        setupPill()
+
+        if (savedInstanceState != null) {
+            // 프로세스 재생성 시 WebView 상태 복원 (회전은 configChanges 로 재생성 없이 처리)
+            mainFrameFailed = savedInstanceState.getBoolean(KEY_MAIN_FRAME_FAILED, false)
+            val restored = webView.restoreState(savedInstanceState)
+            if (restored != null) {
+                pageLoaded = !mainFrameFailed
+                if (mainFrameFailed) showError(savedInstanceState.getString(KEY_ERROR_DETAIL))
+            } else {
+                loadDashboard()
             }
-        }
-
-        previewImage.post { renderPreview() }
-        RefreshScheduler.schedulePeriodic(this)
-        val snap = SnapshotStore.loadSnapshot(this)
-        if (snap.savedAt <= 0L || System.currentTimeMillis() - snap.savedAt > 15L * 60_000L) {
-            RefreshScheduler.triggerNow(this)
+        } else {
+            loadDashboard()
         }
     }
 
-    /* ====================== 터치 · 투명도 설정 UI ====================== */
+    /* ====================== WebView 본체 ====================== */
 
-    private fun setupSettingsUi() {
-        settingsState = WidgetSettings.load(this)
+    @SuppressLint("SetJavaScriptEnabled")
+    @Suppress("DEPRECATION")
+    private fun setupWebView() {
+        webView.setBackgroundColor(Color.parseColor("#050913"))
+        val s = webView.settings
+        s.javaScriptEnabled = true
+        s.domStorageEnabled = true      // localStorage: dicle_avg_v1(평단) · dicle_theme 유지
+        s.databaseEnabled = true
+        s.cacheMode = WebSettings.LOAD_DEFAULT
+        s.useWideViewPort = true
+        s.loadWithOverviewMode = true
+        s.setSupportZoom(true)
+        s.builtInZoomControls = true
+        s.displayZoomControls = false   // 핀치 줌만 허용(확대/축소 버튼 숨김) — 눈이 침침할 때 확대용
+        s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        s.textZoom = 100
+        s.allowFileAccess = false
+        s.allowContentAccess = false
+        s.javaScriptCanOpenWindowsAutomatically = false
+        s.mediaPlaybackRequiresUserGesture = true
+        s.userAgentString = s.userAgentString + " DicleWidget/" + DashboardWeb.APP_VERSION_NAME
 
-        updatingUi = true
-        val checkedId = when (settingsState.cardTouchAction) {
-            WidgetSettings.TOUCH_REFRESH -> R.id.radioTouchRefresh
-            WidgetSettings.TOUCH_WEB -> R.id.radioTouchWeb
-            else -> R.id.radioTouchNone
-        }
-        radioTouchGroup.check(checkedId)
-        seekBgTransparency.max = 100 / WidgetSettings.STEP
-        seekCardTransparency.max = 100 / WidgetSettings.STEP
-        seekBgTransparency.progress = settingsState.bgTransparency / WidgetSettings.STEP
-        seekCardTransparency.progress = settingsState.cardTransparency / WidgetSettings.STEP
-        updatingUi = false
-
-        radioTouchGroup.setOnCheckedChangeListener { _, id ->
-            if (updatingUi) return@setOnCheckedChangeListener
-            val action = when (id) {
-                R.id.radioTouchRefresh -> WidgetSettings.TOUCH_REFRESH
-                R.id.radioTouchWeb -> WidgetSettings.TOUCH_WEB
-                else -> WidgetSettings.TOUCH_NONE
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val uri = request.url ?: return false
+                if (DashboardWeb.isDashboardHost(uri.host)) return false
+                openExternally(uri)
+                return true
             }
-            if (action != settingsState.cardTouchAction) {
-                settingsState = settingsState.copy(cardTouchAction = action)
-                persistSettings()
-                updateSettingLabels()
-                // 터치 설정은 저장 후 즉시 위젯에 반영
-                handler.removeCallbacks(widgetUpdateRunnable)
-                widgetUpdatePending = false
-                WidgetUpdater.updateAll(this)
+
+            override fun onPageFinished(view: WebView, url: String) {
+                if (mainFrameFailed) return
+                pageLoaded = true
+                hideError()
+                progressBar.visibility = View.GONE
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError?) {
+                if (!request.isForMainFrame) return
+                mainFrameFailed = true
+                showError(error?.description?.toString())
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                if (!request.isForMainFrame) return
+                if (response.statusCode >= 400) {
+                    mainFrameFailed = true
+                    showError("HTTP " + response.statusCode)
+                }
             }
         }
 
-        seekBgTransparency.setOnSeekBarChangeListener(transparencyListener(isBackground = true))
-        seekCardTransparency.setOnSeekBarChangeListener(transparencyListener(isBackground = false))
-
-        updateSettingLabels()
-    }
-
-    private fun transparencyListener(isBackground: Boolean): SeekBar.OnSeekBarChangeListener {
-        return object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (updatingUi) return
-                val pct = progress * WidgetSettings.STEP
-                settingsState = if (isBackground) {
-                    settingsState.copy(bgTransparency = pct)
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView, newProgress: Int) {
+                if (newProgress >= 100) {
+                    progressBar.visibility = View.GONE
                 } else {
-                    settingsState.copy(cardTransparency = pct)
-                }
-                persistSettings()
-                updateSettingLabels()
-                renderPreview()
-                // 슬라이더를 빠르게 움직일 때는 잠깐 모았다가 위젯을 갱신
-                handler.removeCallbacks(widgetUpdateRunnable)
-                widgetUpdatePending = true
-                handler.postDelayed(widgetUpdateRunnable, 120L)
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {
-            }
-
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                if (updatingUi) return
-                handler.removeCallbacks(widgetUpdateRunnable)
-                widgetUpdatePending = false
-                try {
-                    WidgetUpdater.updateAll(this@MainActivity)
-                } catch (_: Exception) {
+                    progressBar.visibility = View.VISIBLE
+                    progressBar.progress = newProgress
                 }
             }
         }
     }
 
-    private fun persistSettings() {
-        WidgetSettings.save(this, settingsState)
+    private fun loadDashboard() {
+        mainFrameFailed = false
+        pageLoaded = false
+        hideError()
+        progressBar.visibility = View.VISIBLE
+        progressBar.progress = 0
+        webView.loadUrl(DashboardWeb.HOME_URL)
     }
 
-    private fun touchActionLabel(): String = when (settingsState.cardTouchAction) {
-        WidgetSettings.TOUCH_REFRESH -> getString(R.string.main_touch_refresh)
-        WidgetSettings.TOUCH_WEB -> getString(R.string.main_touch_web)
-        else -> "없음 (기본)"
+    /** 오프라인·오류 안내 화면 (재시도 버튼 포함) */
+    private fun showError(detail: String?) {
+        progressBar.visibility = View.GONE
+        val base = getString(R.string.dashboard_error_detail)
+        errorDetail.text = if (detail.isNullOrBlank()) base else base + "\n(" + detail + ")"
+        errorOverlay.visibility = View.VISIBLE
     }
 
-    private fun updateSettingLabels() {
-        val bg = settingsState.bgTransparency
-        val card = settingsState.cardTransparency
-        bgTransparencyValue.text = getString(R.string.percent_value, bg)
-        cardTransparencyValue.text = getString(R.string.percent_value, card)
-        previewSummary.text = getString(R.string.preview_summary_fmt, bg, card, touchActionLabel())
+    private fun hideError() {
+        if (errorOverlay.visibility != View.GONE) errorOverlay.visibility = View.GONE
     }
 
-    /** 설정 앱 상단 실시간 미리보기: 실제 WidgetRenderer(4×2 컴팩트)를 현재 투명도로 렌더 */
-    private fun renderPreview() {
-        val w = previewImage.width
-        val h = previewImage.height
-        if (w <= 0 || h <= 0) return
+    private fun openExternally(uri: Uri) {
         try {
-            val snap = SnapshotStore.loadSnapshot(this)
-            val gaugeViews = WidgetModels.buildGaugeViews(snap)
-            val signalViews = WidgetModels.buildSignalViews(snap)
-            val minH = (w * 0.52f).toInt()
-            val outH = maxOf(h, minH, 1)
-            val bmp = WidgetRenderer.renderCompact(this, w, outH, snap, gaugeViews, signalViews, settingsState)
-            previewImage.setImageBitmap(bmp)
+            startActivity(
+                Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+            )
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.dashboard_no_browser, Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
         }
     }
 
-    private fun requestPin(provider: Class<*>) {
-        val awm = AppWidgetManager.getInstance(this)
-        if (awm.isRequestPinAppWidgetSupported) {
-            val ok = try {
-                awm.requestPinAppWidget(ComponentName(this, provider), null, null)
-            } catch (_: Exception) {
-                false
+    /* ====================== 우상단 플로팅 필 ====================== */
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupPill() {
+        val wake = View.OnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) wakePill()
+            false
+        }
+        actionPill.setOnTouchListener(wake)
+        btnRefresh.setOnTouchListener(wake)
+        btnTheme.setOnTouchListener(wake)
+        btnKeepScreen.setOnTouchListener(wake)
+        btnSettings.setOnTouchListener(wake)
+
+        btnRefresh.setOnClickListener { refreshDashboard() }
+
+        btnTheme.setOnClickListener {
+            if (pageLoaded) {
+                webView.evaluateJavascript(DashboardWeb.THEME_JS, null)
+            } else {
+                webView.reload()
             }
-            val msg = if (ok) R.string.toast_pin_requested else R.string.toast_pin_failed
+        }
+
+        btnKeepScreen.setOnClickListener {
+            keepScreenOn = !keepScreenOn
+            DashboardPrefs.setKeepScreenOn(this, keepScreenOn)
+            applyKeepScreenFlag()
+            updateKeepScreenButton()
+            val msg = if (keepScreenOn) R.string.dashboard_keep_screen_on_toast
+            else R.string.dashboard_keep_screen_off_toast
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        } else {
-            Toast.makeText(this, R.string.toast_pin_unavailable, Toast.LENGTH_LONG).show()
+        }
+
+        btnSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        wakePill()
+    }
+
+    private fun wakePill() {
+        actionPill.alpha = 1f
+        handler.removeCallbacks(dimRunnable)
+        handler.postDelayed(dimRunnable, PILL_IDLE_MS)
+    }
+
+    /** 강제 새로고침: 페이지의 refreshAll()(no-store 재수집)을 부르고, 실패 시 전체 reload */
+    private fun refreshDashboard() {
+        if (!pageLoaded || mainFrameFailed || errorOverlay.visibility == View.VISIBLE) {
+            loadDashboard()
+            return
+        }
+        progressBar.visibility = View.VISIBLE
+        progressBar.progress = 25
+        webView.evaluateJavascript(DashboardWeb.REFRESH_JS) { result ->
+            if (!DashboardWeb.jsOk(result)) {
+                progressBar.visibility = View.GONE
+                loadDashboard()
+            } else {
+                handler.postDelayed({
+                    if (progressBar.visibility == View.VISIBLE) {
+                        progressBar.progress = 100
+                        progressBar.visibility = View.GONE
+                    }
+                }, 1200L)
+            }
         }
     }
+
+    /* ====================== 전체화면 몰입 · 화면 유지 ====================== */
+
+    private fun enterImmersiveMode() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    private fun applyKeepScreenFlag() {
+        if (keepScreenOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    private fun updateKeepScreenButton() {
+        btnKeepScreen.text = if (keepScreenOn) "🔆" else "🔅"
+        btnKeepScreen.contentDescription = getString(R.string.dashboard_keep_screen) +
+            if (keepScreenOn) " (켜짐)" else " (꺼짐)"
+        btnKeepScreen.alpha = if (keepScreenOn) 1f else 0.5f
+    }
+
+    /* ====================== 생명주기 · 뒤로가기 ====================== */
 
     override fun onResume() {
         super.onResume()
-        handler.post(ticker)
-        previewImage.post { renderPreview() }
+        webView.onResume()
+        enterImmersiveMode()
+        // 설정 화면에서 화면 유지 토글을 바꿨을 수 있으니 다시 읽는다
+        val prefNow = DashboardPrefs.isKeepScreenOn(this)
+        if (prefNow != keepScreenOn) {
+            keepScreenOn = prefNow
+            applyKeepScreenFlag()
+            updateKeepScreenButton()
+        }
+        wakePill()
     }
 
     override fun onPause() {
+        handler.removeCallbacks(dimRunnable)
+        webView.onPause()
         super.onPause()
-        handler.removeCallbacks(ticker)
-        // 대기 중인 위젯 갱신이 있으면 화면을 떠나기 전에 반영
-        if (widgetUpdatePending) {
-            handler.removeCallbacks(widgetUpdateRunnable)
-            widgetUpdatePending = false
-            try {
-                WidgetUpdater.updateAll(this)
-            } catch (_: Exception) {
-            }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) enterImmersiveMode()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_MAIN_FRAME_FAILED, mainFrameFailed)
+        if (mainFrameFailed) outState.putString(KEY_ERROR_DETAIL, errorDetail.text?.toString())
+        webView.saveState(outState)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (DashboardWeb.shouldGoBackInWeb(webView.canGoBack())) {
+            webView.goBack()
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
         }
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(widgetUpdateRunnable)
-        widgetUpdatePending = false
+        handler.removeCallbacksAndMessages(null)
+        try {
+            webView.stopLoading()
+            webView.destroy()
+        } catch (_: Exception) {
+        }
         super.onDestroy()
     }
 
-    private fun updateStatus() {
-        val snap = SnapshotStore.loadSnapshot(this)
-        val p = SnapshotStore.prefs(this)
-        // levels.json tile_exclude 로 하단 타일에서 빠진 상단 신호등(VIX 등)은 표시 개수에서 제외
-        val tiles = snap.watchlist.filter { it.key !in snap.levels.tileExclude }
-        val observed = tiles.count { snap.quotes.containsKey(it.key) }
-        val sb = StringBuilder()
-        sb.append("관심 종목 ${tiles.size}개 · 시세 $observed/${tiles.size}개 수신\n")
-        sb.append("마지막 갱신: ")
-        if (snap.savedAt > 0L) {
-            sb.append(fmtFull(snap.savedAt))
-            if (WidgetRenderer.isStale(snap.savedAt)) sb.append(" ⚠ 오래됨")
-        } else {
-            sb.append("아직 없음 (새로고침 중…)")
-        }
-        statusText.text = sb.toString()
-
-        val sig = StringBuilder()
-        for (spec in GaugeMath.SIGNALS) {
-            val q = snap.quotes[spec.key]
-            sig.append(spec.label).append(" ")
-            sig.append(if (q != null) GaugeMath.fmtNum(q.price, 2) else "–")
-            sig.append("   ")
-        }
-        val lastAttempt = p.getLong(SnapshotStore.KEY_LAST_ATTEMPT, 0L)
-        val lastOk = p.getBoolean(SnapshotStore.KEY_LAST_OK, false)
-        val lastMsg = p.getString(SnapshotStore.KEY_LAST_MSG, "") ?: ""
-        val ds = StringBuilder()
-        ds.append(sig.toString().trim()).append("\n")
-        if (lastAttempt > 0L) {
-            ds.append("최근 시도: ").append(fmtTime(lastAttempt))
-                .append(if (lastOk) " · 성공" else " · 실패").append("\n")
-        }
-        if (lastMsg.isNotEmpty()) ds.append(lastMsg).append("\n")
-        ds.append("소스: CNBC · Upbit/Bithumb · TradingView · Deribit · GitHub").append("\n")
-        ds.append("차트: Yahoo 일중 · 날씨: Open-Meteo(천안) · 뉴스: 연합뉴스 RSS")
-        detailText.text = ds.toString()
-    }
-
-    private fun fmtFull(ms: Long): String {
-        val f = SimpleDateFormat("MM/dd HH:mm:ss", Locale.KOREA)
-        f.timeZone = TimeZone.getTimeZone("Asia/Seoul")
-        return f.format(Date(ms)) + " KST"
-    }
-
-    private fun fmtTime(ms: Long): String {
-        val f = SimpleDateFormat("HH:mm:ss", Locale.KOREA)
-        f.timeZone = TimeZone.getTimeZone("Asia/Seoul")
-        return f.format(Date(ms))
+    companion object {
+        private const val KEY_MAIN_FRAME_FAILED = "main_frame_failed"
+        private const val KEY_ERROR_DETAIL = "error_detail"
+        private const val PILL_IDLE_MS = 4500L
+        private const val PILL_ALPHA_DIM = 0.32f
     }
 }
