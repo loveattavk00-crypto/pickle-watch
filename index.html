@@ -265,6 +265,83 @@ button { font-family: inherit; }
 .lg-tick { display: inline-block; width: 2px; height: 8px; border-radius: 1px; vertical-align: -1px; margin-right: 1px; }
 .lg-tick.r { background: #ff4d5e; } .lg-tick.g { background: var(--th-target, #f472b6); } .lg-tick.c { background: #38bdf8; }
 
+/* ====================== 5칸 체력 게이지 (health_gauge.json) ====================== */
+:root {
+  --z1: #c81e3a; --z2: #d97706; --z3: #16a34a; --z4: #0891b2; --z5: #c026d3;
+  --zt1: #ff8a96; --zt2: #ffc266; --zt3: #5ee592; --zt4: #4fd8ff; --zt5: #f0a6ff;
+}
+.cz1 { color: var(--zt1); } .cz2 { color: var(--zt2); } .cz3 { color: var(--zt3); }
+.cz4 { color: var(--zt4); } .cz5 { color: var(--zt5); }
+
+/* 상단 선택 종목 큰 게이지 카드 */
+.hero { flex: 0 0 auto; padding: 5px 8px 6px; display: flex; flex-direction: column; gap: 1px; }
+.hero-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 22px; }
+.hero-title { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.hero-name { font-size: 14.5px; font-weight: 900; color: #f4f8ff; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.hero-type { font-style: normal; font-size: 8.5px; font-weight: 800; color: #9cc7ff; border: 1px solid #2c4a77; border-radius: 4px; padding: 1px 4px; flex: 0 0 auto; }
+.hero-state { font-size: 10.5px; font-weight: 900; flex: 0 0 auto; }
+.hero-btn { height: 24px; padding: 0 8px; flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: #0b1529; background: #ffe600; border: 1px solid #ffe600; border-radius: 7px; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+.hero-btn:active { background: #fff36b; }
+.hg { position: relative; padding: 15px 3px 12px; }
+.hg-bar { position: relative; display: flex; height: 18px; border-radius: 5px; overflow: hidden; }
+.hg-z { flex: 1 1 20%; height: 100%; }
+.hg-z + .hg-z { box-shadow: inset 2px 0 0 #050913; }
+.hg-z.z1 { background: var(--z1); } .hg-z.z2 { background: var(--z2); } .hg-z.z3 { background: var(--z3); }
+.hg-z.z4 { background: var(--z4); } .hg-z.z5 { background: var(--z5); }
+.hg-center { position: absolute; left: 50%; top: 0; width: 2px; height: 100%; background: rgba(255, 255, 255, .92); transform: translateX(-50%); pointer-events: none; }
+.hg-avg { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-size: 13px; line-height: 15px; font-weight: 900; color: #ffffff; text-shadow: 0 0 3px #000, 0 1px 1px #000; pointer-events: none; }
+.hg-cur { position: absolute; bottom: 0; width: 0; height: 0; transform: translateX(-50%); border-left: 5.5px solid transparent; border-right: 5.5px solid transparent; border-bottom: 9px solid #ffe600; filter: drop-shadow(0 0 1px #000); pointer-events: none; }
+.hg-zones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 4px; }
+.hg-zc { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; line-height: 1.18; }
+.hg-zc .zl { font-size: 9px; font-weight: 800; white-space: nowrap; }
+.hg-zc .zp { font-family: var(--mono); font-size: 10.5px; font-weight: 800; color: #eef4ff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hg-zc.z1 .zl { color: var(--zt1); } .hg-zc.z2 .zl { color: var(--zt2); } .hg-zc.z3 .zl { color: var(--zt3); }
+.hg-zc.z4 .zl { color: var(--zt4); } .hg-zc.z5 .zl { color: var(--zt5); }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; font-size: 10.5px; color: #b9cbe8; margin-top: 2px; line-height: 1.35; }
+.hero-meta b { color: #f4f8ff; font-family: var(--mono); font-weight: 800; font-variant-numeric: tabular-nums; }
+.hero-meta .hm-grow { margin-left: auto; }
+.hero-meta i { font-style: normal; font-weight: 800; }
+
+/* 전 종목 타일: 5칸 미니 게이지 + 상태 배지 */
+.gcell.z1 { border-color: #7a1f30; } .gcell.z2 { border-color: #7a4a0c; } .gcell.z3 { border-color: #17603a; }
+.gcell.z4 { border-color: #0e5a70; } .gcell.z5 { border-color: #6b1a75; }
+.gcell.sel { outline: 2px solid #ffe600; outline-offset: -2px; }
+.g-st { flex: 0 0 auto; font-size: 9px; font-weight: 900; color: #fff; padding: 1px 5px; border-radius: 5px; white-space: nowrap; line-height: 1.25; }
+.g-st.z1 { background: var(--z1); } .g-st.z2 { background: var(--z2); } .g-st.z3 { background: var(--z3); }
+.g-st.z4 { background: var(--z4); } .g-st.z5 { background: var(--z5); }
+.g5 { position: relative; height: 24px; flex: 0 0 auto; margin-top: 1px; }
+.g5-avg { position: absolute; top: -1px; transform: translateX(-50%); font-style: normal; font-size: 9px; line-height: 10px; font-weight: 900; color: #ffffff; text-shadow: 0 0 2px #000, 0 1px 0 #000; pointer-events: none; }
+.g5-bar { position: absolute; left: 1px; right: 1px; top: 10px; height: 8px; display: flex; border-radius: 3px; overflow: hidden; }
+.g5-z { flex: 1 1 20%; height: 100%; }
+.g5-z + .g5-z { box-shadow: inset 1.5px 0 0 #050913; }
+.g5-z.z1 { background: var(--z1); } .g5-z.z2 { background: var(--z2); } .g5-z.z3 { background: var(--z3); }
+.g5-z.z4 { background: var(--z4); } .g5-z.z5 { background: var(--z5); }
+.g5-center { position: absolute; left: 50%; top: 0; width: 1.5px; height: 100%; background: rgba(255, 255, 255, .92); transform: translateX(-50%); }
+.g5-cur { position: absolute; top: 19px; width: 0; height: 0; transform: translateX(-50%); border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-bottom: 5px solid #ffe600; filter: drop-shadow(0 0 1px #000); pointer-events: none; }
+/* 상단 범례 칩 */
+.zl-chip { display: inline-flex; align-items: center; gap: 2px; font-size: 8.5px; font-weight: 800; white-space: nowrap; }
+.zl-chip::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 2px; background: #64748b; }
+.zl-chip.z1::before { background: var(--z1); } .zl-chip.z2::before { background: var(--z2); } .zl-chip.z3::before { background: var(--z3); }
+.zl-chip.z4::before { background: var(--z4); } .zl-chip.z5::before { background: var(--z5); }
+
+/* 5칸 상세(모달) */
+.gd-state { font-size: 13.5px; font-weight: 900; margin: 4px 0 2px; }
+.gd-sub { font-size: 11.5px; color: #9fb4d8; margin: 0 0 4px; }
+.gd-zone-tbl { width: 100%; border-collapse: collapse; margin: 6px 0 2px; font-size: 12.5px; }
+.gd-zone-tbl td { padding: 5px 4px; border-bottom: 1px solid #22375c; }
+.gd-zone-tbl td.num { text-align: right; font-family: var(--mono); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gd-zone-tbl td.zl { font-weight: 900; white-space: nowrap; }
+.gd-zone-tbl tr.cur td { background: rgba(255, 230, 0, .10); }
+.gd-sec { font-size: 12.5px; font-weight: 900; color: #8cc8ff; margin: 14px 0 4px; border-left: 3px solid var(--blue); padding-left: 6px; }
+.gd-list { margin: 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.6; color: #dde7fa; }
+.gd-list li { padding: 1px 0; word-break: keep-all; }
+.gd-k { color: #9fb4d8; font-weight: 700; }
+.gd-avg-row { display: flex; gap: 5px; align-items: center; margin-top: 5px; }
+.gd-avg-row input { flex: 1 1 auto; min-width: 0; height: 36px; font-size: 16px; font-weight: 800; font-family: var(--mono); padding: 0 8px; color: #f4f8ff; background: #0b1427; border: 1px solid #3a5a8c; border-radius: 8px; -webkit-user-select: text; user-select: text; }
+.gd-avg-row button { height: 36px; padding: 0 12px; font-size: 12.5px; font-weight: 900; border-radius: 8px; border: 1px solid #3a5a8c; background: #1c3058; color: #fff; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+.gd-avg-row button.save { background: #ffe600; color: #0b1529; border-color: #ffe600; }
+.gd-note { font-size: 11px; color: #8ea3c7; line-height: 1.5; margin-top: 5px; }
+
 /* ---------- 하단 ---------- */
 .foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 1px; padding: 0 2px; }
 .foot-row { display: flex; justify-content: space-between; gap: 6px; font-size: 9.5px; color: #8ea3c7; white-space: nowrap; overflow: hidden; }
@@ -348,11 +425,27 @@ button { font-family: inherit; }
   .g-chg { font-size: 11px; }
   .foot-row { font-size: 11px; }
   .foot-src { font-size: 9.5px; }
+  .hero { padding: 8px 12px 9px; }
+  .hero-name { font-size: 17px; }
+  .hero-state { font-size: 12.5px; }
+  .hero-type { font-size: 10px; }
+  .hero-btn { height: 28px; font-size: 12px; padding: 0 11px; }
+  .hg { padding: 18px 4px 14px; }
+  .hg-bar { height: 22px; }
+  .hg-zc .zl { font-size: 10.5px; }
+  .hg-zc .zp { font-size: 12.5px; }
+  .hero-meta { font-size: 12px; }
+  .g-st { font-size: 10px; padding: 1px 6px; }
+  .g5 { height: 26px; }
+  .g5-cur { top: 20px; }
 }
 @media (max-height: 700px) {
   /* 신호등 하단 보조 텍스트(경계·VKOSPI 보정값)는 짧은 화면에서도 숨기지 않는다. */
   .foot-src { display: none; }
   .rp-sum { display: none; }
+  .hg { padding: 13px 3px 10px; }
+  .hg-bar { height: 15px; }
+  .hg-zc .zp { font-size: 10px; }
 }
 
 /* ====================== 라이트 테마 (data-theme="light") ======================
@@ -467,6 +560,29 @@ html[data-theme="light"] .modal-body td { border-color: #94a3b8; }
 html[data-theme="light"] .modal-body th { background: #cbd5e1; color: #0f172a; }
 html[data-theme="light"] .modal-body tr:nth-child(even) td { background: rgba(15, 23, 42, .04); }
 html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
+/* 5칸 체력 게이지 (라이트) */
+html[data-theme="light"] .hero-name { color: #0f172a; }
+html[data-theme="light"] .hero-type { color: #1d4ed8; border-color: #93c5fd; background: #dbeafe; }
+html[data-theme="light"] .hero-btn { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+html[data-theme="light"] .hg-zc .zp { color: #0f172a; }
+html[data-theme="light"] .hg-zc.z1 .zl, html[data-theme="light"] .cz1 { color: #b91c1c; }
+html[data-theme="light"] .hg-zc.z2 .zl, html[data-theme="light"] .cz2 { color: #b45309; }
+html[data-theme="light"] .hg-zc.z3 .zl, html[data-theme="light"] .cz3 { color: #15803d; }
+html[data-theme="light"] .hg-zc.z4 .zl, html[data-theme="light"] .cz4 { color: #0369a1; }
+html[data-theme="light"] .hg-zc.z5 .zl, html[data-theme="light"] .cz5 { color: #a21caf; }
+html[data-theme="light"] .hero-meta { color: #334155; }
+html[data-theme="light"] .hero-meta b { color: #0f172a; }
+html[data-theme="light"] .hg-avg, html[data-theme="light"] .g5-avg { color: #0f172a; text-shadow: 0 0 2px #fff, 0 1px 0 #fff; }
+html[data-theme="light"] .gcell.sel { outline-color: #b45309; }
+html[data-theme="light"] .zl-chip { color: #334155; }
+html[data-theme="light"] .gd-sub, html[data-theme="light"] .gd-note, html[data-theme="light"] .gd-k { color: #475569; }
+html[data-theme="light"] .gd-zone-tbl td { border-bottom-color: #94a3b8; }
+html[data-theme="light"] .gd-zone-tbl tr.cur td { background: #fef9c3; }
+html[data-theme="light"] .gd-sec { color: #1d4ed8; }
+html[data-theme="light"] .gd-list { color: #1e293b; }
+html[data-theme="light"] .gd-avg-row input { color: #0f172a; background: #fff; border-color: #94a3b8; }
+html[data-theme="light"] .gd-avg-row button { color: #0f172a; background: #dce3ec; border-color: #94a3b8; }
+html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
 </style>
 </head>
 <body>
@@ -502,13 +618,28 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     <div id="rpSum" class="rp-sum">잠시만 기다려 주세요</div>
   </section>
 
+  <section class="hero panel" id="heroCard" aria-label="5칸 체력 게이지" role="button" tabindex="0">
+    <div class="hero-head">
+      <div class="hero-title">
+        <span class="sec-title">5칸 체력</span>
+        <span id="heroName" class="hero-name">–</span>
+        <em id="heroType" class="hero-type"></em>
+        <span id="heroState" class="hero-state">–</span>
+      </div>
+      <button id="heroDetail" class="hero-btn" type="button" aria-label="5칸 체력 게이지 상세와 내 평단 입력">상세·▼평단</button>
+    </div>
+    <div id="heroGauge"></div>
+  </section>
+
   <section class="watch" aria-label="전 종목 게이지">
     <div class="watch-head">
-      <span class="sec-title">전 종목 전광판 <span class="mut">0~100%</span></span>
-      <span class="watch-legend">
-        <i class="lg-tick r"></i>손절 0
-        <i class="lg-tick g"></i>목표 100
-        <i class="lg-tick c"></i>돌파선
+      <span class="sec-title">전 종목 <span class="mut">5칸 게이지</span></span>
+      <span class="watch-legend" id="zoneLegend">
+        <span class="zl-chip z1">손절</span>
+        <span class="zl-chip z2">털기</span>
+        <span class="zl-chip z3">중심</span>
+        <span class="zl-chip z4">목표</span>
+        <span class="zl-chip z5">과열</span>
       </span>
     </div>
     <div id="gaugeGrid" class="gauge-grid"></div>
@@ -519,7 +650,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
       <span id="updText">마지막 갱신 –</span>
       <span class="foot-note">5분 자동 갱신 · 무료 정적 Pages(푸시 없음)</span>
     </div>
-    <div id="footSrc" class="foot-src">지수·미장 CNBC · 코인 Upbit/Deribit · 한국주식 TradingView(20분 지연)</div>
+    <div id="footSrc" class="foot-src">지수·미장 CNBC · 코인 Upbit/Deribit · 한국주식 TradingView(20분 지연) · 5칸 체력 Naver·Yahoo 일봉(전일 종가)</div>
   </footer>
 </main>
 
@@ -761,7 +892,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   var lastLive = { cnbc: 0, upbit: 0, tv: 0, dvol: 0 };
   var lastFiles = 0;
   var lastUpdatedAt = 0;
-  var errors = { cnbc: false, upbit: false, tv: false, dvol: false, watchlist: false, reports: false };
+  var errors = { cnbc: false, upbit: false, tv: false, dvol: false, watchlist: false, reports: false, health: false };
   var refreshing = false;
   var wakeLock = null;
   var upbitFails = 0;
@@ -1115,8 +1246,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     return { cell: 'st-cyan', pct: 'c-brk' };
   }
 
-  function renderGauge(item) {
-    var cell = $('g_' + item.key);
+  function renderGaugeLegacy(item, cell) {
     if (!cell) return;
     var q = quotes[item.key];
     var name = SHORT_NAMES[item.key] || String(item.name || item.key).replace(/\s*\([^)]*\)\s*/g, '').trim();
@@ -1204,8 +1334,418 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
       '</div></div>';
   }
 
+  /* ====================== 5칸 체력 게이지 (health_gauge.json) ====================== */
+  var ZONES5_FALLBACK = [
+    { id: 1, label: '진짜 손절', hlabel: '진짜 손절', short: '손절', emoji: '🔴', color: '#c81e3a', text: '#ff8a96', desc: '중심선 -6% 아래 · 60일선 이탈(15:20 종가 기준)이면 손절 구간' },
+    { id: 2, label: '개미 털기', hlabel: '개미 털기', short: '털기', emoji: '🟠', color: '#d97706', text: '#ffc266', desc: '중심선 아래 개미 털기(가짜 이탈) 평균 깊이 구간' },
+    { id: 3, label: '🎯 중심선', hlabel: '🎯 중심', short: '중심', emoji: '🎯', color: '#16a34a', text: '#5ee592', desc: 'PER/PBR·EPS·배당에 금리와 5일 수급을 반영한 객관적 체력 중심값' },
+    { id: 4, label: '목표 (p75)', hlabel: '목표 p75', short: '목표', emoji: '📈', color: '#0891b2', text: '#4fd8ff', desc: '최근 6개월(129거래일) 고가 상회율 상위 25%(p75) — 적정 상단' },
+    { id: 5, label: '과열·돌파 (p90)', hlabel: '과열 p90', short: '과열', emoji: '🔥', color: '#c026d3', text: '#f0a6ff', desc: '같은 분포 상위 10%(p90) — 뉴스·수급 폭발/과열 구간' }
+  ];
+  var ZONES5 = ZONES5_FALLBACK.slice();
+  var health = null;
+  var avgPrices = {};
+  var selKey = null;
+  var AVG_KEY = 'dicle_avg_v1';
+  var SEL_KEY = 'dicle_sel_v1';
+
+  function loadAvgMap() {
+    avgPrices = {};
+    try {
+      var raw = localStorage.getItem(AVG_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      if (o && typeof o === 'object') {
+        for (var k in o) {
+          if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
+          var v = Number(o[k]);
+          if (isFinite(v) && v > 0) avgPrices[k] = v;
+        }
+      }
+    } catch (e) { avgPrices = {}; }
+  }
+  function saveAvgMap() { try { localStorage.setItem(AVG_KEY, JSON.stringify(avgPrices)); } catch (e) {} }
+  function getAvg(key) { var v = avgPrices[key]; return (typeof v === 'number' && isFinite(v) && v > 0) ? v : null; }
+  function healthFor(key) { return (health && health.items && health.items[key]) ? health.items[key] : null; }
+  function zoneDef(z) { return ZONES5[clamp(z, 1, 5) - 1] || ZONES5_FALLBACK[0]; }
+
+  function applyZoneCss() {
+    var root = document.documentElement && document.documentElement.style;
+    if (!root || !root.setProperty) return;
+    for (var i = 0; i < 5; i++) {
+      root.setProperty('--z' + (i + 1), ZONES5[i].color);
+      root.setProperty('--zt' + (i + 1), ZONES5[i].text);
+    }
+  }
+  function setHealth(d) {
+    if (!d || !d.items || typeof d.items !== 'object') return false;
+    health = d;
+    if (Array.isArray(d.zones) && d.zones.length === 5) {
+      var zs = [];
+      for (var i = 0; i < 5; i++) {
+        var z = d.zones[i] || {};
+        var fb = ZONES5_FALLBACK[i];
+        zs.push({
+          id: i + 1,
+          label: (typeof z.label === 'string' && z.label) ? z.label : fb.label,
+          hlabel: (typeof z.hlabel === 'string' && z.hlabel) ? z.hlabel : fb.hlabel,
+          short: (typeof z.short === 'string' && z.short) ? z.short : fb.short,
+          emoji: (typeof z.emoji === 'string' && z.emoji) ? z.emoji : fb.emoji,
+          color: validHex(z.color) ? z.color : fb.color,
+          text: validHex(z.text) ? z.text : fb.text,
+          desc: (typeof z.desc === 'string' && z.desc) ? z.desc : fb.desc
+        });
+      }
+      ZONES5 = zs;
+      applyZoneCss();
+    }
+    return true;
+  }
+  function loadHealth() {
+    return fetchJSON('health_gauge.json?ts=' + Date.now(), 10000).then(function (d) {
+      if (!setHealth(d)) throw new Error('health format');
+      errors.health = false;
+      lastFiles = Date.now();
+      lastUpdatedAt = Math.max(lastUpdatedAt, lastFiles);
+      renderAllGauges();
+      updateFooter();
+    }).catch(function () {
+      errors.health = true;
+      renderAllGauges();
+      updateFooter();
+    });
+  }
+
+  function levelsOf(h) {
+    var lv = h && h.levels;
+    if (!lv) return null;
+    var a = [lv.z1_stop, lv.z2_shakeout, lv.z3_center, lv.z4_p75, lv.z5_p90];
+    for (var i = 0; i < 5; i++) { if (typeof a[i] !== 'number' || !isFinite(a[i]) || a[i] <= 0) return null; }
+    for (var j = 1; j < 5; j++) { if (!(a[j] > a[j - 1])) return null; }
+    return a;
+  }
+  /* 5칸 등폭 지도: 각 칸의 대표 레벨(z1..z5)이 그 칸의 한가운데(10·30·50·70·90%)에 온다.
+     현재가/평단 위치는 인접 레벨 사이 선형 보간, 양끝은 같은 간격만큼 연장해 0·100%에서 자른다. */
+  function gauge5Pos(a, price) {
+    if (!a || typeof price !== 'number' || !isFinite(price)) return null;
+    var p;
+    if (price <= a[1]) p = 10 + (price - a[0]) / (a[1] - a[0]) * 20;
+    else if (price <= a[2]) p = 30 + (price - a[1]) / (a[2] - a[1]) * 20;
+    else if (price <= a[3]) p = 50 + (price - a[2]) / (a[3] - a[2]) * 20;
+    else if (price <= a[4]) p = 70 + (price - a[3]) / (a[4] - a[3]) * 20;
+    else p = 90 + (price - a[4]) / (a[4] - a[3]) * 20;
+    return clamp(p, 0, 100);
+  }
+  function gauge5Zone(a, price) {
+    var b0 = (a[0] + a[1]) / 2, b1 = (a[1] + a[2]) / 2, b2 = (a[2] + a[3]) / 2, b3 = (a[3] + a[4]) / 2;
+    if (price < b0) return 1;
+    if (price < b1) return 2;
+    if (price < b2) return 3;
+    if (price < b3) return 4;
+    return 5;
+  }
+  function dispPos(p) { return clamp(p, 4.5, 95.5); }
+  function liveQuoteFor(item, h) {
+    var q = quotes[item.key];
+    if (q && typeof q.price === 'number' && isFinite(q.price) && q.price > 0) {
+      return { price: q.price, pct: q.pct, ext: q.ext || null, live: true };
+    }
+    if (h && typeof h.price === 'number' && isFinite(h.price) && h.price > 0) {
+      return { price: h.price, pct: h.chg_pct, ext: null, live: false };
+    }
+    return null;
+  }
+  function fmtShort(v, unit) {
+    if (v === null || typeof v === 'undefined' || isNaN(v)) return '–';
+    var a = Math.abs(v);
+    if (unit === '$') return '$' + (a >= 1000 ? fmtNum(v, 0) : fmtNum(v, 2));
+    if (unit === '%') return fmtNum(v, 2) + '%';
+    if (unit === '원') {
+      if (a >= 100000000) return fmtNum(v / 100000000, 2) + '억';
+      if (a >= 1000000) return fmtNum(v / 10000, 0) + '만';
+      if (a >= 100) return fmtNum(v, 0);
+      return fmtNum(v, a < 10 ? 2 : 1);
+    }
+    return fmtNum(v, a >= 1000 ? 0 : 2);
+  }
+  function zoneBlocksHtml(cls) {
+    var s = '';
+    for (var i = 1; i <= 5; i++) s += '<i class="' + cls + ' z' + i + '"></i>';
+    return s;
+  }
+  function zoneLabelsHtml(h, lv) {
+    var s = '';
+    for (var i = 0; i < 5; i++) {
+      var d = zoneDef(i + 1);
+      s += '<div class="hg-zc z' + (i + 1) + '"><span class="zl">' + escapeHtml(d.hlabel || d.label) + '</span><b class="zp">' + escapeHtml(fmtShort(lv[i], h.unit)) + '</b></div>';
+    }
+    return s;
+  }
+  function pctTxt(v, dec) {
+    if (typeof v !== 'number' || !isFinite(v)) return '–';
+    return (v >= 0 ? '+' : '') + v.toFixed(typeof dec === 'number' ? dec : 2) + '%';
+  }
+  function vTxt(v, suffix, dec) {
+    if (typeof v !== 'number' || !isFinite(v)) return '–';
+    return fmtNum(v, (typeof dec === 'number') ? dec : 2) + (suffix || '');
+  }
+  function fmtAsOf(d) {
+    var s = String(d || '');
+    var m = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    return m ? (parseInt(m[2], 10) + '/' + parseInt(m[3], 10)) : s;
+  }
+
+  function ensureSel() {
+    var found = false;
+    if (selKey) {
+      for (var i = 0; i < watchlist.length; i++) { if (watchlist[i].key === selKey) { found = true; break; } }
+    }
+    if (found) return;
+    selKey = null;
+    try {
+      var s = localStorage.getItem(SEL_KEY);
+      if (s) { for (var j = 0; j < watchlist.length; j++) { if (watchlist[j].key === s) { selKey = s; return; } } }
+    } catch (e) {}
+    for (var k = 0; k < watchlist.length; k++) { if (healthFor(watchlist[k].key)) { selKey = watchlist[k].key; return; } }
+    if (watchlist.length) selKey = watchlist[0].key;
+  }
+
+  function renderGauge5(item, cell, h) {
+    var lv = levelsOf(h);
+    var name = SHORT_NAMES[item.key] || h.name || String(item.name || item.key).replace(/\s*\([^)]*\)\s*/g, '').trim();
+    var qq = liveQuoteFor(item, h);
+    if (!lv || !qq) {
+      cell.className = 'gcell' + (selKey === item.key ? ' sel' : '');
+      cell.innerHTML = '<div class="g-top"><span class="g-name">' + escapeHtml(name) + '</span><span class="g-pct c-wait">–</span></div>' +
+        '<div class="g-mid"><span class="g-price">불러오는 중…</span><span class="g-chg flat"></span></div>' +
+        '<div class="g5"><div class="g5-bar">' + zoneBlocksHtml('g5-z') + '<i class="g5-center"></i></div></div>';
+      return;
+    }
+    var pos = gauge5Pos(lv, qq.price);
+    var zone = gauge5Zone(lv, qq.price);
+    var zd = zoneDef(zone);
+    var avg = getAvg(item.key);
+    var avgPos = avg ? gauge5Pos(lv, avg) : null;
+    var c = chgText(qq.pct);
+    var extTag = qq.ext ? '<em class="g-tag g-ext">' + escapeHtml(qq.ext) + '</em>' : '';
+    var tag = '';
+    if (/^UPBIT_/.test(item.key) && quotes[item.key] && quotes[item.key].src === 'Bithumb') tag = '<em class="g-tag">Bithumb</em>';
+    cell.className = 'gcell z' + zone + (selKey === item.key ? ' sel' : '');
+    cell.innerHTML =
+      '<div class="g-top"><span class="g-name">' + escapeHtml(name) + extTag + tag + '</span>' +
+        '<span class="g-st z' + zone + '">' + escapeHtml(zd.short) + '</span></div>' +
+      '<div class="g-mid"><span class="g-price">' + escapeHtml(fmtPrice(qq.price, item.unit, item.key)) + '</span>' +
+        '<span class="g-chg ' + c.cls + '">' + escapeHtml(c.html) + '</span></div>' +
+      '<div class="g5">' +
+        (avg ? '<i class="g5-avg" style="left:' + dispPos(avgPos).toFixed(1) + '%">▼</i>' : '') +
+        '<div class="g5-bar">' + zoneBlocksHtml('g5-z') + '<i class="g5-center"></i></div>' +
+        '<i class="g5-cur" style="left:' + dispPos(pos).toFixed(1) + '%"></i>' +
+      '</div>';
+  }
+
+  function renderGauge(item) {
+    var cell = $('g_' + item.key);
+    if (!cell) return;
+    var h = healthFor(item.key);
+    if (h && levelsOf(h)) { renderGauge5(item, cell, h); return; }
+    renderGaugeLegacy(item, cell);
+  }
+
   function renderAllGauges() {
+    ensureSel();
     for (var i = 0; i < watchlist.length; i++) renderGauge(watchlist[i]);
+    renderHero();
+  }
+
+  function selectStock(key) {
+    if (!key) return;
+    var exists = false;
+    for (var i = 0; i < watchlist.length; i++) { if (watchlist[i].key === key) { exists = true; break; } }
+    if (!exists) return;
+    selKey = key;
+    try { localStorage.setItem(SEL_KEY, key); } catch (e) {}
+    renderAllGauges();
+  }
+
+  /* 상단 선택 종목 큰 5칸 게이지 */
+  function renderHero() {
+    var box = $('heroGauge'), nameEl = $('heroName'), typeEl = $('heroType'), stateEl = $('heroState');
+    if (!box) return;
+    var item = null;
+    for (var i = 0; i < watchlist.length; i++) { if (watchlist[i].key === selKey) { item = watchlist[i]; break; } }
+    if (!item && watchlist.length) { item = watchlist[0]; selKey = item.key; }
+    if (!item) { box.innerHTML = '<div class="hero-meta">불러오는 중…</div>'; return; }
+    var h = healthFor(item.key);
+    var lv = h ? levelsOf(h) : null;
+    var nm = SHORT_NAMES[item.key] || (h && h.name) || item.name || item.key;
+    if (nameEl) nameEl.textContent = nm;
+    if (!h || !lv) {
+      if (typeEl) { typeEl.textContent = ''; typeEl.title = ''; }
+      if (stateEl) { stateEl.textContent = '게이지 준비 중'; stateEl.className = 'hero-state'; }
+      box.innerHTML = '<div class="hero-meta">이 종목은 health_gauge.json에 아직 없습니다. (다음 데이터 갱신 때 추가)</div>';
+      return;
+    }
+    var qq = liveQuoteFor(item, h);
+    if (!qq) return;
+    var price = qq.price;
+    var pos = gauge5Pos(lv, price), zone = gauge5Zone(lv, price), zd = zoneDef(zone);
+    var avg = getAvg(item.key), avgPos = avg ? gauge5Pos(lv, avg) : null;
+    var c = chgText(qq.pct);
+    if (typeEl) { typeEl.textContent = h.type_short || ''; typeEl.title = h.type_label || ''; }
+    if (stateEl) { stateEl.textContent = zd.emoji + ' ' + zd.label; stateEl.className = 'hero-state cz' + zone; }
+    var stPct = (price / lv[2] - 1) * 100;
+    var html = '';
+    html += '<div class="hg">' +
+      (avg ? '<i class="hg-avg" style="left:' + dispPos(avgPos).toFixed(1) + '%">▼</i>' : '') +
+      '<div class="hg-bar">' + zoneBlocksHtml('hg-z') + '<i class="hg-center"></i></div>' +
+      '<i class="hg-cur" style="left:' + dispPos(pos).toFixed(1) + '%"></i>' +
+      '</div>';
+    html += '<div class="hg-zones">' + zoneLabelsHtml(h, lv) + '</div>';
+    var avgHtml;
+    if (avg) {
+      var ap = (price / avg - 1) * 100;
+      avgHtml = '<span class="hm-grow">▼ 평단 <b>' + escapeHtml(fmtPrice(avg, item.unit, item.key)) + '</b> <i class="' + (ap >= 0 ? 'up' : 'down') + '">' + pctTxt(ap, 1) + '</i></span>';
+    } else {
+      avgHtml = '<span class="hm-grow mut">▼ 내 평단 – (상세에서 입력)</span>';
+    }
+    html += '<div class="hero-meta">' +
+      '<span>현재 <b>' + escapeHtml(fmtPrice(price, item.unit, item.key)) + '</b> <i class="' + c.cls + '">' + c.html + '</i>' + (!qq.live ? ' <span class="mut">종가</span>' : '') + '</span>' +
+      '<span>중심 대비 <b class="cz' + zone + '">' + pctTxt(stPct, 1) + '</b></span>' +
+      avgHtml +
+      '</div>';
+    box.innerHTML = html;
+  }
+
+  function gaugeDetailHtml(item, h, price) {
+    var lv = levelsOf(h);
+    var zone = gauge5Zone(lv, price), zd = zoneDef(zone);
+    var avg = getAvg(item.key);
+    var pos = gauge5Pos(lv, price), avgPos = avg ? gauge5Pos(lv, avg) : null;
+    var stPct = (price / lv[2] - 1) * 100;
+    var unit = item.unit;
+    var v = h.valuation || {}, st = h.stats || {}, mc = health.macro || {};
+    var out = '';
+    out += '<div class="hg">' +
+      (avg ? '<i class="hg-avg" style="left:' + dispPos(avgPos).toFixed(1) + '%">▼</i>' : '') +
+      '<div class="hg-bar">' + zoneBlocksHtml('hg-z') + '<i class="hg-center"></i></div>' +
+      '<i class="hg-cur" style="left:' + dispPos(pos).toFixed(1) + '%"></i></div>';
+    out += '<div class="hg-zones">' + zoneLabelsHtml(h, lv) + '</div>';
+    out += '<div class="gd-state cz' + zone + '">' + zd.emoji + ' ' + escapeHtml(zd.label) + ' 구간 · 중심선 대비 ' + pctTxt(stPct, 1) + '</div>';
+    var vsClose = (price / h.price - 1) * 100;
+    out += '<div class="gd-sub">현재가 ' + escapeHtml(fmtPrice(price, unit, item.key)) + ' (기준 ' + fmtAsOf(h.asof) + ' 종가 대비 ' + pctTxt(vsClose, 2) + ') · 1칸(왼쪽)이 진짜 손절, 5칸(오른쪽)이 과열</div>';
+    out += '<table class="gd-zone-tbl"><tbody>';
+    for (var i = 0; i < 5; i++) {
+      var d = zoneDef(i + 1);
+      var vp = (lv[i] / price - 1) * 100;
+      out += '<tr' + (i === zone - 1 ? ' class="cur"' : '') + '>' +
+        '<td class="zl"><span class="cz' + (i + 1) + '">' + d.emoji + ' ' + escapeHtml(d.label) + '</span></td>' +
+        '<td class="num">' + escapeHtml(fmtPrice(lv[i], unit, item.key)) + '</td>' +
+        '<td class="num">' + pctTxt(vp, 1) + '</td></tr>';
+    }
+    out += '</tbody></table>';
+    out += '<div class="gd-note">' + escapeHtml(zd.desc || '') + '</div>';
+
+    out += '<div class="gd-sec">왜 이 중심선인가</div><ul class="gd-list">';
+    out += '<li><span class="gd-k">종목 성격</span> ' + escapeHtml(h.type_label || '') + '</li>';
+    out += '<li><span class="gd-k">🎯 중심선</span> <b>' + escapeHtml(fmtPrice(lv[2], unit, item.key)) + '</b> — ' + escapeHtml(h.center_note || '') + '</li>';
+    if (typeof v.per === 'number' || typeof v.eps === 'number') {
+      out += '<li><span class="gd-k">PER·EPS</span> PER ' + vTxt(v.per, '배', 2) + ' · EPS ' + escapeHtml(fmtPrice(v.eps, unit, 'EPS')) + (v.per_asof ? ' (' + escapeHtml(v.per_asof) + ')' : '') +
+        (typeof v.fwd_per === 'number' ? ' / 추정PER ' + vTxt(v.fwd_per, '배', 2) + ' · 추정EPS ' + escapeHtml(fmtPrice(v.fwd_eps, unit, 'EPS')) : '') + '</li>';
+    }
+    if (typeof v.pbr === 'number' || typeof v.bps === 'number') {
+      out += '<li><span class="gd-k">PBR·BPS</span> PBR ' + vTxt(v.pbr, '배', 2) + ' · BPS ' + escapeHtml(fmtPrice(v.bps, unit, 'BPS')) + (v.pbr_asof ? ' (' + escapeHtml(v.pbr_asof) + ')' : '') + '</li>';
+    }
+    if (typeof v.div_yield === 'number') {
+      var sp = (typeof mc.us10y === 'number') ? (v.div_yield - mc.us10y) : null;
+      out += '<li><span class="gd-k">배당</span> 수익률 ' + vTxt(v.div_yield, '%', 2) + (typeof v.dps === 'number' ? ' · DPS ' + escapeHtml(fmtPrice(v.dps, unit, 'DPS')) : '') +
+        (sp !== null ? ' · 미10년물 대비 ' + pctTxt(sp, 2) + 'p' : '') + '</li>';
+    }
+    if (typeof v.etf_nav === 'number') {
+      out += '<li><span class="gd-k">ETF</span> NAV ' + vTxt(v.etf_nav, '', 2) + ' · 괴리율 ' + vTxt(v.etf_deviation, '%', 2) + (typeof v.etf_div_ttm === 'number' ? ' · 배당 TTM ' + vTxt(v.etf_div_ttm, '%', 2) : '') + '</li>';
+    }
+    if (typeof v.market_cap_eok === 'number') {
+      var capTxt = v.market_cap_eok >= 10000 ? (fmtNum(v.market_cap_eok / 10000, 2) + '조원') : (fmtNum(v.market_cap_eok, 0) + '억원');
+      out += '<li><span class="gd-k">시총</span> ' + escapeHtml(capTxt) + '</li>';
+    }
+    if (typeof v.flow5_pct_of_cap === 'number') {
+      out += '<li><span class="gd-k">5일 수급</span> 외인+기관 ' + (v.flow5_net_eok >= 0 ? '+' : '') + fmtNum(v.flow5_net_eok, 0) + '억원 (시총 대비 ' + pctTxt(v.flow5_pct_of_cap, 3) + ') → 수급보정 ×' + vTxt(v.flow_mult, '', 4) + '</li>';
+    } else {
+      out += '<li><span class="gd-k">5일 수급</span> 해외·지수·코인은 외인·기관 수급 데이터 없음 (수급보정 없음)</li>';
+    }
+    out += '</ul>';
+
+    out += '<div class="gd-sec">6개월 통계 · 개미 털기</div><ul class="gd-list">';
+    out += '<li><span class="gd-k">고가 상회율</span> 최근 ' + (st.up_window || 129) + '거래일 일간 고가가 전일 종가 대비: 중앙 ' + pctTxt(st.up_p50_pct, 2) + ' · p75 ' + pctTxt(st.up_p75_pct, 2) + ' · p90 ' + pctTxt(st.up_p90_pct, 2) + '</li>';
+    if (typeof st.near_p75_price === 'number') {
+      out += '<li><span class="gd-k">현재가 기준</span> p75 ' + escapeHtml(fmtPrice(st.near_p75_price, unit, item.key)) + ' · p90 ' + escapeHtml(fmtPrice(st.near_p90_price, unit, item.key)) + (typeof st.ma20_p75_pct === 'number' ? ' · 20일선 대비 p75 ' + pctTxt(st.ma20_p75_pct, 2) + ' / p90 ' + pctTxt(st.ma20_p90_pct, 2) : '') + '</li>';
+    }
+    out += '<li><span class="gd-k">20일선 털기</span> 가짜 이탈 ' + (st.fb20_count || 0) + '회 / 전체 이탈 ' + (st.fb20_episodes || 0) + '회' + (typeof st.fb20_fake_ratio_pct === 'number' ? ' (' + st.fb20_fake_ratio_pct.toFixed(0) + '%)' : '') +
+      (typeof st.fb20_avg_pct === 'number' ? ' · 평균 깊이 ' + pctTxt(st.fb20_avg_pct, 2) + ' · 최대 ' + pctTxt(st.fb20_max_pct, 2) + ' · 당일 복귀 ' + (st.fb20_same_day || 0) + '회' : '') +
+      (st.shakeout_default ? ' · 표본 부족 → 기본 ' + pctTxt(mc.shakeout_default_pct || -3.5, 1) + ' 사용' : '') + '</li>';
+    out += '<li><span class="gd-k">60일선 털기</span> 가짜 이탈 ' + (st.fb60_count || 0) + '회 / 전체 이탈 ' + (st.fb60_episodes || 0) + '회' + (typeof st.fb60_avg_pct === 'number' ? ' · 평균 깊이 ' + pctTxt(st.fb60_avg_pct, 2) : '') + '</li>';
+    out += '<li><span class="gd-k">이평선</span> 20일선 ' + escapeHtml(fmtPrice(st.ma20, unit, item.key)) + ' · 60일선 ' + escapeHtml(st.ma60 ? fmtPrice(st.ma60, unit, item.key) : '–') + ' · 120일선 ' + escapeHtml(st.ma120 ? fmtPrice(st.ma120, unit, item.key) : '–') + ' — 현재가가 ' + (st.below_ma60 ? '60일선 아래(이탈)' : '60일선 위(유지)') + ' · ' + (st.above_ma20 ? '20일선 위' : '20일선 아래') + '</li>';
+    out += '<li><span class="gd-k">거시</span> 미 10년물 ' + vTxt(mc.us10y, '%', 3) + ' (' + escapeHtml(mc.us10y_asof || '') + ') · 기준 ' + vTxt(mc.base_rate, '%', 1) + ' → 배수 ×' + vTxt(mc.rate_adj, '', 4) + ' · 수급 k=' + (mc.flow_k || 5) + '</li>';
+    out += '<li><span class="gd-k">데이터</span> ' + escapeHtml(h.src || '') + ' · ' + fmtAsOf(h.asof) + ' 종가 기준 · 갱신 ' + escapeHtml((health.updated_at || '').slice(0, 16).replace('T', ' ')) + '</li>';
+    out += '</ul>';
+
+    out += '<div class="gd-sec">▼ 내 평단 (역세모) — 이 기기에만 저장</div>';
+    out += '<div class="gd-avg-row">' +
+      '<input id="gdAvgInput" type="number" inputmode="decimal" step="any" placeholder="평단가 입력" value="' + (avg ? escapeHtml(String(avg)) : '') + '">' +
+      '<button class="save" id="gdAvgSave" type="button">저장</button>' +
+      '<button id="gdAvgDel" type="button">삭제</button></div>';
+    var msg;
+    if (avg) {
+      msg = '▼ 평단 ' + fmtPrice(avg, unit, item.key) + ' — 현재가 대비 ' + pctTxt((price / avg - 1) * 100, 1) + ' · 중심선 대비 ' + pctTxt((avg / lv[2] - 1) * 100, 1) + '. ';
+    } else {
+      msg = '아직 평단이 없습니다. 입력하고 저장하면 게이지 위 ▼ 마커가 나타납니다. ';
+    }
+    out += '<div class="gd-note" id="gdAvgMsg">' + escapeHtml(msg) + '브라우저 localStorage에만 저장되며 공개 GitHub 저장소에는 올라가지 않습니다.</div>';
+    var ex = h.existing || {};
+    var exParts = [];
+    if (typeof ex.stop === 'number') exParts.push('손절 ' + fmtPrice(ex.stop, unit, item.key));
+    if (typeof ex.target === 'number') exParts.push('확정이익 ' + fmtPrice(ex.target, unit, item.key));
+    if (typeof ex.breakout === 'number') exParts.push('돌파선 ' + fmtPrice(ex.breakout, unit, item.key));
+    if (exParts.length) out += '<div class="gd-note">참고 · levels.json 기존 기준선: ' + escapeHtml(exParts.join(' · ')) + '</div>';
+    return out;
+  }
+
+  function bindGaugeModal(key) {
+    var inp = $('gdAvgInput'), sv = $('gdAvgSave'), dl = $('gdAvgDel');
+    if (!inp || !sv) return;
+    function save() {
+      var val = parseFloat(String(inp.value).replace(/,/g, '').trim());
+      if (!(isFinite(val) && val > 0)) { var m = $('gdAvgMsg'); if (m) m.textContent = '숫자로 평단가를 입력해 주세요.'; return; }
+      avgPrices[key] = val;
+      saveAvgMap();
+      renderAllGauges();
+      openGaugeModal(key);
+    }
+    sv.addEventListener('click', save);
+    inp.addEventListener('keydown', function (e) { var k = e.key || ''; if (k === 'Enter' || e.keyCode === 13) { e.preventDefault(); save(); } });
+    dl.addEventListener('click', function () {
+      if (avgPrices[key] !== undefined) { delete avgPrices[key]; saveAvgMap(); }
+      renderAllGauges();
+      openGaugeModal(key);
+    });
+  }
+
+  function openGaugeModal(key) {
+    var item = null;
+    for (var i = 0; i < watchlist.length; i++) { if (watchlist[i].key === key) { item = watchlist[i]; break; } }
+    var h = healthFor(key);
+    if (!item || !h) return;
+    var lv = levelsOf(h);
+    if (!lv) return;
+    var qq = liveQuoteFor(item, h);
+    if (!qq) return;
+    $('mTime').textContent = '기준 ' + fmtAsOf(h.asof) + ' 종가';
+    $('mCat').textContent = '5칸 체력 게이지';
+    $('mSrc').textContent = h.src || '';
+    $('mTitle').textContent = (SHORT_NAMES[key] || h.name) + ' · ' + (h.type_label || '');
+    var body = $('mBody');
+    body.innerHTML = gaugeDetailHtml(item, h, qq.price);
+    body.scrollTop = 0;
+    $('modal').classList.remove('hidden');
+    bindGaugeModal(key);
   }
 
   /* ====================== 데이터: 파일 (watchlist / levels / reports) ====================== */
@@ -1696,7 +2236,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     return Promise.all([loadCnbc(), loadUpbit(), loadDvol(), loadTradingView()]);
   }
   function refreshFiles() {
-    return Promise.all([loadWatchlist(), loadReports(), loadHv20()]);
+    return Promise.all([loadWatchlist(), loadReports(), loadHv20(), loadHealth()]);
   }
   function refreshAll() {
     if (refreshing) return;
@@ -1747,6 +2287,21 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
   function bindEvents() {
     $('btnRefresh').addEventListener('click', refreshAll);
     $('btnTheme').addEventListener('click', toggleTheme);
+    $('heroCard').addEventListener('click', function () { if (selKey) openGaugeModal(selKey); });
+    $('heroCard').addEventListener('keydown', function (e) {
+      var k = e.key || '';
+      if (k === 'Enter' || k === ' ' || e.keyCode === 13 || e.keyCode === 32) {
+        e.preventDefault(); if (selKey) openGaugeModal(selKey);
+      }
+    });
+    var grid = $('gaugeGrid');
+    if (grid) grid.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== grid) {
+        if (t.id && t.id.indexOf('g_') === 0) { selectStock(t.id.slice(2)); return; }
+        t = t.parentNode;
+      }
+    });
     $('reportCard').addEventListener('click', function () { if (reports[0]) openModal(reports[0]); });
     $('reportCard').addEventListener('keydown', function (e) {
       var k = e.key || '';
@@ -1769,7 +2324,9 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
 
   /* ====================== 초기화 ====================== */
   function init() {
+    loadAvgMap();
     syncThemeUI(currentTheme());
+    applyZoneCss();
     buildSignals();
     renderSignals();
     bindEvents();
@@ -1778,7 +2335,7 @@ html[data-theme="light"] .chip { background: #dbeafe; color: #0369a1; }
     acquireWakeLock();
     refreshAll();
     setInterval(function () { loadCnbc(); loadUpbit(); loadDvol(); loadTradingView(); }, REFRESH_LIVE);
-    setInterval(function () { loadWatchlist(); loadReports(); loadHv20(); }, REFRESH_FILES);
+    setInterval(function () { loadWatchlist(); loadReports(); loadHv20(); loadHealth(); }, REFRESH_FILES);
     setInterval(acquireWakeLock, 60000);
   }
 
