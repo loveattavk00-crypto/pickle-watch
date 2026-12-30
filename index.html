@@ -648,6 +648,93 @@ html[data-theme="light"] .gd-list { color: #1e293b; }
 html[data-theme="light"] .gd-avg-row input { color: #0f172a; background: #fff; border-color: #94a3b8; }
 html[data-theme="light"] .gd-avg-row button { color: #0f172a; background: #dce3ec; border-color: #94a3b8; }
 html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+
+/* ====================== 상단 탭 + 마켓맵 (게이지 기본 유지) ====================== */
+.tabbar { flex: 0 0 auto; display: flex; gap: 4px; height: 25px; }
+.tab-btn {
+  flex: 1 1 0; min-width: 0; height: 25px; padding: 0 4px;
+  font-size: 11px; font-weight: 800; letter-spacing: -.01em;
+  color: #9fb4d8; background: #101c36; border: 1px solid #24375c; border-radius: 8px;
+  cursor: pointer; touch-action: manipulation; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tab-btn.on { color: #fff; background: #1d4ed8; border-color: #4f8cff; box-shadow: 0 0 8px rgba(79, 140, 255, .30); }
+.tab-btn:active { filter: brightness(1.18); }
+
+.map-view {
+  display: none; flex: 1 1 auto; min-height: 0; min-width: 0;
+  flex-direction: column; gap: 6px;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; padding-bottom: 2px;
+}
+.map-view::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* 탭이 게이지가 아니면 게이지 요소를 숨기고 해당 마켓맵만 표시 */
+#app[data-tab="kr"] > :not(.topbar):not(.tabbar):not(#viewKR),
+#app[data-tab="us"] > :not(.topbar):not(.tabbar):not(#viewUS) { display: none !important; }
+#app[data-tab="kr"] > #viewKR, #app[data-tab="us"] > #viewUS { display: flex; }
+
+.mm-head { flex: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 2px; white-space: nowrap; }
+.mm-title { font-size: 12.5px; font-weight: 900; color: #eaf1ff; }
+.mm-title .mut { font-size: 10px; font-weight: 700; }
+.mm-updated { font-size: 9.5px; font-weight: 700; color: #8ea3c7; overflow: hidden; text-overflow: ellipsis; }
+.mm-indices { flex: 0 0 auto; display: flex; gap: 5px; }
+.mm-idx {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 4px;
+  padding: 4px 8px; border-radius: 8px; background: #101c36; border: 1px solid #1d2c4b;
+  font-size: 11px; font-weight: 800; color: #cfe0ff; white-space: nowrap;
+}
+.mm-idx .v { font-family: var(--mono); font-weight: 800; color: #f4f8ff; font-variant-numeric: tabular-nums; }
+.mm-idx .p { font-family: var(--mono); font-weight: 900; font-variant-numeric: tabular-nums; }
+.mm-legend { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 2px; font-size: 9.5px; font-weight: 700; color: #8ea3c7; white-space: nowrap; }
+.mm-legend .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
+.mm-legend .sw.up { background: #d63030; } .mm-legend .sw.down { background: #2563eb; }
+.mm-body { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.mm-msg { padding: 18px 10px; text-align: center; font-size: 12px; font-weight: 700; color: #8ea3c7; line-height: 1.5; }
+.mm-sector { background: #0d1830; border: 1px solid #1d2c4b; border-radius: 10px; padding: 4px 5px 5px; }
+.mm-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 2px 3px; white-space: nowrap; }
+.mm-sec-name { font-size: 11.5px; font-weight: 900; color: #dbe7ff; }
+.mm-sec-chg { font-family: var(--mono); font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.mm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 44px; grid-auto-flow: dense; gap: 3px; }
+.mm-tile {
+  min-width: 0; min-height: 0; overflow: hidden; border-radius: 6px;
+  padding: 3px 5px 2px; border: 1px solid rgba(255, 255, 255, .16);
+  display: flex; flex-direction: column; justify-content: space-between; color: #fff;
+}
+.mm-tile.sz2 { grid-column: span 2; }
+.mm-tile.sz4 { grid-column: span 2; grid-row: span 2; }
+.mm-tile .n { font-size: 10.5px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 1px rgba(0, 0, 0, .35); }
+.mm-tile .c { font-family: var(--mono); font-size: 11px; font-weight: 900; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mm-tile .p { font-size: 8.5px; font-weight: 700; line-height: 1.15; color: rgba(255, 255, 255, .84); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.mm-tile.sz2 .n { font-size: 11.5px; }
+.mm-tile.sz4 .n { font-size: 13.5px; }
+.mm-tile.sz4 .c { font-size: 16px; }
+.mm-tile.sz2 .p, .mm-tile.sz4 .p { font-size: 9.5px; }
+.mm-foot { flex: 0 0 auto; padding: 0 2px; font-size: 9px; font-weight: 700; color: #64789c; }
+.tv-heat { flex: 1 1 auto; min-height: 360px; height: 68vh; border-radius: 10px; overflow: hidden; border: 1px solid #1d2c4b; background: #0d1830; }
+
+@media (min-width: 760px) and (min-height: 560px) {
+  .tabbar { height: 28px; }
+  .tab-btn { height: 28px; font-size: 12px; }
+  .mm-title { font-size: 14px; }
+  .mm-sec-name { font-size: 13px; }
+  .mm-sec-chg { font-size: 12.5px; }
+  .mm-tiles { grid-auto-rows: 50px; }
+  .mm-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 6px; }
+  .mm-tile .n { font-size: 12px; }
+  .mm-tile .c { font-size: 12.5px; }
+  .mm-tile.sz2 .n { font-size: 13px; }
+  .mm-tile.sz4 .n { font-size: 15px; }
+  .mm-tile.sz4 .c { font-size: 19px; }
+  .mm-tile .p, .mm-tile.sz2 .p, .mm-tile.sz4 .p { font-size: 10px; }
+}
+html[data-theme="light"] .tab-btn { background: #dce3ec; border-color: #94a3b8; color: #334155; }
+html[data-theme="light"] .tab-btn.on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+html[data-theme="light"] .mm-title { color: #0f172a; }
+html[data-theme="light"] .mm-updated, html[data-theme="light"] .mm-legend, html[data-theme="light"] .mm-foot, html[data-theme="light"] .mm-msg { color: #475569; }
+html[data-theme="light"] .mm-idx { background: #e2e8f0; border-color: #94a3b8; color: #334155; }
+html[data-theme="light"] .mm-idx .v { color: #0f172a; }
+html[data-theme="light"] .mm-sector { background: #e2e8f0; border-color: #94a3b8; }
+html[data-theme="light"] .mm-sec-name { color: #0f172a; }
+html[data-theme="light"] .tv-heat { border-color: #94a3b8; }
 </style>
 </head>
 <body>
@@ -663,6 +750,12 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
       <button id="btnTheme" class="theme-btn" type="button" aria-label="다크 모드 (누르면 라이트 모드)" title="다크 모드 (누르면 라이트 모드)">🌙</button>
     </div>
   </header>
+
+  <nav class="tabbar" role="tablist" aria-label="화면 전환">
+    <button class="tab-btn on" type="button" role="tab" aria-selected="true" data-tab="gauge">게이지</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="kr">🇰🇷 한국 마켓맵</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="us">🇺🇸 미국 마켓맵</button>
+  </nav>
 
   <section class="signals panel" aria-label="3대 신호등">
     <div class="sig-head">
@@ -717,6 +810,30 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     </div>
     <div id="footSrc" class="foot-src">지수·미장 CNBC · 코인 Upbit/Deribit · 한국주식 TradingView(20분 지연) · 5칸 체력 Naver·Yahoo 일봉(전일 종가)</div>
   </footer>
+
+  <section id="viewKR" class="map-view" aria-label="한국 마켓맵">
+    <div class="mm-head">
+      <div class="mm-title">🇰🇷 한국 마켓맵 <span class="mut">KOSPI·KOSDAQ 시총 상위</span></div>
+      <div id="mmUpdated" class="mm-updated">불러오는 중…</div>
+    </div>
+    <div id="mmIndices" class="mm-indices"></div>
+    <div class="mm-legend">
+      <span><i class="sw up"></i>상승</span>
+      <span><i class="sw down"></i>하락</span>
+      <span>타일 크기 = 시가총액</span>
+    </div>
+    <div id="mmBody" class="mm-body"></div>
+    <div class="mm-foot">출처: NAVER 증권 공개 시세 · 참고용 시세 지도(매매 신호 아님)</div>
+  </section>
+
+  <section id="viewUS" class="map-view" aria-label="미국 마켓맵">
+    <div class="mm-head">
+      <div class="mm-title">🇺🇸 미국 마켓맵 <span class="mut">S&amp;P 500 섹터 히트맵</span></div>
+      <div class="mm-updated">TradingView 위젯</div>
+    </div>
+    <div id="tvHeat" class="tv-heat"></div>
+    <div class="mm-foot">TradingView 무료 히트맵 위젯 · 지연 시세 · 탭을 열 때 불러옵니다</div>
+  </section>
 </main>
 
 <div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -948,8 +1065,18 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
 
   /* ====================== 상태 ====================== */
   /* 상단 3대 신호등 카드에만 표시하는 지표 — 하단 종목 타일 목록에서는 중복 제외.
+     제외 목록은 하드코딩하지 않고 levels.json의 tile_exclude(원격 JSON)에서 읽어 채운다.
      watchlist.json 원본의 VIX 항목은 PC 오이 구버전 호환을 위해 그대로 두고, 화면 표시만 거른다. */
-  var TILE_EXCLUDE = { VIX: true, VKOSPI: true };
+  var TILE_EXCLUDE = {};
+  function parseTileExclude(list) {
+    var m = {};
+    if (Array.isArray(list)) {
+      for (var i = 0; i < list.length; i++) {
+        if (typeof list[i] === 'string' && list[i]) m[list[i]] = true;
+      }
+    }
+    return m;
+  }
   var watchlist = [];
   var levels = {};
   var reports = [];
@@ -1862,6 +1989,7 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
       var list = res[0];
       if (!Array.isArray(list)) throw new Error('watchlist format');
       levels = res[1] || {};
+      TILE_EXCLUDE = parseTileExclude(levels.tile_exclude);
       applyTheme(levels.theme);
       signalCfg = parseSignals(levels.signals);
       renderSignals();
@@ -2349,6 +2477,7 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     var btn = $('btnRefresh');
     if (btn) { btn.classList.add('busy'); btn.textContent = '↻ 갱신 중…'; }
     refreshFiles().then(refreshLive).then(function () {
+      if (marketmap || activeTab === 'kr') loadMarketmap();
       refreshing = false;
       if (btn) { btn.classList.remove('busy'); btn.textContent = '↻ 새로고침'; }
     });
@@ -2360,6 +2489,143 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     }
     if (!lastLive.cnbc || now - lastLive.cnbc > REFRESH_LIVE) { loadCnbc(); loadUpbit(); loadDvol(); }
     if (!lastLive.tv || now - lastLive.tv > REFRESH_LIVE) loadTradingView();
+  }
+
+  /* ====================== 마켓맵 탭 (한국 정적 히트맵 · 미국 TradingView 위젯) ====================== */
+  var activeTab = 'gauge';
+  var marketmap = null;
+  var marketmapBusy = false;
+  var usHeatLoaded = false;
+
+  function setTab(tab) {
+    if (tab !== 'kr' && tab !== 'us') tab = 'gauge';
+    activeTab = tab;
+    var app = $('app');
+    if (app) app.setAttribute('data-tab', tab);
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-tab') === tab;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    if (tab === 'kr' && !marketmap && !marketmapBusy) loadMarketmap();
+    if (tab === 'us') ensureUsHeatmap();
+  }
+
+  /* 상승=빨강 / 하락=파랑 (한국 증시 색 관례) · 변동폭 5%에서 최대 채도 */
+  function mmColor(pct) {
+    var p = (typeof pct === 'number' && isFinite(pct)) ? pct : 0;
+    var base = [56, 66, 88];
+    var target = p > 0 ? [214, 48, 48] : (p < 0 ? [37, 99, 235] : [71, 85, 105]);
+    var t = p === 0 ? 0.55 : Math.min(Math.abs(p) / 5, 1);
+    if (t < 0.18) t = 0.18;
+    var c = [];
+    for (var i = 0; i < 3; i++) c.push(Math.round(base[i] + (target[i] - base[i]) * t));
+    return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+  }
+  function mmCapTxt(cap) {
+    if (typeof cap !== 'number' || !isFinite(cap) || cap <= 0) return '';
+    if (cap >= 10000) return fmtNum(cap / 10000, cap >= 1000000 ? 0 : 1) + '조';
+    return fmtNum(cap, 0) + '억';
+  }
+  function mmPctTxt(pct) {
+    if (typeof pct !== 'number' || !isFinite(pct)) return '–';
+    if (Math.abs(pct) < 0.005) return '0.00%';
+    return (pct > 0 ? '+' : '') + pct.toFixed(2) + '%';
+  }
+  function loadMarketmap() {
+    if (marketmapBusy) return;
+    marketmapBusy = true;
+    var upd = $('mmUpdated');
+    if (upd && !marketmap) upd.textContent = '불러오는 중…';
+    fetchJSON('marketmap.json?ts=' + Date.now(), 10000).then(function (d) {
+      marketmapBusy = false;
+      if (!d || !Array.isArray(d.sectors) || !d.sectors.length) throw new Error('marketmap format');
+      marketmap = d;
+      renderMarketmap();
+    }).catch(function () {
+      marketmapBusy = false;
+      var upd2 = $('mmUpdated'); if (upd2) upd2.textContent = '불러오기 실패';
+      var body = $('mmBody');
+      if (body && !marketmap) body.innerHTML = '<div class="mm-msg">한국 마켓맵을 불러오지 못했습니다.<br>잠시 후 ↻ 새로고침을 눌러 주세요.</div>';
+    });
+  }
+  function renderMarketmap() {
+    var d = marketmap; if (!d) return;
+    var upd = $('mmUpdated');
+    if (upd) {
+      var m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(d.asof || d.updated_at || ''));
+      upd.textContent = (m ? parseInt(m[2], 10) + '/' + parseInt(m[3], 10) + ' 종가 · ' : '') + 'NAVER';
+    }
+    var idxBox = $('mmIndices');
+    if (idxBox) {
+      var ih = '';
+      var idxs = Array.isArray(d.indices) ? d.indices : [];
+      for (var i = 0; i < idxs.length; i++) {
+        var ix = idxs[i];
+        var ip = (typeof ix.change_pct === 'number' && isFinite(ix.change_pct)) ? ix.change_pct : null;
+        var icls = ip === null ? 'flat' : (ip > 0 ? 'up' : (ip < 0 ? 'down' : 'flat'));
+        ih += '<div class="mm-idx"><span>' + escapeHtml(ix.name || '') + ' <b class="v">' + escapeHtml(String(ix.close || '–')) + '</b></span>' +
+          '<span class="p ' + icls + '">' + escapeHtml(mmPctTxt(ip)) + '</span></div>';
+      }
+      idxBox.innerHTML = ih;
+    }
+    var body = $('mmBody'); if (!body) return;
+    var html = '';
+    for (var s = 0; s < d.sectors.length; s++) {
+      var sec = d.sectors[s];
+      var sp = (typeof sec.change_pct === 'number' && isFinite(sec.change_pct)) ? sec.change_pct : null;
+      var scls = sp === null ? 'flat' : (sp > 0 ? 'up' : (sp < 0 ? 'down' : 'flat'));
+      html += '<div class="mm-sector"><div class="mm-sec-head"><span class="mm-sec-name">' + escapeHtml(sec.name || '') + '</span>' +
+        '<span class="mm-sec-chg ' + scls + '">' + escapeHtml(mmPctTxt(sp)) + '</span></div><div class="mm-tiles">';
+      var stocks = Array.isArray(sec.stocks) ? sec.stocks : [];
+      for (var k = 0; k < stocks.length; k++) {
+        var st = stocks[k];
+        var cap = (typeof st.market_cap === 'number') ? st.market_cap : 0;
+        var sz = cap >= 3000000 ? ' sz4' : (cap >= 400000 ? ' sz2' : '');
+        var pctStr = mmPctTxt(st.change_pct);
+        var sub = fmtNum(st.price, 0) + '원 · ' + mmCapTxt(cap);
+        html += '<div class="mm-tile' + sz + '" style="background:' + mmColor(st.change_pct) + '" title="' +
+          escapeHtml((st.name || '') + ' · ' + pctStr + ' · ' + sub + (st.market ? ' · ' + st.market : '')) + '">' +
+          '<span class="n">' + escapeHtml(st.name || '') + '</span>' +
+          '<span class="c">' + escapeHtml(pctStr) + '</span>' +
+          (sz ? '<span class="p">' + escapeHtml(sub) + '</span>' : '') +
+          '</div>';
+      }
+      html += '</div></div>';
+    }
+    body.innerHTML = html;
+  }
+  /* 미국 마켓맵: TradingView 무료 Stock Heatmap 위젯을 탭 첫 클릭 때만 지연 로드 */
+  function ensureUsHeatmap() {
+    if (usHeatLoaded) return;
+    var box = $('tvHeat'); if (!box) return;
+    usHeatLoaded = true;
+    box.innerHTML = '<div class="tradingview-widget-container" style="height:100%;width:100%">' +
+      '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+    var host = box.querySelector('.tradingview-widget-container');
+    if (!host) return;
+    var sc = document.createElement('script');
+    sc.type = 'text/javascript';
+    sc.async = true;
+    sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js';
+    sc.text = JSON.stringify({
+      exchanges: [],
+      dataSource: 'SPX500',
+      grouping: 'sector',
+      blockSize: 'market_cap_basic',
+      blockColor: 'change',
+      locale: 'kr',
+      symbolUrl: '',
+      colorTheme: 'dark',
+      hasTopBar: true,
+      isDataSetEnabled: true,
+      isZoomEnabled: true,
+      hasSymbolTooltip: true,
+      width: '100%',
+      height: '100%'
+    });
+    host.appendChild(sc);
   }
 
   /* ====================== 테마 (다크 기본 · 라이트 토글, localStorage 유지) ====================== */
@@ -2392,6 +2658,10 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
   function bindEvents() {
     $('btnRefresh').addEventListener('click', refreshAll);
     $('btnTheme').addEventListener('click', toggleTheme);
+    var tabs = document.querySelectorAll('.tab-btn');
+    for (var ti = 0; ti < tabs.length; ti++) {
+      tabs[ti].addEventListener('click', function () { setTab(this.getAttribute('data-tab')); });
+    }
     $('heroCard').addEventListener('click', function () { if (selKey) openGaugeModal(selKey); });
     $('heroCard').addEventListener('keydown', function (e) {
       var k = e.key || '';
@@ -2440,6 +2710,7 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     buildSignals();
     renderSignals();
     bindEvents();
+    setTab('gauge');
     tickClock();
     setInterval(tickClock, 1000);
     acquireWakeLock();
