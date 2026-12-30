@@ -226,10 +226,10 @@
     "source": "yahoo",
     "symbol": "128940.KS",
     "unit": "원",
-    "target": 470000.0,
-    "stop": 422000.0,
+    "target": 458000.0,
+    "stop": 427000.0,
     "wave_mode": "reversion",
-    "wave_note": "국내 제약 대형주 (KOSPI) · 3색 기준: 손절 422,000원 / 확정이익 470,000원 / 돌파선 480,000원"
+    "wave_note": "국내 제약 대형주 (KOSPI) · 3색 기준: 손절 427,000원 / 확정이익 458,000원 / 돌파선 475,500원"
   },
   {
     "key": "FARMSTORY",
