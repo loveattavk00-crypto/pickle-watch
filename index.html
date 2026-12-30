@@ -188,10 +188,11 @@ button { font-family: inherit; }
 .gauge-grid {
   flex: 1 1 auto; min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(52px, auto);
+  /* 좁은 폰: 한 줄에 종목 하나(전폭) — 2줄 헤더와 게이지가 크고 읽기 쉽다. 넓은 화면은 미디어쿼리에서 2열 */
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(86px, auto);
   align-content: start;
-  gap: 4px;
+  gap: 5px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -200,8 +201,8 @@ button { font-family: inherit; }
 .gauge-grid::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .gcell {
   background: #131c2e;
-  border: 1px solid #273449; border-radius: 8px;
-  padding: 3px 6px 3px; min-width: 0; min-height: 0; overflow: hidden;
+  border: 2px solid #273449; border-radius: 11px;
+  padding: 5px 10px 7px; min-width: 0; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
   transition: background-color .5s ease, border-color .5s ease, box-shadow .5s ease;
 }
@@ -282,15 +283,40 @@ button { font-family: inherit; }
 .hero-state { font-size: 10.5px; font-weight: 900; flex: 0 0 auto; }
 .hero-btn { height: 24px; padding: 0 8px; flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: #0b1529; background: #ffe600; border: 1px solid #ffe600; border-radius: 7px; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
 .hero-btn:active { background: #fff36b; }
-.hg { position: relative; padding: 15px 3px 12px; }
-.hg-bar { position: relative; display: flex; height: 18px; border-radius: 5px; overflow: hidden; }
-.hg-z { flex: 1 1 20%; height: 100%; }
-.hg-z + .hg-z { box-shadow: inset 2px 0 0 #050913; }
-.hg-z.z1 { background: var(--z1); } .hg-z.z2 { background: var(--z2); } .hg-z.z3 { background: var(--z3); }
-.hg-z.z4 { background: var(--z4); } .hg-z.z5 { background: var(--z5); }
-.hg-center { position: absolute; left: 50%; top: 0; width: 2px; height: 100%; background: rgba(255, 255, 255, .92); transform: translateX(-50%); pointer-events: none; }
-.hg-avg { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-size: 13px; line-height: 15px; font-weight: 900; color: #ffffff; text-shadow: 0 0 3px #000, 0 1px 1px #000; pointer-events: none; }
-.hg-cur { position: absolute; bottom: 0; width: 0; height: 0; transform: translateX(-50%); border-left: 5.5px solid transparent; border-right: 5.5px solid transparent; border-bottom: 9px solid #ffe600; filter: drop-shadow(0 0 1px #000); pointer-events: none; }
+/* ===== 5칸 게이지 막대 v3 (전 종목 타일 · 상단 큰 카드 · 상세 모달 공용) =====
+   왼쪽 흰 채움(현재가까지) · 오른쪽 짙은 남색 빈칸 · 5구간 경계 눈금 4개(20/40/60/80%)
+   · 가운데 흰 중심 기둥(50%) · 현재가 노란 세로 막대 · 양 끝 빨강(손절)/파랑(목표) 캡 · 평단 ▼ 역삼각형
+   눈금은 흰 채움 위에서는 짙은 남색, 어두운 빈칸 위에서는 밝은 흰색(어두운 테두리)으로 자동 반전된다. */
+.g5 {
+  --g5-pad: 13px;         /* ▼ 삼각형이 들어갈 위 여백 */
+  --g5-h: 13px;           /* 막대 높이 */
+  --g5-cur-w: 3px;        /* 현재가 노란 막대 굵기 */
+  --g5-pill-w: 4px;       /* 중심선(50%) 흰 기둥 굵기 */
+  --g5-pill-ov: 3px;      /* 중심 기둥 위아래 돌출 */
+  --g5-cur-ov: 3px;       /* 노란 막대 위아래 돌출 */
+  --g5-cap-w: 3px;        /* 양 끝 캡 굵기 */
+  --g5-triw: 12px;        /* ▼ 역삼각형 너비 */
+  --g5-trih: 10px;        /* ▼ 역삼각형 높이 */
+  position: relative; padding-top: var(--g5-pad); min-width: 0; flex: 0 0 auto;
+}
+.g5.lg { --g5-pad: 20px; --g5-h: 24px; --g5-cur-w: 5px; --g5-pill-w: 6px; --g5-pill-ov: 4px; --g5-cur-ov: 5px; --g5-cap-w: 4px; --g5-triw: 20px; --g5-trih: 17px; }
+.g5-bar { position: relative; height: var(--g5-h); border-radius: 4px; overflow: hidden; background: linear-gradient(180deg, #0a1120 0%, #15223c 100%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6); }
+.g5-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(180deg, #ffffff 0%, #eef2f8 100%); z-index: 1; }
+.g5-cap { position: absolute; top: 0; bottom: 0; width: var(--g5-cap-w); z-index: 2; }
+.g5-cap.l { left: 0; background: #ff4d5e; }
+.g5-cap.r { right: 0; background: #4cc9f5; }
+.g5-grid, .g5-gridcut { position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; z-index: 2; }
+.g5-grid .gl, .g5-gridcut .gl { position: absolute; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); }
+/* 어두운 빈칸 위: 밝은 흰 눈금 + 어두운 테두리/은은한 빛 */
+.g5-grid .gl { background: #f3f7ff; box-shadow: 0 0 0 1px rgba(3, 7, 16, .9), 0 0 4px rgba(190, 215, 255, .55); }
+/* 흰 채움 위: 짙은 남색 눈금 (clip-path로 채움 영역만) */
+.g5-gridcut { z-index: 3; }
+.g5-gridcut .gl { background: #0b1324; }
+.g5-pillar { position: absolute; left: 50%; top: calc(var(--g5-pad) - var(--g5-pill-ov)); height: calc(var(--g5-h) + var(--g5-pill-ov) * 2); width: var(--g5-pill-w); transform: translateX(-50%); background: #ffffff; border-radius: 999px; box-shadow: 0 0 0 1.5px #050913; z-index: 4; pointer-events: none; }
+.g5-cur { position: absolute; top: calc(var(--g5-pad) - var(--g5-cur-ov)); height: calc(var(--g5-h) + var(--g5-cur-ov) * 2); width: var(--g5-cur-w); transform: translateX(-50%); background: linear-gradient(180deg, #fff59d 0%, #ffe234 45%, #eab308 100%); border-radius: 2px; box-shadow: 0 0 0 1.5px #050913; z-index: 5; pointer-events: none; }
+.g5-avg { position: absolute; top: calc(var(--g5-pad) - var(--g5-trih) - 1px); width: var(--g5-triw); height: var(--g5-trih); transform: translateX(-50%); color: #ff4d4f; z-index: 6; pointer-events: none; }
+.g5-avg.ok { color: #4ade80; }
+.g5-avg svg { display: block; width: 100%; height: 100%; }
 .hg-zones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 4px; }
 .hg-zc { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; line-height: 1.18; }
 .hg-zc .zl { font-size: 9px; font-weight: 800; white-space: nowrap; }
@@ -302,27 +328,51 @@ button { font-family: inherit; }
 .hero-meta .hm-grow { margin-left: auto; }
 .hero-meta i { font-style: normal; font-weight: 800; }
 
-/* 전 종목 타일: 5칸 미니 게이지 + 상태 배지 */
-.gcell.z1 { border-color: #7a1f30; } .gcell.z2 { border-color: #7a4a0c; } .gcell.z3 { border-color: #17603a; }
-.gcell.z4 { border-color: #0e5a70; } .gcell.z5 { border-color: #6b1a75; }
+/* 전 종목 타일 v3: 존 색으로 꽉 찬 카드 + 밝은 테두리 + 2줄 헤더 + 5칸 게이지 */
+.gcell.z1 { background: linear-gradient(180deg, #ab1f1f 0%, #801313 100%); border-color: #ff8a8a; --blink-glow: rgba(255, 138, 138, .70); }
+.gcell.z2 { background: linear-gradient(180deg, #e3521d 0%, #bb370f 100%); border-color: #ffb07d; --blink-glow: rgba(255, 176, 125, .60); }
+.gcell.z3 { background: linear-gradient(180deg, #1d7f46 0%, #125e34 100%); border-color: #50d98c; }
+.gcell.z4 { background: linear-gradient(180deg, #0d73a4 0%, #075985 100%); border-color: #4cc9f5; --blink-glow: rgba(76, 201, 245, .70); }
+.gcell.z5 { background: linear-gradient(180deg, #8126cf 0%, #581c87 100%); border-color: #c084fc; --blink-glow: rgba(192, 132, 252, .65); }
 .gcell.sel { outline: 2px solid #ffe600; outline-offset: -2px; }
+/* 깜빡임: 손절(빨강)·목표(파랑) 0.6s 빠르게 / 털기(주황)·과열(보라) 1.8s 느리게 / 중심(초록) 고정 */
+.gcell.z1, .gcell.z4 { animation: v3blinkFast .6s ease-in-out infinite; }
+.gcell.z2, .gcell.z5 { animation: v3blinkSlow 1.8s ease-in-out infinite; }
+@keyframes v3blinkFast {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  50% { filter: brightness(1.20); box-shadow: 0 0 14px 1px var(--blink-glow, rgba(255, 255, 255, .5)); }
+}
+@keyframes v3blinkSlow {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  50% { filter: brightness(1.13); box-shadow: 0 0 12px 1px var(--blink-glow, rgba(255, 255, 255, .45)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gcell.z1, .gcell.z2, .gcell.z4, .gcell.z5 { animation: none; }
+}
 .g-st { flex: 0 0 auto; font-size: 9px; font-weight: 900; color: #fff; padding: 1px 5px; border-radius: 5px; white-space: nowrap; line-height: 1.25; }
 .g-st.z1 { background: var(--z1); } .g-st.z2 { background: var(--z2); } .g-st.z3 { background: var(--z3); }
 .g-st.z4 { background: var(--z4); } .g-st.z5 { background: var(--z5); }
-.g5 { position: relative; height: 24px; flex: 0 0 auto; margin-top: 1px; }
-.g5-avg { position: absolute; top: -1px; transform: translateX(-50%); font-style: normal; font-size: 9px; line-height: 10px; font-weight: 900; color: #ffffff; text-shadow: 0 0 2px #000, 0 1px 0 #000; pointer-events: none; }
-.g5-bar { position: absolute; left: 1px; right: 1px; top: 10px; height: 8px; display: flex; border-radius: 3px; overflow: hidden; }
-.g5-z { flex: 1 1 20%; height: 100%; }
-.g5-z + .g5-z { box-shadow: inset 1.5px 0 0 #050913; }
-.g5-z.z1 { background: var(--z1); } .g5-z.z2 { background: var(--z2); } .g5-z.z3 { background: var(--z3); }
-.g5-z.z4 { background: var(--z4); } .g5-z.z5 { background: var(--z5); }
-.g5-center { position: absolute; left: 50%; top: 0; width: 1.5px; height: 100%; background: rgba(255, 255, 255, .92); transform: translateX(-50%); }
-.g5-cur { position: absolute; top: 19px; width: 0; height: 0; transform: translateX(-50%); border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-bottom: 5px solid #ffe600; filter: drop-shadow(0 0 1px #000); pointer-events: none; }
-/* 상단 범례 칩 */
+/* 타일 1행: 종목명 + 상태 배지 알약 | 오른쪽 등락률 */
+.v3-r1 { display: flex; align-items: center; gap: 5px; min-width: 0; height: 21px; white-space: nowrap; }
+.v3-r1 .g-name { flex: 0 1 auto; min-width: 0; font-size: 17px; font-weight: 900; color: #fff; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+.v3-r1 .g-st { flex: 0 0 auto; font-size: 11.5px; padding: 1px 8px 2px; border-radius: 999px; background: rgba(0, 0, 0, .24); border: 1.5px solid rgba(255, 255, 255, .85); }
+.v3-r1 .g-tag { flex: 0 0 auto; font-style: normal; font-size: 9px; font-weight: 800; color: #fff; border: 1px solid rgba(255, 255, 255, .7); border-radius: 4px; padding: 0 3px; background: rgba(0, 0, 0, .2); line-height: 1.3; }
+.v3-r1 .g-chg { flex: 0 0 auto; margin-left: auto; font-size: 13.5px; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; color: #ffe066; }
+.v3-r1 .g-chg.down { color: #d3e8ff; }
+.v3-r1 .g-chg.flat { color: #e2e8f0; }
+/* 타일 2행: 현재가 + 평단 알약 | 오른쪽 중심 대비 % */
+.v3-r2 { display: flex; align-items: center; gap: 5px; min-width: 0; height: 26px; margin-top: 1px; white-space: nowrap; }
+.v3-r2 .g-price { flex: 0 0 auto; font-family: inherit; font-size: 21px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.05; text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+.v3-r2 .g-avg { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 900; padding: 1px 8px 2px; border-radius: 8px; background: rgba(0, 0, 0, .24); border: 1.5px solid rgba(255, 255, 255, .62); font-variant-numeric: tabular-nums; line-height: 1.25; }
+.v3-r2 .g-avg.loss { color: #ffc2b6; border-color: rgba(255, 194, 182, .82); }
+.v3-r2 .g-avg.gain { color: #8df5b6; border-color: rgba(141, 245, 182, .82); }
+.v3-r2 .g-cdiff { flex: 0 0 auto; margin-left: auto; font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, .84); font-variant-numeric: tabular-nums; }
+.v3-r2 .g-cdiff b { font-weight: 900; color: #fff; }
+/* 상단 범례 칩 (v3 카드 색) */
 .zl-chip { display: inline-flex; align-items: center; gap: 2px; font-size: 8.5px; font-weight: 800; white-space: nowrap; }
 .zl-chip::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 2px; background: #64748b; }
-.zl-chip.z1::before { background: var(--z1); } .zl-chip.z2::before { background: var(--z2); } .zl-chip.z3::before { background: var(--z3); }
-.zl-chip.z4::before { background: var(--z4); } .zl-chip.z5::before { background: var(--z5); }
+.zl-chip.z1::before { background: #ab1f1f; } .zl-chip.z2::before { background: #e3521d; } .zl-chip.z3::before { background: #1d7f46; }
+.zl-chip.z4::before { background: #0d73a4; } .zl-chip.z5::before { background: #8126cf; }
 
 /* 5칸 상세(모달) */
 .gd-state { font-size: 13.5px; font-weight: 900; margin: 4px 0 2px; }
@@ -419,12 +469,18 @@ button { font-family: inherit; }
   .rp-title { font-size: 15px; }
   .rp-sum { font-size: 12px; }
   .rp-meta { font-size: 11px; }
-  .gauge-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(58px, auto); align-content: start; gap: 6px; }
-  .gcell { padding: 5px 9px 4px; }
-  .g-name { font-size: 13px; }
-  .g-pct { font-size: 12.5px; }
-  .g-price { font-size: 12px; }
-  .g-chg { font-size: 11px; }
+  .gauge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(98px, auto); align-content: start; gap: 6px; }
+  .gcell { padding: 6px 12px 9px; }
+  .v3-r1 { height: 24px; gap: 6px; }
+  .v3-r1 .g-name { font-size: 19px; }
+  .v3-r1 .g-st { font-size: 12.5px; padding: 2px 9px 3px; }
+  .v3-r1 .g-tag { font-size: 10px; }
+  .v3-r1 .g-chg { font-size: 15px; }
+  .v3-r2 { height: 30px; gap: 6px; }
+  .v3-r2 .g-price { font-size: 24px; }
+  .v3-r2 .g-avg { font-size: 14px; }
+  .v3-r2 .g-cdiff { font-size: 13px; }
+  .g5 { --g5-pad: 15px; --g5-h: 15px; --g5-triw: 14px; --g5-trih: 12px; --g5-cur-w: 4px; --g5-pill-w: 5px; --g5-pill-ov: 4px; --g5-cur-ov: 4px; --g5-cap-w: 4px; }
   .foot-row { font-size: 11px; }
   .foot-src { font-size: 9.5px; }
   .hero { padding: 8px 12px 9px; }
@@ -432,21 +488,28 @@ button { font-family: inherit; }
   .hero-state { font-size: 12.5px; }
   .hero-type { font-size: 10px; }
   .hero-btn { height: 28px; font-size: 12px; padding: 0 11px; }
-  .hg { padding: 18px 4px 14px; }
-  .hg-bar { height: 22px; }
   .hg-zc .zl { font-size: 10.5px; }
   .hg-zc .zp { font-size: 12.5px; }
   .hero-meta { font-size: 12px; }
-  .g-st { font-size: 10px; padding: 1px 6px; }
-  .g5 { height: 26px; }
-  .g5-cur { top: 20px; }
+}
+@media (min-width: 1100px) and (min-height: 560px) {
+  #app { max-width: 1200px; }
+  .gauge-grid { grid-auto-rows: minmax(112px, auto); }
+  .v3-r1 { height: 27px; gap: 7px; }
+  .v3-r1 .g-name { font-size: 21px; }
+  .v3-r1 .g-st { font-size: 13.5px; padding: 2px 10px 3px; }
+  .v3-r1 .g-chg { font-size: 17px; }
+  .v3-r2 { height: 34px; gap: 7px; }
+  .v3-r2 .g-price { font-size: 27px; }
+  .v3-r2 .g-avg { font-size: 15.5px; }
+  .v3-r2 .g-cdiff { font-size: 14.5px; }
+  .g5 { --g5-pad: 17px; --g5-h: 17px; --g5-triw: 16px; --g5-trih: 14px; --g5-cur-w: 5px; --g5-pill-w: 6px; --g5-pill-ov: 4px; --g5-cur-ov: 5px; --g5-cap-w: 4px; }
 }
 @media (max-height: 700px) {
   /* 신호등 하단 보조 텍스트(경계·VKOSPI 보정값)는 짧은 화면에서도 숨기지 않는다. */
   .foot-src { display: none; }
   .rp-sum { display: none; }
-  .hg { padding: 13px 3px 10px; }
-  .hg-bar { height: 15px; }
+  .g5.lg { --g5-pad: 17px; --g5-h: 20px; --g5-triw: 17px; --g5-trih: 14px; }
   .hg-zc .zp { font-size: 10px; }
 }
 
@@ -510,20 +573,20 @@ html[data-theme="light"] .rp-hint { color: #475569; }
 html[data-theme="light"] .rp-title { color: #0f172a; }
 html[data-theme="light"] .rp-sum { color: #475569; }
 /* 전 종목 전광판: 미수신(대기) 중립 카드만 소프트 그레이 카드 + 진한 글씨 + 진한 바 (4색 카드는 그대로) */
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) { background: #e2e8f0; border-color: #94a3b8; box-shadow: none; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-name { color: #0f172a; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-price { color: #0f172a; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-tag { color: #1d4ed8; border-color: #93c5fd; background: #dbeafe; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .g-tag.g-ext { color: #92400e; border-color: #f59e0b; background: #fef3c7; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-track { background: #cbd5e1; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-fill { background: #334155; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-grid .gl { background: rgba(15, 23, 42, .16); }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-grid .gl.g50 { background: rgba(15, 23, 42, .40); }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-gridcut .gl { background: rgba(255, 255, 255, .72); }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-gridcut .gl.g50 { background: #ffffff; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-tick.t-stop { background: #dc2626; box-shadow: none; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-tick.t-target { background: var(--th-target, #f472b6); box-shadow: none; }
-html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red) .gb-tick.t-brk { background: #0284c7; box-shadow: none; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) { background: #e2e8f0; border-color: #94a3b8; box-shadow: none; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .g-name { color: #0f172a; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .g-price { color: #0f172a; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .g-tag { color: #1d4ed8; border-color: #93c5fd; background: #dbeafe; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .g-tag.g-ext { color: #92400e; border-color: #f59e0b; background: #fef3c7; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-track { background: #cbd5e1; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-fill { background: #334155; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-grid .gl { background: rgba(15, 23, 42, .16); }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-grid .gl.g50 { background: rgba(15, 23, 42, .40); }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-gridcut .gl { background: rgba(255, 255, 255, .72); }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-gridcut .gl.g50 { background: #ffffff; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-tick.t-stop { background: #dc2626; box-shadow: none; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-tick.t-target { background: var(--th-target, #f472b6); box-shadow: none; }
+html[data-theme="light"] .gcell:not(.st-cyan):not(.st-green):not(.st-amber):not(.st-red):not(.z1):not(.z2):not(.z3):not(.z4):not(.z5) .gb-tick.t-brk { background: #0284c7; box-shadow: none; }
 html[data-theme="light"] .c-auto { color: #334155; }
 html[data-theme="light"] .c-neutral { color: #0f172a; }
 html[data-theme="light"] .c-wait { color: #475569; }
@@ -574,7 +637,6 @@ html[data-theme="light"] .hg-zc.z4 .zl, html[data-theme="light"] .cz4 { color: #
 html[data-theme="light"] .hg-zc.z5 .zl, html[data-theme="light"] .cz5 { color: #a21caf; }
 html[data-theme="light"] .hero-meta { color: #334155; }
 html[data-theme="light"] .hero-meta b { color: #0f172a; }
-html[data-theme="light"] .hg-avg, html[data-theme="light"] .g5-avg { color: #0f172a; text-shadow: 0 0 2px #fff, 0 1px 0 #fff; }
 html[data-theme="light"] .gcell.sel { outline-color: #b45309; }
 html[data-theme="light"] .zl-chip { color: #334155; }
 html[data-theme="light"] .gd-sub, html[data-theme="light"] .gd-note, html[data-theme="light"] .gd-k { color: #475569; }
@@ -1447,7 +1509,45 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     if (price < b3) return 4;
     return 5;
   }
-  function dispPos(p) { return clamp(p, 4.5, 95.5); }
+  /* 막대 양 끝(0%·100%)에 걸린 현재가·평단 마커가 반쪽만 보이지 않도록 1.5~98.5% 안으로 조금 당겨 그린다. */
+  function g5Disp(p) { return clamp(p, 1.5, 98.5); }
+  /* 5칸 게이지 막대 HTML (전 종목 타일 · 상단 큰 카드 · 상세 모달 공용)
+     왼쪽 흰 채움 · 오른쪽 짙은 남색 빈칸 · 구간 눈금 4개(20/40/60/80%) — 채움 위 어두운 선 / 빈칸 위 밝은 흰 선
+     · 가운데 흰 중심 기둥(50%) · 현재가 노란 막대 · 양 끝 빨강/파랑 캡 · 내 평단 ▼ 역삼각형(현재<평단 빨강, ≥ 평단 초록) */
+  function gauge5Html(lv, price, avg, big) {
+    var pos = lv ? gauge5Pos(lv, price) : null;
+    var avgPos = (lv && avg !== null && typeof avg !== 'undefined' && isFinite(avg) && avg > 0) ? gauge5Pos(lv, avg) : null;
+    var fillPct = pos !== null ? g5Disp(pos) : 0;
+    var ticks = '';
+    for (var i = 1; i <= 4; i++) ticks += '<i class="gl" style="left:' + (i * 20) + '%"></i>';
+    var s = '<div class="g5' + (big ? ' lg' : '') + '">';
+    if (avgPos !== null) {
+      s += '<i class="g5-avg' + (price >= avg ? ' ok' : '') + '" style="left:' + g5Disp(avgPos).toFixed(2) + '%">' +
+        '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 2.8 H21.4 L12 17.2 Z" fill="currentColor" stroke="#050913" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke"/></svg></i>';
+    }
+    s += '<div class="g5-bar">' +
+      (pos !== null ? '<i class="g5-fill" style="width:' + fillPct.toFixed(2) + '%"></i>' : '') +
+      '<i class="g5-cap l"></i><i class="g5-cap r"></i>' +
+      '<i class="g5-grid">' + ticks + '</i>' +
+      '<i class="g5-gridcut" style="clip-path:inset(0 ' + (100 - fillPct).toFixed(2) + '% 0 0)">' + ticks + '</i>' +
+      '</div>' +
+      '<i class="g5-pillar"></i>' +
+      (pos !== null ? '<i class="g5-cur" style="left:' + fillPct.toFixed(2) + '%"></i>' : '') +
+      '</div>';
+    return s;
+  }
+  /* 내 평단 가격 표기: 타일 평단 알약용 — 원은 '원' 없이 숫자만(100만 이상은 'N만') */
+  function fmtAvgPrice(v, unit, key) {
+    if (v === null || typeof v === 'undefined' || isNaN(v)) return '–';
+    if (unit === '$') return '$' + fmtNum(v, 2);
+    if (unit === '%') return fmtNum(v, 3) + '%';
+    if (unit === '원') {
+      if (key === 'USDKRW') return fmtNum(v, 2);
+      if (v >= 1000000) return fmtNum(v / 10000, 0) + '만';
+      return fmtNum(v, v < 100 ? 1 : 0);
+    }
+    return fmtNum(v, 2);
+  }
   function liveQuoteFor(item, h) {
     var q = quotes[item.key];
     if (q && typeof q.price === 'number' && isFinite(q.price) && q.price > 0) {
@@ -1470,11 +1570,6 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
       return fmtNum(v, a < 10 ? 2 : 1);
     }
     return fmtNum(v, a >= 1000 ? 0 : 2);
-  }
-  function zoneBlocksHtml(cls) {
-    var s = '';
-    for (var i = 1; i <= 5; i++) s += '<i class="' + cls + ' z' + i + '"></i>';
-    return s;
   }
   function zoneLabelsHtml(h, lv) {
     var s = '';
@@ -1529,31 +1624,34 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     var qq = liveQuoteFor(item, h);
     if (!lv || !qq) {
       cell.className = 'gcell' + (selKey === item.key ? ' sel' : '');
-      cell.innerHTML = '<div class="g-top"><span class="g-name">' + escapeHtml(name) + '</span><span class="g-pct c-wait">–</span></div>' +
-        '<div class="g-mid"><span class="g-price">불러오는 중…</span><span class="g-chg flat"></span></div>' +
-        '<div class="g5"><div class="g5-bar">' + zoneBlocksHtml('g5-z') + '<i class="g5-center"></i></div></div>';
+      cell.innerHTML = '<div class="v3-r1"><span class="g-name">' + escapeHtml(name) + '</span>' +
+        '<span class="g-chg flat">불러오는 중…</span></div>' +
+        '<div class="v3-r2"><span class="g-price">–</span></div>' +
+        gauge5Html(null, null, null, false);
       return;
     }
-    var pos = gauge5Pos(lv, qq.price);
     var zone = gauge5Zone(lv, qq.price);
     var zd = zoneDef(zone);
     var avg = getAvg(item.key);
-    var avgPos = avg ? gauge5Pos(lv, avg) : null;
     var c = chgText(qq.pct);
-    var extTag = qq.ext ? '<em class="g-tag g-ext">' + escapeHtml(qq.ext) + '</em>' : '';
+    var extTag = qq.ext ? '<em class="g-tag">' + escapeHtml(qq.ext) + '</em>' : '';
     var tag = '';
     if (/^UPBIT_/.test(item.key) && quotes[item.key] && quotes[item.key].src === 'Bithumb') tag = '<em class="g-tag">Bithumb</em>';
+    var avgHtml = avg ? '<span class="g-avg ' + (qq.price >= avg ? 'gain' : 'loss') + '">평단 ' + escapeHtml(fmtAvgPrice(avg, item.unit, item.key)) + '</span>' : '';
+    var stPct = (qq.price / lv[2] - 1) * 100;
     cell.className = 'gcell z' + zone + (selKey === item.key ? ' sel' : '');
     cell.innerHTML =
-      '<div class="g-top"><span class="g-name">' + escapeHtml(name) + extTag + tag + '</span>' +
-        '<span class="g-st z' + zone + '">' + escapeHtml(zd.short) + '</span></div>' +
-      '<div class="g-mid"><span class="g-price">' + escapeHtml(fmtPrice(qq.price, item.unit, item.key)) + '</span>' +
-        '<span class="g-chg ' + c.cls + '">' + escapeHtml(c.html) + '</span></div>' +
-      '<div class="g5">' +
-        (avg ? '<i class="g5-avg" style="left:' + dispPos(avgPos).toFixed(1) + '%">▼</i>' : '') +
-        '<div class="g5-bar">' + zoneBlocksHtml('g5-z') + '<i class="g5-center"></i></div>' +
-        '<i class="g5-cur" style="left:' + dispPos(pos).toFixed(1) + '%"></i>' +
-      '</div>';
+      '<div class="v3-r1">' +
+        '<span class="g-name">' + escapeHtml(name) + '</span>' + extTag + tag +
+        '<span class="g-st">' + escapeHtml(zd.short) + '</span>' +
+        '<span class="g-chg ' + c.cls + '">' + escapeHtml(c.html) + '</span>' +
+      '</div>' +
+      '<div class="v3-r2">' +
+        '<span class="g-price">' + escapeHtml(fmtPrice(qq.price, item.unit, item.key)) + '</span>' +
+        avgHtml +
+        '<span class="g-cdiff">중심 대비 <b>' + pctTxt(stPct, 2) + '</b></span>' +
+      '</div>' +
+      gauge5Html(lv, qq.price, avg, false);
   }
 
   function renderGauge(item) {
@@ -1602,18 +1700,14 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     var qq = liveQuoteFor(item, h);
     if (!qq) return;
     var price = qq.price;
-    var pos = gauge5Pos(lv, price), zone = gauge5Zone(lv, price), zd = zoneDef(zone);
-    var avg = getAvg(item.key), avgPos = avg ? gauge5Pos(lv, avg) : null;
+    var zone = gauge5Zone(lv, price), zd = zoneDef(zone);
+    var avg = getAvg(item.key);
     var c = chgText(qq.pct);
     if (typeEl) { typeEl.textContent = h.type_short || ''; typeEl.title = h.type_label || ''; }
     if (stateEl) { stateEl.textContent = zd.emoji + ' ' + zd.label; stateEl.className = 'hero-state cz' + zone; }
     var stPct = (price / lv[2] - 1) * 100;
     var html = '';
-    html += '<div class="hg">' +
-      (avg ? '<i class="hg-avg" style="left:' + dispPos(avgPos).toFixed(1) + '%">▼</i>' : '') +
-      '<div class="hg-bar">' + zoneBlocksHtml('hg-z') + '<i class="hg-center"></i></div>' +
-      '<i class="hg-cur" style="left:' + dispPos(pos).toFixed(1) + '%"></i>' +
-      '</div>';
+    html += gauge5Html(lv, price, avg, true);
     html += '<div class="hg-zones">' + zoneLabelsHtml(h, lv) + '</div>';
     var avgHtml;
     if (avg) {
@@ -1634,15 +1728,11 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     var lv = levelsOf(h);
     var zone = gauge5Zone(lv, price), zd = zoneDef(zone);
     var avg = getAvg(item.key);
-    var pos = gauge5Pos(lv, price), avgPos = avg ? gauge5Pos(lv, avg) : null;
     var stPct = (price / lv[2] - 1) * 100;
     var unit = item.unit;
     var v = h.valuation || {}, st = h.stats || {}, mc = health.macro || {};
     var out = '';
-    out += '<div class="hg">' +
-      (avg ? '<i class="hg-avg" style="left:' + dispPos(avgPos).toFixed(1) + '%">▼</i>' : '') +
-      '<div class="hg-bar">' + zoneBlocksHtml('hg-z') + '<i class="hg-center"></i></div>' +
-      '<i class="hg-cur" style="left:' + dispPos(pos).toFixed(1) + '%"></i></div>';
+    out += gauge5Html(lv, price, avg, true);
     out += '<div class="hg-zones">' + zoneLabelsHtml(h, lv) + '</div>';
     out += '<div class="gd-state cz' + zone + '">' + zd.emoji + ' ' + escapeHtml(zd.label) + ' 구간 · 중심선 대비 ' + pctTxt(stPct, 1) + '</div>';
     var vsClose = (price / h.price - 1) * 100;
@@ -2313,7 +2403,12 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     if (grid) grid.addEventListener('click', function (e) {
       var t = e.target;
       while (t && t !== grid) {
-        if (t.id && t.id.indexOf('g_') === 0) { selectStock(t.id.slice(2)); return; }
+        if (t.id && t.id.indexOf('g_') === 0) {
+          var key = t.id.slice(2);
+          selectStock(key);
+          openGaugeModal(key);
+          return;
+        }
         t = t.parentNode;
       }
     });
