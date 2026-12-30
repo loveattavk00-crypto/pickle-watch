@@ -1616,25 +1616,37 @@ html[data-theme="light"] .tv-heat { border-color: #94a3b8; }
     for (var j = 1; j < 5; j++) { if (!(a[j] > a[j - 1])) return null; }
     return a;
   }
-  /* 5칸 등폭 지도: 각 칸의 대표 레벨(z1..z5)이 그 칸의 한가운데(10·30·50·70·90%)에 온다.
-     현재가/평단 위치는 인접 레벨 사이 선형 보간, 양끝은 같은 간격만큼 연장해 0·100%에서 자른다. */
+  /* 5칸 구간 지도: 실제 기준선을 경계 눈금(20/40/60/80%)에 그대로 맞춘다.
+     a[0] 손절 → 20% · a[1] 개미 털기 → 40% · a[2] 중심 → 50% · a[3] 목표 p75 → 60% · a[4] 과열 p90 → 80%
+     (1칸 0~20% 손절 · 2칸 20~40% 털기 · 3칸 40~60% 중심 · 4칸 60~80% 목표 · 5칸 80~100% 과열)
+     현재가/평단 위치는 인접 기준선 사이 선형 보간, 양끝은 같은 간격만큼 연장해 0·100%에서 자른다. */
   function gauge5Pos(a, price) {
     if (!a || typeof price !== 'number' || !isFinite(price)) return null;
     var p;
-    if (price <= a[1]) p = 10 + (price - a[0]) / (a[1] - a[0]) * 20;
-    else if (price <= a[2]) p = 30 + (price - a[1]) / (a[2] - a[1]) * 20;
-    else if (price <= a[3]) p = 50 + (price - a[2]) / (a[3] - a[2]) * 20;
-    else if (price <= a[4]) p = 70 + (price - a[3]) / (a[4] - a[3]) * 20;
-    else p = 90 + (price - a[4]) / (a[4] - a[3]) * 20;
+    if (price < a[0]) {
+      var span0 = Math.max(a[1] - a[0], Math.abs(a[0]) * 0.025, 1e-9);
+      p = 20 - (a[0] - price) / span0 * 20;
+    } else if (price < a[1]) {
+      p = 20 + (price - a[0]) / (a[1] - a[0]) * 20;
+    } else if (price < a[2]) {
+      p = 40 + (price - a[1]) / (a[2] - a[1]) * 10;
+    } else if (price < a[3]) {
+      p = 50 + (price - a[2]) / (a[3] - a[2]) * 10;
+    } else if (price < a[4]) {
+      p = 60 + (price - a[3]) / (a[4] - a[3]) * 20;
+    } else {
+      var span4 = Math.max(a[4] - a[3], Math.abs(a[4]) * 0.025, 1e-9);
+      p = 80 + (price - a[4]) / span4 * 20;
+    }
     return clamp(p, 0, 100);
   }
+  /* 5칸 판정 = 실제 기준선과 직접 비교 (중간점 아님). gauge5Pos 구간 경계와 1:1 일치. */
   function gauge5Zone(a, price) {
-    var b0 = (a[0] + a[1]) / 2, b1 = (a[1] + a[2]) / 2, b2 = (a[2] + a[3]) / 2, b3 = (a[3] + a[4]) / 2;
-    if (price < b0) return 1;
-    if (price < b1) return 2;
-    if (price < b2) return 3;
-    if (price < b3) return 4;
-    return 5;
+    if (price < a[0]) return 1; // 진짜 손절 (a[0] 미만)
+    if (price < a[1]) return 2; // 개미 털기 (a[0] ~ a[1] 미만)
+    if (price < a[3]) return 3; // 중심 (a[1] ~ 목표 p75 미만)
+    if (price < a[4]) return 4; // 목표 (p75 ~ 과열 p90 미만)
+    return 5;                   // 과열 (p90 이상)
   }
   /* 막대 양 끝(0%·100%)에 걸린 현재가·평단 마커가 반쪽만 보이지 않도록 1.5~98.5% 안으로 조금 당겨 그린다. */
   function g5Disp(p) { return clamp(p, 1.5, 98.5); }
