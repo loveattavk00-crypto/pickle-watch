@@ -328,6 +328,8 @@ button { font-family: inherit; }
 .gd-state { font-size: 13.5px; font-weight: 900; margin: 4px 0 2px; }
 .gd-sub { font-size: 11.5px; color: #9fb4d8; margin: 0 0 4px; }
 .gd-zone-tbl { width: 100%; border-collapse: collapse; margin: 6px 0 2px; font-size: 12.5px; }
+.gd-zone-tbl th { text-align: left; font-size: 10.5px; font-weight: 800; color: #8ea3c7; padding: 2px 4px 4px; border-bottom: 1px solid #22375c; white-space: nowrap; }
+.gd-zone-tbl th.num { text-align: right; }
 .gd-zone-tbl td { padding: 5px 4px; border-bottom: 1px solid #22375c; }
 .gd-zone-tbl td.num { text-align: right; font-family: var(--mono); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gd-zone-tbl td.zl { font-weight: 900; white-space: nowrap; }
@@ -577,6 +579,7 @@ html[data-theme="light"] .gcell.sel { outline-color: #b45309; }
 html[data-theme="light"] .zl-chip { color: #334155; }
 html[data-theme="light"] .gd-sub, html[data-theme="light"] .gd-note, html[data-theme="light"] .gd-k { color: #475569; }
 html[data-theme="light"] .gd-zone-tbl td { border-bottom-color: #94a3b8; }
+html[data-theme="light"] .gd-zone-tbl th { color: #475569; border-bottom-color: #94a3b8; }
 html[data-theme="light"] .gd-zone-tbl tr.cur td { background: #fef9c3; }
 html[data-theme="light"] .gd-sec { color: #1d4ed8; }
 html[data-theme="light"] .gd-list { color: #1e293b; }
@@ -1338,7 +1341,7 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
   var ZONES5_FALLBACK = [
     { id: 1, label: '진짜 손절', hlabel: '진짜 손절', short: '손절', emoji: '🔴', color: '#c81e3a', text: '#ff8a96', desc: '중심선 -6% 아래 · 60일선 이탈(15:20 종가 기준)이면 손절 구간' },
     { id: 2, label: '개미 털기', hlabel: '개미 털기', short: '털기', emoji: '🟠', color: '#d97706', text: '#ffc266', desc: '중심선 아래 개미 털기(가짜 이탈) 평균 깊이 구간' },
-    { id: 3, label: '🎯 중심선', hlabel: '🎯 중심', short: '중심', emoji: '🎯', color: '#16a34a', text: '#5ee592', desc: 'PER/PBR·EPS·배당에 금리와 5일 수급을 반영한 객관적 체력 중심값' },
+    { id: 3, label: '중심선', hlabel: '🎯 중심', short: '중심', emoji: '🎯', color: '#16a34a', text: '#5ee592', desc: 'PER/PBR·EPS·배당에 금리와 5일 수급을 반영한 객관적 체력 중심값' },
     { id: 4, label: '목표 (p75)', hlabel: '목표 p75', short: '목표', emoji: '📈', color: '#0891b2', text: '#4fd8ff', desc: '최근 6개월(129거래일) 고가 상회율 상위 25%(p75) — 적정 상단' },
     { id: 5, label: '과열·돌파 (p90)', hlabel: '과열 p90', short: '과열', emoji: '🔥', color: '#c026d3', text: '#f0a6ff', desc: '같은 분포 상위 10%(p90) — 뉴스·수급 폭발/과열 구간' }
   ];
@@ -1640,7 +1643,7 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
     out += '<div class="gd-state cz' + zone + '">' + zd.emoji + ' ' + escapeHtml(zd.label) + ' 구간 · 중심선 대비 ' + pctTxt(stPct, 1) + '</div>';
     var vsClose = (price / h.price - 1) * 100;
     out += '<div class="gd-sub">현재가 ' + escapeHtml(fmtPrice(price, unit, item.key)) + ' (기준 ' + fmtAsOf(h.asof) + ' 종가 대비 ' + pctTxt(vsClose, 2) + ') · 1칸(왼쪽)이 진짜 손절, 5칸(오른쪽)이 과열</div>';
-    out += '<table class="gd-zone-tbl"><tbody>';
+    out += '<table class="gd-zone-tbl"><thead><tr><th>구간 (1~5칸)</th><th class="num">가격</th><th class="num">현재가 대비</th></tr></thead><tbody>';
     for (var i = 0; i < 5; i++) {
       var d = zoneDef(i + 1);
       var vp = (lv[i] / price - 1) * 100;
