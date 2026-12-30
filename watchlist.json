@@ -230,6 +230,17 @@
     "target": 1140
   },
   {
+    "key": "NAVER",
+    "name": "NAVER (035420)",
+    "source": "yahoo",
+    "symbol": "035420.KS",
+    "unit": "원",
+    "target": 170000.0,
+    "stop": 149000.0,
+    "wave_mode": "reversion",
+    "wave_note": "국내 인터넷 플랫폼 대형주 (KOSPI) · 3색 기준: 손절 149,000원 / 확정이익 170,000원 / 돌파선 173,500원"
+  },
+  {
     "key": "UPBIT_BTC",
     "name": "비트코인 (업비트)",
     "source": "upbit",

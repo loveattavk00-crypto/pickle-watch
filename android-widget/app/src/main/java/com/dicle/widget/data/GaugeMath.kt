@@ -55,7 +55,8 @@ object GaugeMath {
         "KBFG" to "KB금융",
         "LGES" to "LG에너지솔루션",
         "HANMI" to "한미약품",
-        "FARMSTORY" to "팜스토리"
+        "FARMSTORY" to "팜스토리",
+        "NAVER" to "네이버"
     )
 
     fun clamp(v: Double, lo: Double, hi: Double): Double = if (v < lo) lo else if (v > hi) hi else v
