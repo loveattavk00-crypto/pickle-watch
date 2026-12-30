@@ -122,6 +122,17 @@
     "wave_note": "3배 인버스 감쇠(기준선 20봉 -8.19%). 고 -19.19%(19.7%) vs 저 -4.34% · SOXS 급등=SOX 공포극단→되돌림"
   },
   {
+    "key": "SOXL",
+    "name": "SOXL (반도체3배레버리지)",
+    "source": "yahoo",
+    "symbol": "SOXL",
+    "unit": "$",
+    "target": 40.5,
+    "stop": 34.8,
+    "wave_mode": "reversion",
+    "wave_note": "반도체 3배 레버리지 ETF (AMEX) · 3색 기준: 손절 $34.80 / 확정이익 $40.50 / 돌파선 $42.50"
+  },
+  {
     "key": "IONQ",
     "name": "아이온큐 (IONQ)",
     "source": "yahoo",
@@ -216,9 +227,9 @@
     "symbol": "128940.KS",
     "unit": "원",
     "target": 470000.0,
-    "stop": 410000.0,
+    "stop": 422000.0,
     "wave_mode": "reversion",
-    "wave_note": "국내 제약 대형주 (KOSPI) · 3색 기준: 손절 410,000원 / 확정이익 470,000원"
+    "wave_note": "국내 제약 대형주 (KOSPI) · 3색 기준: 손절 422,000원 / 확정이익 470,000원 / 돌파선 480,000원"
   },
   {
     "key": "FARMSTORY",
@@ -239,6 +250,17 @@
     "stop": 149000.0,
     "wave_mode": "reversion",
     "wave_note": "국내 인터넷 플랫폼 대형주 (KOSPI) · 3색 기준: 손절 149,000원 / 확정이익 170,000원 / 돌파선 173,500원"
+  },
+  {
+    "key": "DAEWOO",
+    "name": "대우건설 (047040)",
+    "source": "yahoo",
+    "symbol": "047040.KS",
+    "unit": "원",
+    "target": 12300.0,
+    "stop": 11100.0,
+    "wave_mode": "reversion",
+    "wave_note": "국내 건설 대형주 (KOSPI) · 3색 기준: 손절 11,100원 / 확정이익 12,300원 / 돌파선 12,550원"
   },
   {
     "key": "UPBIT_BTC",
