@@ -204,10 +204,10 @@
     "source": "yahoo",
     "symbol": "373220.KS",
     "unit": "원",
-    "target": 365000.0,
-    "stop": 323000.0,
+    "target": 395000.0,
+    "stop": 345000.0,
     "wave_mode": "reversion",
-    "wave_note": "국내 2차전지 대형주"
+    "wave_note": "국내 2차전지 대형주 (KOSPI) · 3색 기준: 손절 345,000원 / 확정이익 395,000원 / 돌파선 400,000원"
   },
   {
     "key": "HANMI",
