@@ -1,0 +1,64 @@
+name: Update Dicle health gauge
+
+# Dicle 5칸 체력 게이지(health_gauge.json) 무인 자동 재계산 — 공개 API만 · 토큰·유료 0원.
+# 마켓 시작 전 3번 (UTC 기준 cron · KST = UTC+9):
+#   · 한국장 개장 전   08:45 KST = 23:45 UTC 전일 (일~목 UTC = 월~금 KST)  -> '45 23 * * 0-4'
+#   · 미국장 프리마켓 전 17:50 KST = 08:50 UTC (월~금)                     -> '50 8 * * 1-5'
+#   · 미국장 정규장 전   22:00 KST = 13:00 UTC (월~금)                     -> '0 13 * * 1-5'
+# 수동 즉시 실행: Actions 탭 [Run workflow] 또는 `gh workflow run update-health-gauge.yml`
+on:
+  schedule:
+    - cron: '45 23 * * 0-4'
+    - cron: '50 8 * * 1-5'
+    - cron: '0 13 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-health-gauge
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install numpy
+        run: python -m pip install --quiet numpy
+
+      - name: Recalculate health_gauge.json
+        run: python scripts/update_health_gauge.py --root .
+
+      - name: Commit and push only if changed
+        run: |
+          if git diff --quiet -- health_gauge.json; then
+            echo "health_gauge.json 변경 없음 — 커밋 건너뜀"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add health_gauge.json
+          git commit -m "health_gauge: 자동 재계산 $(date -u +'%Y-%m-%dT%H:%MZ') (GitHub Actions · 5칸 Z1~Z5 · SOXL/SOXS ^SOX 연동)"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "pushed"
+              exit 0
+            fi
+            echo "push 실패 — 원격 rebase 후 재시도 ($i)"
+            git pull --rebase origin main || true
+            sleep 3
+          done
+          echo "push 3회 실패" >&2
+          exit 1
