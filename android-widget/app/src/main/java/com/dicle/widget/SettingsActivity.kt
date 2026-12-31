@@ -94,10 +94,10 @@ class SettingsActivity : Activity() {
             Toast.makeText(this, R.string.toast_refresh_started, Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btnOpenWeb).setOnClickListener {
-            // v1.5: 외부 브라우저 대신 앱의 전체화면 대시보드(MainActivity)를 연다
+            // v1.6.1: 외부 브라우저 대신 앱의 전체화면 탁상시계 대시보드(DashboardActivity)를 연다
             try {
                 startActivity(
-                    Intent(this, MainActivity::class.java).apply {
+                    Intent(this, DashboardActivity::class.java).apply {
                         addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     }
                 )

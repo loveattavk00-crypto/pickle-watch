@@ -21,6 +21,23 @@
         <item name="android:windowNoTitle">true</item>
     </style>
 
+    <!-- v1.6.1 탁상시계 대시보드 우상단 필의 글자 버튼 (↻ 새로고침 · 📊 Dicle 웹 · ⚠/🔋 · ⚙ 설정) -->
+    <style name="DashboardPillTextButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:background">@drawable/bg_pill_text_btn</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">#eaf1ff</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- 우상단 플로팅 필의 작은 아이콘 버튼 (30dp) -->
     <style name="DashboardPillButton">
         <item name="android:layout_width">30dp</item>

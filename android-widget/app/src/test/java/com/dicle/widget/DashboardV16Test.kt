@@ -123,7 +123,7 @@ class DashboardV16Test {
     fun batteryPrefKeyAndVersionAreV16() {
         assertEquals("battery_ask_shown", DashboardWeb.KEY_BATTERY_ASKED)
         assertEquals("dicle_dashboard", DashboardWeb.PREFS)
-        assertEquals("1.6.0", DashboardWeb.APP_VERSION_NAME)
+        assertEquals("1.6.1", DashboardWeb.APP_VERSION_NAME)
     }
 
     /* ====================== 4×4 위젯 한 줄 시계 ====================== */
@@ -136,8 +136,8 @@ class DashboardV16Test {
             val innerW = m.leftW - 2f * DashboardLayout.CLOCK_PANEL_PAD_DP
             val textW = m.clockFontDp * DashboardLayout.CLOCK_EM
             assertTrue("w=$w font=${m.clockFontDp} innerW=$innerW textW=$textW", textW <= innerW + 0.01f)
-            // 한 줄로도 충분히 큰 글씨(>= 34dp)
-            assertTrue("w=$w font=${m.clockFontDp}", m.clockFontDp >= 34f)
+            // 한 줄로도 충분히 큰 글씨(>= 32dp) — v1.6.1 왼쪽 패널 35% 기준(250dp 최소 폭 33.9dp)
+            assertTrue("w=$w font=${m.clockFontDp}", m.clockFontDp >= 32f)
         }
     }
 

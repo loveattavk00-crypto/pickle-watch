@@ -82,17 +82,17 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="0.42"
+                android:layout_weight="0.35"
                 android:background="@drawable/bg_panel_hi"
                 android:orientation="vertical"
                 android:padding="2dp">
 
-                <!-- 날씨 블록 (Canvas Bitmap: 아이콘·기온·최고/최저·미세먼지) -->
+                <!-- 날씨 블록 (Canvas Bitmap: 아이콘·기온·최고/최저·미세/초미세) — v1.6.1 4줄 구성 -->
                 <ImageView
                     android:id="@+id/widget_weather"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_weight="0.30"
+                    android:layout_weight="0.36"
                     android:contentDescription="@string/widget_weather_desc"
                     android:scaleType="fitXY" />
 
@@ -102,7 +102,7 @@
                     android:id="@+id/widget_clock"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_weight="0.62"
+                    android:layout_weight="0.56"
                     android:ellipsize="none"
                     android:fontFamily="sans-serif-condensed"
                     android:format12Hour="HH:mm"
@@ -133,13 +133,13 @@
                     tools:ignore="SpUsage" />
             </LinearLayout>
 
-            <!-- 오른쪽 시장 패널 (Canvas Bitmap: 6줄 + 스파크라인) -->
+            <!-- 오른쪽 시장 패널 (Canvas Bitmap: 6줄 + 스파크라인) — v1.6.1 폭 65% 로 확대 -->
             <ImageView
                 android:id="@+id/widget_market"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginStart="4dp"
-                android:layout_weight="0.58"
+                android:layout_weight="0.65"
                 android:contentDescription="@string/widget_market_desc"
                 android:scaleType="fitXY" />
         </LinearLayout>

@@ -16,19 +16,28 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- v1.5: 앱 아이콘 → 전체화면 몰입형 Dicle 상황판 WebView 대시보드
-             v1.6: 회전(orientation)은 configChanges 로 처리해 가로/세로 자동 유지, 재로딩 없음 -->
+        <!-- v1.6.1: 앱 아이콘(런처) → 전체화면 네이티브 탁상시계 대시보드
+             가로 고정(sensorLandscape — 180° 뒤집어도 회전되어 충전선 방향과 무관하게 가로 유지) -->
         <activity
-            android:name=".MainActivity"
+            android:name=".DashboardActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"
-            android:screenOrientation="unspecified"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/AppTheme.Dashboard">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- v1.5/v1.6 전체화면 WebView Dicle 상황판 — 이제 탁상시계 우상단 [📊 Dicle 웹] 으로만 연다.
+             뒤로가기로 닫으면 DashboardActivity(탁상시계)로 복귀한다. -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="unspecified"
+            android:theme="@style/AppTheme.Dashboard" />
 
         <!-- 위젯 설정 화면(구 MainActivity): 대시보드 우상단 [⚙] 에서 연다 -->
         <activity

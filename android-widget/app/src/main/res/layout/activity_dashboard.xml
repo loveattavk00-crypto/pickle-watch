@@ -95,6 +95,13 @@
         android:orientation="horizontal"
         android:padding="2dp">
 
+        <!-- v1.6.1: 탁상시계(DashboardActivity)로 돌아가기 — 뒤로가기와 같은 동작 -->
+        <TextView
+            android:id="@+id/pillClock"
+            style="@style/DashboardPillButton"
+            android:contentDescription="@string/dashboard_back_desc"
+            android:text="@string/dashboard_back_symbol" />
+
         <TextView
             android:id="@+id/pillRefresh"
             style="@style/DashboardPillButton"

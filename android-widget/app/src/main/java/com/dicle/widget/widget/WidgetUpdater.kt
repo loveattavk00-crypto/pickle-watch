@@ -147,9 +147,10 @@ object WidgetUpdater {
         }
         val bgBmp = WidgetRenderer.renderBackgroundBitmap(ctx, bgW, bgH, style)
 
-        // 2) 왼쪽 날씨 Bitmap
-        val weatherWpx = max(1, (m.leftW * d).roundToInt())
-        val weatherHpx = max(1, (m.weatherH * d).roundToInt())
+        // 2) 왼쪽 날씨 Bitmap — widget_full.xml 왼쪽 패널의 padding 2dp(안쪽 4dp) 안 실제 ImageView 크기에 정확히 맞춰
+        //    fitXY 로 늘일 때 글자가 찌그러지지 않게 한다(v1.6.1)
+        val weatherWpx = max(1, ((m.leftW - 4f) * d).roundToInt())
+        val weatherHpx = max(1, (((m.topH - 4f) * DashboardLayout.WEATHER_FRAC) * d).roundToInt())
         val weatherBmp = DashboardRenderer.renderWeather(ctx, weatherWpx, weatherHpx, snapshot.weather, style)
 
         // 3) 오른쪽 시장 패널 Bitmap (지수 4 + 삼성전자·앤트로픽 2 + 스파크라인)

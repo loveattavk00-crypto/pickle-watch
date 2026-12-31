@@ -29,14 +29,15 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 /**
- * DicleWidget v1.5 — 앱 아이콘으로 여는 전체화면 몰입형 Dicle 상황판 대시보드.
+ * v1.5/v1.6 Dicle 상황판 WebView — v1.6.1 부터는 앱 아이콘이 아닌,
+ * 전체화면 탁상시계(DashboardActivity) 우상단 [📊 Dicle 웹] 버튼으로만 열리는 보조 화면이다.
  *
  * - `https://loveattavk00-crypto.github.io/pickle-watch/` 를 WebView 로 꽉 채워 연다.
  *   (JavaScript · DOM storage(localStorage dicle_avg_v1·dicle_theme) · database · cache 활성)
  * - 상태바·내비게이션 바를 숨기는 진짜 전체화면(immersive) + 스와이프 시 일시 표시.
  * - FLAG_KEEP_SCREEN_ON 기본 ON (베드사이드·책상 상시 표시용).
- * - 우상단 작은 반투명 필: [↻ 새로고침] [🌓 테마] [🔆 화면 항상 켜짐] [⚙ 위젯 설정] — 4.5초 뒤 자동으로 흐려진다.
- * - 뒤로가기: WebView 히스토리가 있으면 뒤로, 없으면 종료.
+ * - 우상단 작은 반투명 필: [🗗 탁상시계로] [↻ 새로고침] [🌓 테마] [🔆 화면 항상 켜짐] [⚠/🔋] [⚙ 위젯 설정] — 4.5초 뒤 자동으로 흐려진다.
+ * - 뒤로가기: WebView 히스토리가 있으면 뒤로, 없으면 닫고 탁상시계(DashboardActivity)로 복귀.
  * - 오프라인·오류 시 재시도 버튼이 있는 안내 화면.
  *
  * 위젯(4×4 대시보드 · 4×2 컴팩트)은 이 Activity 와 무관하게 그대로 동작한다.
@@ -48,6 +49,7 @@ class MainActivity : Activity() {
     private lateinit var errorOverlay: View
     private lateinit var errorDetail: TextView
     private lateinit var actionPill: LinearLayout
+    private lateinit var btnClock: TextView
     private lateinit var btnRefresh: TextView
     private lateinit var btnTheme: TextView
     private lateinit var btnKeepScreen: TextView
@@ -71,6 +73,7 @@ class MainActivity : Activity() {
         errorOverlay = findViewById(R.id.dashboardError)
         errorDetail = findViewById(R.id.dashboardErrorDetail)
         actionPill = findViewById(R.id.dashboardPill)
+        btnClock = findViewById(R.id.pillClock)
         btnRefresh = findViewById(R.id.pillRefresh)
         btnTheme = findViewById(R.id.pillTheme)
         btnKeepScreen = findViewById(R.id.pillKeepScreen)
@@ -211,6 +214,7 @@ class MainActivity : Activity() {
             false
         }
         actionPill.setOnTouchListener(wake)
+        btnClock.setOnTouchListener(wake)
         btnRefresh.setOnTouchListener(wake)
         btnTheme.setOnTouchListener(wake)
         btnKeepScreen.setOnTouchListener(wake)
@@ -221,6 +225,9 @@ class MainActivity : Activity() {
             // 허용되어 있으면 설정 목록 열기, 아니면 시스템 허용 팝업 요청(실패 시 설정 목록 폴백)
             BatteryOpt.requestIgnore(this)
         }
+
+        // v1.6.1: 탁상시계(DashboardActivity)로 돌아가기
+        btnClock.setOnClickListener { finish() }
 
         btnRefresh.setOnClickListener { refreshDashboard() }
 

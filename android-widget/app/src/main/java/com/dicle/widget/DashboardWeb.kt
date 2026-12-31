@@ -12,7 +12,7 @@ object DashboardWeb {
     const val DASHBOARD_HOST = "loveattavk00-crypto.github.io"
 
     /** 앱 버전 (WebView UA 끝에 붙는다) */
-    const val APP_VERSION_NAME = "1.6.0"
+    const val APP_VERSION_NAME = "1.6.1"
 
     /** 화면 항상 켜짐 설정을 담는 SharedPreferences 이름 · 키 */
     const val PREFS = "dicle_dashboard"

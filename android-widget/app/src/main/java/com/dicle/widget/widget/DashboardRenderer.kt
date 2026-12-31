@@ -19,11 +19,13 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * v1.4 대시보드 렌더러 (4×4 위젯 전용).
+ * v1.4 대시보드 렌더러 (4×4 위젯 + v1.6.1 전체화면 탁상시계 앱 공용).
  *
  *  - 왼쪽 날씨 블록: Open-Meteo(천안) 현재 기온·날씨·최고/최저·미세먼지 → Canvas Bitmap
  *  - 오른쪽 시장 패널: 코스피·나스닥·S&P500·VIX(+VKOSPI)·삼성전자·앤트로픽 6줄.
  *    각 줄 = 현재가·등락률 + 일중 스파크라인(이어지는 선 차트) + 3색 상태.
+ *  - v1.6.1 겹침·잘림 수정: 줄 배치는 [MarketRowSpec] 이 텍스트 열과 스파크라인 열을 완전히 분리하고
+ *    폭이 모자라면 글자 크기를 자동 축소한다. `…` 말줄임으로 잘라내지 않는다.
  *  - 3색 직관 규칙: 좋음(안정) = 초록 #22C55E/#4ADE80 · 불장(강세/상승) = 빨강 #EF4444/#FF5C5C ·
  *    나쁨(하락/위험) = 파랑 #3B82F6/#60A5FA — 배경 틴트·테두리·강조 바·차트선·등락률 글자에 연동.
  *  - 고휘도: 모든 글자는 순백 #FFFFFF 또는 고휘도 3색(밝은 쪽 hex)만 사용한다 — 회색 없음.
@@ -79,7 +81,7 @@ object DashboardRenderer {
         strokeWidth = width
     }
 
-    private fun textPaint(
+    internal fun textPaint(
         color: Int,
         sizePx: Float,
         bold: Boolean,
@@ -98,7 +100,7 @@ object DashboardRenderer {
         isSubpixelText = true
     }
 
-    private fun baselineFor(centerY: Float, p: Paint): Float =
+    internal fun baselineFor(centerY: Float, p: Paint): Float =
         centerY - (p.ascent() + p.descent()) / 2f
 
     private fun fillRoundRect(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, color: Int) {
@@ -120,39 +122,43 @@ object DashboardRenderer {
         c.drawRoundRect(RectF(l + half, t + half, r - half, b - half), rr, rr, strokePaint(color, w))
     }
 
-    fun fitText(text: String, p: Paint, maxW: Float): String {
-        if (maxW <= 0f) return ""
-        if (p.measureText(text) <= maxW) return text
-        var end = text.length
-        while (end > 1) {
-            end--
-            val cand = text.substring(0, end).trimEnd() + "…"
-            if (p.measureText(cand) <= maxW) return cand
+    /** v1.6.1: 폭이 모자라면 글자 크기를 줄여서라도 전체 문장을 그린다 — 말줄임(`…`) 없음. */
+    internal fun shrinkFontToFit(p: Paint, text: String, maxW: Float, minPx: Float = 1f) {
+        if (maxW <= 0f || text.isEmpty()) return
+        var guard = 0
+        while (p.measureText(text) > maxW && p.textSize > minPx && guard++ < 120) {
+            p.textSize = max(minPx, p.textSize * 0.95f)
         }
-        return "…"
     }
 
-    /** maxW 에 안 들어가면 글자 크기를 최대 35% 까지 줄여서라도 전체 문장을 그린다 */
-    private fun drawFitText(
+    private fun drawShrinkText(
         c: Canvas, text: String, left: Float, right: Float,
-        centerY: Float, p: Paint, align: Paint.Align
+        centerY: Float, p: Paint, align: Paint.Align, minPx: Float = 1f
     ) {
         val maxW = right - left
         if (maxW <= 0f) return
-        val base = p.textSize
-        var size = base
-        while (p.measureText(text) > maxW && size > base * 0.65f) {
-            size *= 0.94f
-            p.textSize = max(size, 1f)
+        shrinkFontToFit(p, text, maxW, minPx)
+        val x = when (align) {
+            Paint.Align.RIGHT -> right
+            Paint.Align.CENTER -> (left + right) / 2f
+            else -> left
         }
-        val shown = if (p.measureText(text) > maxW) fitText(text, p, maxW) else text
-        val x = if (align == Paint.Align.RIGHT) right else left
-        c.drawText(shown, x, baselineFor(centerY, p), p)
+        c.drawText(text, x, baselineFor(centerY, p), p)
+    }
+
+    /** 대시보드 패널 공통 배경(둥근 모서리 + 테두리) — 카드 투명도 반영 */
+    fun drawPanelBg(
+        c: Canvas, x: Float, y: Float, w: Float, h: Float, d: Float,
+        style: WidgetSettings.State = WidgetSettings.State()
+    ) {
+        if (w <= 1f || h <= 1f) return
+        fillRoundRect(c, x, y, x + w, y + h, 10f * d, withAlpha(C_PANEL_BG, style.cardAlpha))
+        strokeRoundRect(c, x, y, x + w, y + h, 10f * d, withAlpha(C_PANEL_LINE, style.cardAlpha), 1.2f * d)
     }
 
     /* ====================== 날씨 ====================== */
 
-    private fun fmtTemp(v: Double): String {
+    fun fmtTemp(v: Double): String {
         val r = Math.round(v).toInt()
         return (if (r > 0) "+$r°" else "$r°")
     }
@@ -200,6 +206,98 @@ object DashboardRenderer {
         else -> "매우나쁨"
     }
 
+    /**
+     * v1.6.1 날씨 블록: 4줄 구성으로 바꿔 좁은 폭에서도 절대 잘리지 않는다.
+     *  1줄: 큰 아이콘 + 현재 기온(+ 남는 자리에 날씨 이름)
+     *  2줄: 천안 최고 +4° · 최저 -5°
+     *  3줄: 미세 11 좋음
+     *  4줄: 초미세 9 좋음
+     * 각 줄은 폭을 넘으면 글자 크기를 자동 축소한다(말줄임 없음).
+     */
+    fun drawWeather(
+        c: Canvas, x: Float, y: Float, w: Float, h: Float,
+        weather: WeatherInfo?, d: Float,
+        style: WidgetSettings.State = WidgetSettings.State(),
+        withPanel: Boolean = true
+    ) {
+        if (w <= 1f || h <= 1f) return
+        if (withPanel) drawPanelBg(c, x, y, w, h, d, style)
+
+        val left = x + w * 0.055f
+        val right = x + w * 0.945f
+        if (right <= left) return
+
+        if (weather == null || !weather.tempC.isFinite()) {
+            val p = textPaint(C_WHITE, h * 0.22f, true, false, Paint.Align.CENTER)
+            drawShrinkText(c, "날씨 불러오는 중…", left, right, y + h * 0.5f, p, Paint.Align.CENTER, minPx = max(1f, h * 0.07f))
+            return
+        }
+
+        // 1줄: 날씨 아이콘 + 현재 기온
+        val cy1 = y + h * 0.26f
+        val iconP = textPaint(C_WHITE, h * 0.30f, false, false)
+        val icon = weatherEmoji(weather.code)
+        val iconW = iconP.measureText(icon)
+        val iconGap = w * 0.03f
+        val tempText = fmtTemp(weather.tempC)
+        val tempP = textPaint(C_WHITE, h * 0.40f, true, true)
+        val tempAvail = max(1f, (right - left) - iconW - iconGap)
+        shrinkFontToFit(tempP, tempText, tempAvail, minPx = max(1f, h * 0.13f))
+        var tempW = tempP.measureText(tempText)
+        if (tempW > tempAvail) {
+            // 기온이 하한까지 줄여도 남으면 아이콘까지 함께 줄인다
+            val k = (tempAvail / tempW).coerceIn(0.3f, 1f)
+            iconP.textSize *= k
+            tempP.textSize *= k
+            tempW = tempP.measureText(tempText)
+        }
+        val drawnIconW = iconP.measureText(icon)
+        c.drawText(icon, left, baselineFor(cy1, iconP), iconP)
+        val tempLeft = left + drawnIconW + iconGap
+        c.drawText(tempText, tempLeft, baselineFor(cy1, tempP), tempP)
+
+        // 남는 자리에만 날씨 이름(맑음·흐림…)을 조용히 덧붙인다 — 자리가 없으면 생략(겹침 금지)
+        val label = weatherLabel(weather.code)
+        if (label.isNotEmpty()) {
+            val lx = tempLeft + tempW + w * 0.035f
+            val room = right - lx
+            val labelP = textPaint(C_WHITE, h * 0.17f, true, false, Paint.Align.RIGHT)
+            if (room >= labelP.measureText(label) * 0.62f) {
+                shrinkFontToFit(labelP, label, room, minPx = max(1f, h * 0.06f))
+                c.drawText(label, right, baselineFor(cy1, labelP), labelP)
+            }
+        }
+
+        // 2줄: 천안 최고 / 최저 — 폭이 좁으면 '천안'을 빼고 더 크게 그린다(잘림 없음)
+        if (weather.tmax.isFinite() && weather.tmin.isFinite()) {
+            val p2 = textPaint(C_WHITE, h * 0.175f, true, false)
+            val maxW2 = right - left
+            val lo = "최고 ${fmtTemp(weather.tmax)} · 최저 ${fmtTemp(weather.tmin)}"
+            val full = "천안 $lo"
+            // '천안'까지 넣어도 글자 크기를 60% 이상 유지할 때만 전체 문장을 쓴다
+            val line2 = if (p2.measureText(full) * 0.60f <= maxW2) full else lo
+            drawShrinkText(c, line2, left, right, y + h * 0.555f, p2, Paint.Align.LEFT, minPx = max(1f, h * 0.055f))
+        }
+
+        // 3줄: 미세먼지 (수신된 경우만)
+        if (weather.pm10 >= 0) {
+            val p3 = textPaint(C_WHITE, h * 0.16f, true, false)
+            drawShrinkText(
+                c, "미세 ${weather.pm10} ${pmGrade10(weather.pm10)}",
+                left, right, y + h * 0.755f, p3, Paint.Align.LEFT, minPx = max(1f, h * 0.05f)
+            )
+        }
+
+        // 4줄: 초미세먼지
+        if (weather.pm25 >= 0) {
+            val p4 = textPaint(C_WHITE, h * 0.16f, true, false)
+            drawShrinkText(
+                c, "초미세 ${weather.pm25} ${pmGrade25(weather.pm25)}",
+                left, right, y + h * 0.925f, p4, Paint.Align.LEFT, minPx = max(1f, h * 0.05f)
+            )
+        }
+    }
+
     fun renderWeather(
         ctx: Context,
         widthPx: Int,
@@ -212,58 +310,7 @@ object DashboardRenderer {
         val d = ctx.resources.displayMetrics.density
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        val rad = 10f * d
-        fillRoundRect(c, 0f, 0f, w.toFloat(), h.toFloat(), rad, withAlpha(C_PANEL_BG, style.cardAlpha))
-        strokeRoundRect(c, 0f, 0f, w.toFloat(), h.toFloat(), rad, withAlpha(C_PANEL_LINE, style.cardAlpha), 1.2f * d)
-
-        val wf = w.toFloat()
-        val hf = h.toFloat()
-        val padX = wf * 0.055f
-        val left = padX
-        val right = wf - padX
-
-        if (weather == null || !weather.tempC.isFinite()) {
-            val p = textPaint(C_WHITE, hf * 0.23f, true, false)
-            drawFitText(c, "날씨 불러오는 중…", left, right, hf * 0.5f, p, Paint.Align.LEFT)
-            return bmp
-        }
-
-        // 1줄: 날씨 아이콘 + 기온 + 날씨 이름
-        val cy1 = hf * 0.33f
-        val iconP = textPaint(C_WHITE, hf * 0.36f, false, false)
-        val icon = weatherEmoji(weather.code)
-        c.drawText(icon, left, baselineFor(cy1, iconP), iconP)
-        val iconW = iconP.measureText(icon)
-
-        val tempP = textPaint(C_WHITE, hf * 0.40f, true, true)
-        val tempText = fmtTemp(weather.tempC)
-        val tx = left + iconW + wf * 0.025f
-        c.drawText(tempText, tx, baselineFor(cy1, tempP), tempP)
-        val tempW = tempP.measureText(tempText)
-
-        val label = weatherLabel(weather.code)
-        if (label.isNotEmpty()) {
-            val lx = tx + tempW + wf * 0.035f
-            if (lx < right - hf * 0.3f) {
-                val lblP = textPaint(C_WHITE, hf * 0.20f, true, false)
-                drawFitText(c, label, lx, right, cy1, lblP, Paint.Align.LEFT)
-            }
-        }
-
-        // 2줄: 천안 + 최고/최저
-        if (weather.tmax.isFinite() && weather.tmin.isFinite()) {
-            val line2 = "천안 최고 ${fmtTemp(weather.tmax)} 최저 ${fmtTemp(weather.tmin)}"
-            val p2 = textPaint(C_WHITE, hf * 0.185f, true, false)
-            drawFitText(c, line2, left, right, hf * 0.68f, p2, Paint.Align.LEFT)
-        }
-
-        // 3줄: 미세먼지 (수신된 경우만)
-        if (weather.pm10 >= 0) {
-            val sb = StringBuilder("미세 ${weather.pm10} ${pmGrade10(weather.pm10)}")
-            if (weather.pm25 >= 0) sb.append(" · 초미세 ${weather.pm25} ${pmGrade25(weather.pm25)}")
-            val p3 = textPaint(C_WHITE, hf * 0.165f, true, false)
-            drawFitText(c, sb.toString(), left, right, hf * 0.875f, p3, Paint.Align.LEFT)
-        }
+        drawWeather(c, 0f, 0f, w.toFloat(), h.toFloat(), weather, d, style, withPanel = true)
         return bmp
     }
 
@@ -281,18 +328,27 @@ object DashboardRenderer {
         val d = ctx.resources.displayMetrics.density
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        fillRoundRect(c, 0f, 0f, w.toFloat(), h.toFloat(), 10f * d, withAlpha(C_PANEL_BG, style.cardAlpha))
-        strokeRoundRect(c, 0f, 0f, w.toFloat(), h.toFloat(), 10f * d, withAlpha(C_PANEL_LINE, style.cardAlpha), 1.2f * d)
+        drawMarketPanel(c, 0f, 0f, w.toFloat(), h.toFloat(), rows, d, style)
+        return bmp
+    }
+
+    /** 시장 패널 6줄을 임의의 Canvas 영역에 그린다(위젯 Bitmap · 앱 전체화면 공용) */
+    fun drawMarketPanel(
+        c: Canvas, x: Float, y: Float, w: Float, h: Float,
+        rows: List<WidgetModels.MarketRowView>, d: Float,
+        style: WidgetSettings.State = WidgetSettings.State()
+    ) {
+        if (w <= 1f || h <= 1f) return
+        drawPanelBg(c, x, y, w, h, d, style)
 
         val pad = 3f * d
         val gap = 2.5f * d
         val n = rows.size.coerceAtLeast(1)
         val rowH = ((h - 2f * pad - gap * (n - 1)) / n).coerceAtLeast(6f)
         for ((i, row) in rows.withIndex()) {
-            val top = pad + i * (rowH + gap)
-            drawMarketRow(c, pad, top, w - 2f * pad, rowH, row, d, style)
+            val top = y + pad + i * (rowH + gap)
+            drawMarketRow(c, x + pad, top, w - 2f * pad, rowH, row, d, style)
         }
-        return bmp
     }
 
     private fun drawMarketRow(
@@ -308,41 +364,64 @@ object DashboardRenderer {
         fillRoundRect(c, x, y, x + w, y + h, rad, withAlpha(blend(C_ROW_BASE, base, 0.17f), style.cardAlpha))
         strokeRoundRect(c, x, y, x + w, y + h, rad, withAlpha(base, (200 * style.cardAlpha) / 255), 1.2f * d)
 
-        val s = (h / (33f * d)).coerceIn(0.62f, 2.2f)
-        val u = d * s
-        val barW = (h * 0.10f).coerceIn(2.6f * d, 4.6f * d)
-        val barLeft = x + h * 0.14f
-        fillRoundRect(c, barLeft, y + h * 0.17f, barLeft + barW, y + h * 0.83f, barW / 2f, hi)
+        val nameP = textPaint(C_WHITE, MarketRowSpec.nameBasePx(h, d), true, false)
+        val chgP = textPaint(hi, MarketRowSpec.chgBasePx(h, d), true, true, Paint.Align.RIGHT)
+        val valP = textPaint(C_WHITE, MarketRowSpec.valueBasePx(h, d), true, true)
+        val subP = textPaint(C_WHITE, MarketRowSpec.subBasePx(h, d), true, true, Paint.Align.RIGHT)
 
-        val textLeft = barLeft + barW + 4.6f * u
-        val sparkH = h * 0.72f
-        val sparkTop = y + (h - sparkH) / 2f
-        val sparkW = min(w * 0.36f, h * 2.1f)
-        val sparkRight = x + w - h * 0.16f
-        val sparkLeft = sparkRight - sparkW
-        val textRight = sparkLeft - h * 0.12f
+        val nameW = nameP.measureText(row.name)
+        val chgW = if (row.chgText.isEmpty()) 0f else chgP.measureText(row.chgText)
+        val valW = valP.measureText(row.valueText)
+        val subW = if (row.subText.isEmpty()) 0f else subP.measureText(row.subText)
 
-        val cy1 = y + h * 0.30f
-        val cy2 = y + h * 0.72f
+        val m = MarketRowSpec.compute(x, y, w, h, d, nameW, chgW, valW, subW)
+        nameP.textSize = m.nameFontPx
+        chgP.textSize = m.chgFontPx
+        valP.textSize = m.valueFontPx
+        subP.textSize = m.subFontPx
 
-        // 1줄: 이름(순백) + 등락률(고휘도 3색)
-        val nameP = textPaint(C_WHITE, 11.5f * u, true, false)
-        c.drawText(fitText(row.name, nameP, (textRight - textLeft) * 0.60f), textLeft, baselineFor(cy1, nameP), nameP)
-        val chgP = textPaint(hi, 11f * u, true, true, Paint.Align.RIGHT)
-        c.drawText(row.chgText, textRight, baselineFor(cy1, chgP), chgP)
-
-        // 2줄: 현재가(순백 모노) + 보조(VKOSPI) — 작은 보조값은 순백 유지
-        val subP = textPaint(C_WHITE, 8.8f * u, true, true, Paint.Align.RIGHT)
-        val subW = if (row.subText.isNotEmpty()) subP.measureText(row.subText) else 0f
-        val valMaxW = max(1f, (textRight - textLeft) - (if (subW > 0f) subW + 3f * u else 0f))
-        val valP = textPaint(C_WHITE, 12.8f * u, true, true)
-        c.drawText(fitText(row.valueText, valP, valMaxW), textLeft, baselineFor(cy2, valP), valP)
-        if (row.subText.isNotEmpty()) {
-            c.drawText(row.subText, textRight, baselineFor(cy2, subP), subP)
+        // 실제 폰트 측정 기준 마지막 안전 조정 — 두 텍스트 폭 합이 텍스트 열을 넘으면 함께 더 줄인다
+        var guard = 0
+        while (guard++ < 8) {
+            val nw = nameP.measureText(row.name)
+            val cw = if (row.chgText.isEmpty()) 0f else chgP.measureText(row.chgText)
+            val vw = valP.measureText(row.valueText)
+            val sw = if (row.subText.isEmpty()) 0f else subP.measureText(row.subText)
+            val need1 = if (cw > 0f) nw + m.gap + cw else nw
+            val need2 = if (sw > 0f) vw + m.gap + sw else vw
+            if (need1 <= m.textWidth + 0.01f && need2 <= m.textWidth + 0.01f) break
+            var k = 1f
+            if (need1 > m.textWidth + 0.01f) k = min(k, m.textWidth / need1)
+            if (need2 > m.textWidth + 0.01f) k = min(k, m.textWidth / need2)
+            k = k.coerceIn(0.5f, 0.98f)
+            nameP.textSize *= k
+            chgP.textSize *= k
+            valP.textSize *= k
+            subP.textSize *= k
         }
 
-        // 스파크라인
-        drawSparkline(c, sparkLeft, sparkTop, sparkW, sparkH, row.spark, hi, d)
+        // 왼쪽 3색 강조 바
+        fillRoundRect(c, m.barLeft, y + h * 0.17f, m.barRight, y + h * 0.83f, (m.barRight - m.barLeft) / 2f, hi)
+
+        // 1줄: 종목명(좌) · 등락률(우) — 등락률 폭을 뺀 자리에 이름을 맞춘다(겹침·말줄임 0)
+        val chgFinalW = if (row.chgText.isEmpty()) 0f else chgP.measureText(row.chgText)
+        shrinkFontToFit(nameP, row.name, m.nameMaxW(chgFinalW))
+        c.drawText(row.name, m.textLeft, baselineFor(m.line1Cy, nameP), nameP)
+        if (row.chgText.isNotEmpty()) {
+            c.drawText(row.chgText, m.textRight, baselineFor(m.line1Cy, chgP), chgP)
+        }
+
+        // 2줄: 현재가(좌) + 보조 VKOSPI(우)
+        val subFinalW = if (row.subText.isEmpty()) 0f else subP.measureText(row.subText)
+        shrinkFontToFit(valP, row.valueText, m.valueMaxW(subFinalW))
+        val valueFinalW = valP.measureText(row.valueText)
+        c.drawText(row.valueText, m.textLeft, baselineFor(m.line2Cy, valP), valP)
+        if (row.subText.isNotEmpty()) {
+            shrinkFontToFit(subP, row.subText, m.textWidth - valueFinalW - m.gap)
+            c.drawText(row.subText, m.textRight, baselineFor(m.line2Cy, subP), subP)
+        }
+
+        drawSparkline(c, m.sparkLeft, m.sparkTop, m.sparkWidth, m.sparkHeight, row.spark, hi, d)
     }
 
     private fun drawSparkline(
@@ -434,6 +513,10 @@ object DashboardRenderer {
 /**
  * 4×4 대시보드 레이아웃 수치 — 위젯 비트맵 크기·TextClock 글자 크기를 위젯 dp 크기에서 계산한다.
  * (widget_full.xml 의 weight 비율과 같은 값 유지)
+ *
+ * v1.6.1: 폴드처럼 좁은 4×4 위젯에서 오른쪽 시세 6줄이 숨 쉴 수 있도록
+ *  - 왼쪽 패널 비중 0.42 → 0.35 (오른쪽 0.65)
+ *  - 왼쪽 패널은 날씨 4줄(0.36) + 시계(0.56) + 날짜(0.08) 로 재배분
  */
 object DashboardLayout {
     const val PAD_DP = 5f
@@ -441,10 +524,10 @@ object DashboardLayout {
     const val BODY_MARGIN_TOP_DP = 2f
     const val NEWS_MARGIN_TOP_DP = 3f
     const val GAP_DP = 4f
-    const val LEFT_WEIGHT = 0.42f
-    const val RIGHT_WEIGHT = 0.58f
-    const val WEATHER_FRAC = 0.30f
-    const val CLOCK_FRAC = 0.62f
+    const val LEFT_WEIGHT = 0.35f
+    const val RIGHT_WEIGHT = 0.65f
+    const val WEATHER_FRAC = 0.36f
+    const val CLOCK_FRAC = 0.56f
     const val DATE_FRAC = 0.08f
     const val BODY_WEIGHT = 1f
     const val NEWS_WEIGHT = 0.44f
@@ -496,8 +579,9 @@ object DashboardLayout {
         val weatherH = topH * WEATHER_FRAC
         val clockH = topH * CLOCK_FRAC
         val dateH = topH * DATE_FRAC
-        val clockBoxH = (clockH - 2f * CLOCK_PANEL_PAD_DP).coerceAtLeast(20f)
-        val clockFontDp = clockFontDpFor(leftW, clockBoxH)
+        // 왼쪽 패널 padding 2dp×2 를 뺀 실제 시계 칸 크기로 글자를 맞춘다(v1.6.1)
+        val clockBoxH = (clockH - 4f * CLOCK_FRAC - 2f * CLOCK_PANEL_PAD_DP).coerceAtLeast(20f)
+        val clockFontDp = clockFontDpFor(leftW - 4f, clockBoxH)
         val newsRowH = ((newsH - 4f - 12f) / NEWS_ROWS).coerceAtLeast(8f)
         val newsFontDp = (newsRowH * 0.66f).coerceIn(8f, 20f)
         val newsTitleFontDp = (newsFontDp * 0.82f).coerceIn(7f, 15f)
@@ -506,5 +590,49 @@ object DashboardLayout {
             weatherH, clockH, dateH, newsH,
             clockFontDp, newsRowH, newsFontDp, newsTitleFontDp
         )
+    }
+}
+
+/**
+ * v1.6.1 전체화면 탁상시계 앱 왼쪽 패널(날씨 + 초대형 한 줄 시계 + 날짜)의 순수 레이아웃 계산.
+ * 태블릿 가로(1024×600 · 1280×800)에서 화면을 꽉 채우는 크기를 뽑는다.
+ */
+object ClockPanelLayout {
+    const val WEATHER_FRAC = 0.36f
+    const val CLOCK_FRAC = 0.56f
+    const val DATE_FRAC = 0.08f
+    /** "HH:mm" 한 줄 폭(em, sans-serif-condensed Bold 실측 여유분 포함) */
+    const val CLOCK_EM = 2.25f
+    /** 옆에 작게 붙는 ":ss" 글자 크기 배율 */
+    const val SEC_SCALE = 0.30f
+    const val SEC_GAP_EM = 0.08f
+    const val SEC_CHAR_EM = 0.60f
+    /** "HH:mm" + gap + ":ss"(작은 글씨 3자) 합친 폭(em, 주 시계 글자 크기 기준) */
+    const val TOTAL_EM = CLOCK_EM + SEC_GAP_EM + 3f * SEC_CHAR_EM * SEC_SCALE
+    const val SIDE_PAD_FRAC = 0.03f
+    const val V_PAD_DP = 2f
+
+    data class Metrics(
+        val wDp: Float,
+        val hDp: Float,
+        val weatherH: Float,
+        val clockH: Float,
+        val dateH: Float,
+        val clockFontDp: Float,
+        val dateFontDp: Float
+    )
+
+    fun metrics(wDpIn: Float, hDpIn: Float): Metrics {
+        val wDp = wDpIn.coerceIn(80f, 2400f)
+        val hDp = hDpIn.coerceIn(80f, 1600f)
+        val weatherH = hDp * WEATHER_FRAC
+        val clockH = hDp * CLOCK_FRAC
+        val dateH = hDp * DATE_FRAC
+        val innerW = (wDp * (1f - 2f * SIDE_PAD_FRAC)).coerceAtLeast(20f)
+        val byWidth = innerW / TOTAL_EM
+        val byHeight = (clockH - 2f * V_PAD_DP).coerceAtLeast(10f) * 0.80f
+        val clockFontDp = min(byWidth, byHeight).coerceIn(16f, 480f)
+        val dateFontDp = (dateH * 0.72f).coerceIn(8f, 48f)
+        return Metrics(wDp, hDp, weatherH, clockH, dateH, clockFontDp, dateFontDp)
     }
 }

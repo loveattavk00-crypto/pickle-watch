@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.6.1 전체화면 네이티브 탁상시계 대시보드 (DashboardActivity · 가로 고정 sensorLandscape)
+     상단 얇은 바: 마지막 갱신 시각(좌) + 우상단 자동 흐림 미니 필 [↻ 새로고침] [📊 Dicle 웹] [⚠/🔋] [⚙ 설정]
+     왼쪽 35%: 천안 날씨 + 초대형 1초 시계 + 날짜 (ClockPanelView)
+     오른쪽 65%: 코스피·나스닥·S&P500·VIX·삼성전자·앤트로픽 6줄 스파크라인 (DashboardRenderer)
+     하단 전 폭: 주요 뉴스 4줄 (탭하면 원문)
+     v1.6.1: 필을 패널 위에 겹쳐 그리지 않고 상단 바에 두어 첫 시세 카드가 가려지지 않는다. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/clockRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/dash_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <!-- 상단 바: 갱신 시각 + 우상단 미니 필 (4.5초 뒤 alpha 0.32로 흐려짐 · 터치하면 선명) -->
+        <LinearLayout
+            android:id="@+id/clockTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/clockUpdated"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="@string/widget_updated_placeholder"
+                android:textColor="#eaf1ff"
+                android:textSize="12dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <LinearLayout
+                android:id="@+id/clockPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill"
+                android:orientation="horizontal"
+                android:padding="2dp">
+
+                <TextView
+                    android:id="@+id/clockPillRefresh"
+                    style="@style/DashboardPillTextButton"
+                    android:contentDescription="@string/dashboard_refresh"
+                    android:text="@string/clock_pill_refresh" />
+
+                <TextView
+                    android:id="@+id/clockPillWeb"
+                    style="@style/DashboardPillTextButton"
+                    android:contentDescription="@string/clock_pill_web_desc"
+                    android:text="@string/clock_pill_web" />
+
+                <!-- v1.6 배터리 최적화 제외: 미허용 ⚠ 강조 / 허용 🔋 조용히 (탭 → 시스템 허용 팝업·설정) -->
+                <TextView
+                    android:id="@+id/clockPillBattery"
+                    style="@style/DashboardPillTextButton"
+                    android:contentDescription="@string/dashboard_battery"
+                    android:text="@string/dashboard_symbol_battery_warn" />
+
+                <TextView
+                    android:id="@+id/clockPillSettings"
+                    style="@style/DashboardPillTextButton"
+                    android:contentDescription="@string/dashboard_settings"
+                    android:text="@string/clock_pill_settings" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 본문: 왼쪽 날씨+시계 / 오른쪽 시세 6칸 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="3dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <com.dicle.widget.ClockPanelView
+                android:id="@+id/clockPanel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.35"
+                android:contentDescription="@string/clock_panel_desc" />
+
+            <ImageView
+                android:id="@+id/clockMarket"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_weight="0.65"
+                android:contentDescription="@string/widget_market_desc"
+                android:scaleType="fitXY" />
+        </LinearLayout>
+
+        <!-- 하단 전 폭: 주요 뉴스 4줄 (각 줄 탭 = 원문 브라우저) -->
+        <LinearLayout
+            android:id="@+id/clockNewsPanel"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:layout_weight="0.40"
+            android:background="@drawable/bg_panel_hi"
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp">
+
+            <TextView
+                android:id="@+id/clockNewsTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:text="@string/widget_news_title"
+                android:textColor="#FFFFFFFF"
+                android:textSize="12dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/clockNews0"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="26dp"
+                android:autoSizeMinTextSize="8dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="@string/widget_news_loading"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/clockNews1"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="26dp"
+                android:autoSizeMinTextSize="8dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/clockNews2"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="26dp"
+                android:autoSizeMinTextSize="8dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/clockNews3"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="26dp"
+                android:autoSizeMinTextSize="8dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

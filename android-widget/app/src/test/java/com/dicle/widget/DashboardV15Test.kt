@@ -12,7 +12,7 @@ class DashboardV15Test {
     fun homeUrlIsDicleDashboardOnGithubPages() {
         assertEquals("https://loveattavk00-crypto.github.io/pickle-watch/", DashboardWeb.HOME_URL)
         assertEquals("loveattavk00-crypto.github.io", DashboardWeb.DASHBOARD_HOST)
-        assertEquals("1.6.0", DashboardWeb.APP_VERSION_NAME)
+        assertEquals("1.6.1", DashboardWeb.APP_VERSION_NAME)
     }
 
     @Test
