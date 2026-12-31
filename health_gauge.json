@@ -1,7 +1,7 @@
 {
  "version": "1.0",
  "title": "Dicle 5칸 체력 게이지",
- "updated_at": "2026-12-31T06:12:07+09:00",
+ "updated_at": "2026-12-31T13:07:09+09:00",
  "disclosure": "공개 시세·밸류 지표만 수록합니다. 보유수량·평단가·계좌 정보는 포함하지 않습니다. 내 평단(▼)은 브라우저 localStorage에만 저장됩니다.",
  "method": {
   "summary": "MA20 + -6%/-3.5% + 129d p75/p90",
@@ -12,7 +12,8 @@
   "z5": "과열·돌파(p90) = 중심선 × (1 + 같은 분포 p90) · 클램프: 일반주 +5~+25%, 고변동 +5~+45%, 기술지표 +1~+25%, p90 ≥ p75+2%p 및 z5 ≥ z4×1.02 보장",
   "flow": "수급(5일 외인+기관 순매수 ÷ 시가총액)은 valuation.flow_mult 에 참고값으로만 보존, 중심선 계산에는 미사용",
   "map": "5칸은 등폭(20%씩), 각 칸의 대표 레벨이 그 칸의 가운데(10·30·50·70·90%). 현재가 위치는 인접 레벨 사이 선형 보간.",
-  "prices": "가격은 각 종목 마지막 일봉 종가 기준. 라이브 현재가는 Dicle이 실시간 시세로 표시하고 마커만 움직임."
+  "prices": "가격은 각 종목 마지막 일봉 종가 기준. 라이브 현재가는 Dicle이 실시간 시세로 표시하고 마커만 움직임.",
+  "linked": "SOXL·SOXS(매일 3배 리밸런싱 ETF·인버스)는 자체 MA20 대신 기초지수 필라반도체(^SOX)의 MA20 5칸 경계를 현재가 기준 3배 단기 환산(선형)으로 SOXL/SOXS 가격축에 옮겨 연동한다(SOXL = ^SOX 동일 방향, SOXS = −3배 역방향). price·prev_close·chg_pct 는 SOXL·SOXS 실제 가격, zone_now·state_pct_from_center 는 ^SOX MA20 대비 위치(SOXS 는 반대 부호)다."
  },
  "macro": {
   "us10y": 5.056,
@@ -1194,39 +1195,39 @@
    "code": "SOXS",
    "asset_class": "etf",
    "type": "technical",
-   "type_label": "20일선(MA20) 중심 · 지수·ETF·코인",
-   "type_short": "MA20",
+   "type_label": "필라반도체(^SOX) MA20 역연동 · -3x 헤지 · 비중 1/3 · 3~5일 컷",
+   "type_short": "SOX역연동",
    "asof": "20261230",
-   "src": "Yahoo 일봉",
+   "src": "Yahoo 일봉 · ^SOX 역연동",
    "currency": "USD",
    "unit": "$",
    "price": 39.99,
    "prev_close": 38.06,
    "chg_pct": 5.07,
    "levels": {
-    "z1_stop": 40.5,
-    "z2_shakeout": 41.57,
-    "z3_center": 43.08,
-    "z4_p75": 50.68,
-    "z5_p90": 59.38
+    "z1_stop": 31.0,
+    "z2_shakeout": 36.33,
+    "z3_center": 39.95,
+    "z4_p75": 44.15,
+    "z5_p90": 47.15
    },
    "bounds": [
-    41.04,
-    42.33,
-    46.88,
-    55.03
+    33.67,
+    38.14,
+    42.05,
+    45.65
    ],
-   "zone_now": 1,
+   "zone_now": 3,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) $43.08 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 17.65%) [최근 129거래일 고가/20일선 상회율 p75 17.65%] · 과열 p90 = 중심 × (1 + 37.83%) [p90 37.83%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "🎯 ^SOX 역연동: 기초지수 필라반도체(^SOX) 9,491.35 · 20일선(MA20) 9,494.64 · MA20 대비 −0.03% → SOXS 반대 방향 +0.03% · SOXS 가격축 −3배 환산 중심 $39.95 · 역방향 5칸: ^SOX 과열 p90 +7.45% 10,202.44→$31.00(Z1 · SOXS 가격상 손절 구간이지만 ^SOX 과열 = 헤지 검토 적기) / ^SOX 목표 p75 +3.01% 9,780.89→$36.33 / 중심 9,494.64→$39.95 / ^SOX 털기 −3.5% 9,162.33→$44.15 / ^SOX 손절 −6% 8,924.96→$47.15(Z5 · 과열 = ^SOX 바닥 → 추격 금지) · 실전 기준: 손절 −10~11%(≒ ^SOX MA20 +3.5% = $35.75 부근) · 비중 1/3 · 최대 3~5거래일 컷",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 43.08,
-    "ma20_raw": 43.08,
-    "p75_gain_pct": 17.65,
-    "p90_gain_pct": 37.83,
-    "p75_raw_pct": 17.65,
-    "p90_raw_pct": 37.83,
+    "ma20": 39.95,
+    "ma20_raw": 39.95,
+    "p75_gain_pct": 10.51,
+    "p90_gain_pct": 18.02,
+    "p75_raw_pct": 3.01,
+    "p90_raw_pct": 7.45,
     "p75_clamp_pct": [
      3.0,
      30.0
@@ -1237,52 +1238,58 @@
     ],
     "dist_days": 129,
     "clamped": false,
-    "flow_mult_ref": 1.0
+    "flow_mult_ref": 1.0,
+    "linked_to": "SOX",
+    "underlying_ma20": 9494.64,
+    "underlying_p75_gain_pct": 3.01,
+    "underlying_p90_gain_pct": 7.45
    },
    "stats": {
     "asof": "20261230",
-    "ma20": 43.08,
-    "ma60": 48.01,
-    "ma120": 46.62,
-    "below_ma60": true,
-    "above_ma20": false,
+    "stats_basis": "SOX(역방향)",
+    "ma20": 39.95,
+    "ma60": 30.28,
+    "ma120": 19.51,
+    "below_ma60": false,
+    "above_ma20": true,
     "mean_close_1y": null,
-    "up_p50_pct": 5.56,
-    "up_p75_pct": 11.76,
-    "up_p90_pct": 19.36,
+    "up_p50_pct": 1.35,
+    "up_p75_pct": 3.13,
+    "up_p90_pct": 4.97,
     "up_window": 129,
-    "ma20_p75_pct": 17.65,
-    "ma20_p90_pct": 37.83,
-    "near_p75_price": 44.69,
-    "near_p90_price": 47.73,
-    "fb20_count": 22,
-    "fb20_episodes": 29,
-    "fb20_fake_ratio_pct": 75.86,
-    "fb20_avg_pct": -5.98,
-    "fb20_max_pct": -19.81,
-    "fb20_same_day": 13,
-    "fb60_count": 13,
-    "fb60_episodes": 17,
-    "fb60_avg_pct": -5.02,
+    "ma20_p75_pct": 3.01,
+    "ma20_p90_pct": 7.45,
+    "near_p75_price": 36.24,
+    "near_p90_price": 34.03,
+    "fb20_count": 18,
+    "fb20_episodes": 25,
+    "fb20_fake_ratio_pct": 72.0,
+    "fb20_avg_pct": -2.02,
+    "fb20_max_pct": -5.41,
+    "fb20_same_day": 11,
+    "fb60_count": 10,
+    "fb60_episodes": 13,
+    "fb60_avg_pct": -1.63,
     "shakeout_pct_used": -3.5,
     "shakeout_default": false,
     "fb20_recent": [
      {
-      "date": "20261119",
-      "depth": -8.16,
-      "recover_days": 0
-     },
-     {
-      "date": "20261123",
-      "depth": -19.81,
+      "date": "20260910",
+      "depth": -1.78,
       "recover_days": 1
      },
      {
-      "date": "20261211",
-      "depth": -15.72,
-      "recover_days": 2
+      "date": "20260914",
+      "depth": -4.84,
+      "recover_days": 3
+     },
+     {
+      "date": "20261202",
+      "depth": -1.05,
+      "recover_days": 0
      }
-    ]
+    ],
+    "stats_note": "^SOX 6개월 통계를 SOXS 가격축으로 3배 단기 환산한 값 · 20일선 대비 p75 3.01% / p90 7.45% 는 ^SOX 원분포 그대로"
    },
    "valuation": {
     "per": null,
@@ -1308,7 +1315,48 @@
     "target": 42.0,
     "breakout": null
    },
-   "state_pct_from_center": -7.17
+   "state_pct_from_center": 0.03,
+   "link": {
+    "underlying": "SOX",
+    "underlying_code": "^SOX",
+    "direction": "inverse",
+    "leverage": -3,
+    "zone_rule": "SOXS zone = 6 − ^SOX zone (역방향: ^SOX Z5 과열 → SOXS Z1, ^SOX Z1 손절 → SOXS Z5)",
+    "state_rule": "state_pct_from_center = −(^SOX MA20 대비 이격률) = +0.03%",
+    "formula": "SOXS_level_i = anchor × (1 − 3 × (^SOX_level_i ÷ ^SOX_anchor − 1)) → 레벨 순서 역배열(z1=^SOX z5 … z5=^SOX z1)",
+    "anchor": {
+     "soxs_price": 39.99,
+     "sox_price": 9491.35,
+     "asof": "20261230"
+    },
+    "underlying_zone_now": 3,
+    "underlying_levels": {
+     "z1_stop": 8924.96,
+     "z2_shakeout": 9162.33,
+     "z3_center": 9494.64,
+     "z4_p75": 9780.89,
+     "z5_p90": 10202.44
+    },
+    "underlying_pct_from_anchor": {
+     "z1_stop": -5.97,
+     "z2_shakeout": -3.47,
+     "z3_center": 0.03,
+     "z4_p75": 3.05,
+     "z5_p90": 7.49
+    },
+    "own_pct_from_anchor": {
+     "z1_stop": -22.48,
+     "z2_shakeout": -9.15,
+     "z3_center": -0.1,
+     "z4_p75": 10.4,
+     "z5_p90": 17.9
+    },
+    "pos_pct_check": {
+     "sox": 49.9,
+     "own": 50.1,
+     "mirror_sum": 100.0
+    }
+   }
   },
   "SOXL": {
    "key": "SOXL",
@@ -1316,39 +1364,39 @@
    "code": "SOXL",
    "asset_class": "etf",
    "type": "technical",
-   "type_label": "20일선(MA20) 중심 · 지수·ETF·코인",
-   "type_short": "MA20",
+   "type_label": "필라반도체(^SOX) MA20 연동 · 3x 롱 · 비중 1/3 · 3~5일 컷",
+   "type_short": "^SOX×3",
    "asof": "20261230",
-   "src": "Yahoo 일봉",
+   "src": "Yahoo 일봉 · ^SOX 연동",
    "currency": "USD",
    "unit": "$",
    "price": 35.37,
    "prev_close": 37.2,
    "chg_pct": -4.91,
    "levels": {
-    "z1_stop": 35.48,
-    "z2_shakeout": 36.42,
-    "z3_center": 37.74,
-    "z4_p75": 38.87,
-    "z5_p90": 45.95
+    "z1_stop": 29.04,
+    "z2_shakeout": 31.69,
+    "z3_center": 35.41,
+    "z4_p75": 38.61,
+    "z5_p90": 43.32
    },
    "bounds": [
-    35.95,
-    37.08,
-    38.31,
-    42.41
+    30.37,
+    33.55,
+    37.01,
+    40.97
    ],
-   "zone_now": 1,
+   "zone_now": 3,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) $37.74 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 3%) [최근 129거래일 고가/20일선 상회율 p75 2.63% → 클램프 3%] · 과열 p90 = 중심 × (1 + 21.76%) [p90 21.76%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "🎯 ^SOX 연동: 기초지수 필라반도체(^SOX) 9,491.35 · 20일선(MA20) 9,494.64 · MA20 대비 −0.03% → SOXL 가격축 3배 단기 환산 중심 $35.41 (^SOX MA20 ×3 = +0.10%) · ^SOX 5칸 경계 ×3: 손절 −6% 8,924.96→$29.04 / 털기 −3.5% 9,162.33→$31.69 / 중심 9,494.64→$35.41 / 목표 p75 +3.01% 9,780.89→$38.61 / 과열 p90 +7.45% 10,202.44→$43.32 · 실전 기준: 손절 −10~11%(≒ ^SOX −3.5% = $31.69 부근, 현재가 대비 −10.4%) · 비중 일반주의 1/3 · 최대 3~5거래일(1주) 컷 · 3배 ETF 변동성 끌림 때문에 SOXL 자체 MA20 대신 ^SOX MA20 기준으로 판정",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 37.74,
-    "ma20_raw": 37.74,
-    "p75_gain_pct": 3.0,
-    "p90_gain_pct": 21.76,
-    "p75_raw_pct": 2.63,
-    "p90_raw_pct": 21.76,
+    "ma20": 35.41,
+    "ma20_raw": 35.41,
+    "p75_gain_pct": 9.04,
+    "p90_gain_pct": 22.34,
+    "p75_raw_pct": 3.01,
+    "p90_raw_pct": 7.45,
     "p75_clamp_pct": [
      3.0,
      30.0
@@ -1358,53 +1406,59 @@
      45.0
     ],
     "dist_days": 129,
-    "clamped": true,
-    "flow_mult_ref": 1.0
+    "clamped": false,
+    "flow_mult_ref": 1.0,
+    "linked_to": "SOX",
+    "underlying_ma20": 9494.64,
+    "underlying_p75_gain_pct": 3.01,
+    "underlying_p90_gain_pct": 7.45
    },
    "stats": {
     "asof": "20261230",
-    "ma20": 37.74,
-    "ma60": 65.35,
-    "ma120": 98.61,
+    "stats_basis": "SOX",
+    "ma20": 35.41,
+    "ma60": 43.96,
+    "ma120": 53.48,
     "below_ma60": true,
     "above_ma20": false,
     "mean_close_1y": null,
-    "up_p50_pct": 4.02,
-    "up_p75_pct": 8.8,
-    "up_p90_pct": 16.22,
+    "up_p50_pct": 1.35,
+    "up_p75_pct": 3.13,
+    "up_p90_pct": 4.97,
     "up_window": 129,
-    "ma20_p75_pct": 3.0,
-    "ma20_p90_pct": 21.76,
-    "near_p75_price": 38.49,
-    "near_p90_price": 41.11,
-    "fb20_count": 26,
-    "fb20_episodes": 33,
-    "fb20_fake_ratio_pct": 78.79,
-    "fb20_avg_pct": -6.28,
-    "fb20_max_pct": -22.73,
-    "fb20_same_day": 18,
-    "fb60_count": 6,
-    "fb60_episodes": 9,
-    "fb60_avg_pct": -9.26,
+    "ma20_p75_pct": 3.01,
+    "ma20_p90_pct": 7.45,
+    "near_p75_price": 38.69,
+    "near_p90_price": 40.64,
+    "fb20_count": 18,
+    "fb20_episodes": 25,
+    "fb20_fake_ratio_pct": 72.0,
+    "fb20_avg_pct": -2.02,
+    "fb20_max_pct": -5.41,
+    "fb20_same_day": 11,
+    "fb60_count": 10,
+    "fb60_episodes": 13,
+    "fb60_avg_pct": -1.63,
     "shakeout_pct_used": -3.5,
     "shakeout_default": false,
     "fb20_recent": [
      {
-      "date": "20261223",
-      "depth": -4.72,
-      "recover_days": 0
+      "date": "20260910",
+      "depth": -1.78,
+      "recover_days": 1
      },
      {
-      "date": "20261224",
-      "depth": -0.75,
-      "recover_days": 0
+      "date": "20260914",
+      "depth": -4.84,
+      "recover_days": 3
      },
      {
-      "date": "20261228",
-      "depth": -5.13,
+      "date": "20261202",
+      "depth": -1.05,
       "recover_days": 0
      }
-    ]
+    ],
+    "stats_note": "^SOX 6개월 통계를 SOXL 가격축으로 3배 단기 환산한 값 · 20일선 대비 p75 3.01% / p90 7.45% 는 ^SOX 원분포 그대로"
    },
    "valuation": {
     "per": null,
@@ -1430,7 +1484,47 @@
     "target": 40.5,
     "breakout": 42.5
    },
-   "state_pct_from_center": -6.28
+   "state_pct_from_center": -0.03,
+   "link": {
+    "underlying": "SOX",
+    "underlying_code": "^SOX",
+    "direction": "long",
+    "leverage": 3,
+    "zone_rule": "SOXL zone = ^SOX zone (동일 방향)",
+    "state_rule": "state_pct_from_center = ^SOX MA20 대비 이격률 (9,491.35 ÷ 9,494.64 − 1 = −0.03%)",
+    "formula": "SOXL_level_i = anchor × (1 + 3 × (^SOX_level_i ÷ ^SOX_anchor − 1))",
+    "anchor": {
+     "soxl_price": 35.37,
+     "sox_price": 9491.35,
+     "asof": "20261230"
+    },
+    "underlying_zone_now": 3,
+    "underlying_levels": {
+     "z1_stop": 8924.96,
+     "z2_shakeout": 9162.33,
+     "z3_center": 9494.64,
+     "z4_p75": 9780.89,
+     "z5_p90": 10202.44
+    },
+    "underlying_pct_from_anchor": {
+     "z1_stop": -5.97,
+     "z2_shakeout": -3.47,
+     "z3_center": 0.03,
+     "z4_p75": 3.05,
+     "z5_p90": 7.49
+    },
+    "own_pct_from_anchor": {
+     "z1_stop": -17.9,
+     "z2_shakeout": -10.4,
+     "z3_center": 0.11,
+     "z4_p75": 9.16,
+     "z5_p90": 22.48
+    },
+    "pos_pct_check": {
+     "sox": 49.9,
+     "own": 49.89
+    }
+   }
   },
   "IONQ": {
    "key": "IONQ",
