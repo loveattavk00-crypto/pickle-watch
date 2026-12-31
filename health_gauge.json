@@ -1,7 +1,7 @@
 {
  "version": "1.0",
  "title": "Dicle 5칸 체력 게이지",
- "updated_at": "2026-12-31T13:07:09+09:00",
+ "updated_at": "2026-12-31T15:54:55+09:00",
  "disclosure": "공개 시세·밸류 지표만 수록합니다. 보유수량·평단가·계좌 정보는 포함하지 않습니다. 내 평단(▼)은 브라우저 localStorage에만 저장됩니다.",
  "method": {
   "summary": "MA20 + -6%/-3.5% + 129d p75/p90",
@@ -16,12 +16,12 @@
   "linked": "SOXL·SOXS(매일 3배 리밸런싱 ETF·인버스)는 자체 MA20 대신 기초지수 필라반도체(^SOX)의 MA20 5칸 경계를 현재가 기준 3배 단기 환산(선형)으로 SOXL/SOXS 가격축에 옮겨 연동한다(SOXL = ^SOX 동일 방향, SOXS = −3배 역방향). price·prev_close·chg_pct 는 SOXL·SOXS 실제 가격, zone_now·state_pct_from_center 는 ^SOX MA20 대비 위치(SOXS 는 반대 부호)다."
  },
  "macro": {
-  "us10y": 5.056,
-  "us10y_prev": 5.064,
+  "us10y": 5.06,
+  "us10y_prev": 5.06,
   "us10y_symbol": "^TNX",
   "us10y_asof": "2026-12-30",
   "base_rate": 4.0,
-  "rate_adj": 0.7911,
+  "rate_adj": 0.7905,
   "flow_k": 5,
   "flow_window": 5,
   "stop_pct": -6.0,
@@ -316,7 +316,7 @@
     "fwd_eps": null,
     "pbr": 12.33,
     "bps": 11.08,
-    "div_yield": 0.71,
+    "div_yield": 0.73,
     "dps": 1.0,
     "market_cap_eok": 32801.0,
     "flow5_days": null,
@@ -435,7 +435,7 @@
     "per": 5.55,
     "eps": 31809.0,
     "fwd_per": 3.91,
-    "fwd_eps": 45103.0,
+    "fwd_eps": 45093.0,
     "pbr": 1.9,
     "bps": 92903.0,
     "div_yield": 3.27,
@@ -557,7 +557,7 @@
     "per": 4.6,
     "eps": 31809.0,
     "fwd_per": 3.24,
-    "fwd_eps": 45103.0,
+    "fwd_eps": 45093.0,
     "pbr": 1.57,
     "bps": 92903.0,
     "div_yield": 3.93,
@@ -831,33 +831,33 @@
    "type": "technical",
    "type_label": "20일선(MA20) 중심 · 지수·ETF·코인",
    "type_short": "MA20",
-   "asof": "20261230",
+   "asof": "20261231",
    "src": "Yahoo 일봉",
    "currency": "USD",
    "unit": "$",
-   "price": 3532.4,
-   "prev_close": 3564.2,
-   "chg_pct": -0.89,
+   "price": 3576.1,
+   "prev_close": 3533.6,
+   "chg_pct": 1.2,
    "levels": {
-    "z1_stop": 3468.33,
-    "z2_shakeout": 3560.57,
-    "z3_center": 3689.71,
-    "z4_p75": 3733.69,
-    "z5_p90": 3927.25
+    "z1_stop": 3463.52,
+    "z2_shakeout": 3555.64,
+    "z3_center": 3684.6,
+    "z4_p75": 3728.52,
+    "z5_p90": 3921.81
    },
    "bounds": [
-    3514.45,
-    3625.14,
-    3711.7,
-    3830.47
+    3509.58,
+    3620.12,
+    3706.56,
+    3825.17
    ],
    "zone_now": 2,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) $3,689.71 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 1.19%) [최근 129거래일 고가/20일선 상회율 p75 1.19%] · 과열 p90 = 중심 × (1 + 6.44%) [p90 6.44%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "중심 = 20일선(MA20) $3,684.60 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 1.19%) [최근 129거래일 고가/20일선 상회율 p75 1.19%] · 과열 p90 = 중심 × (1 + 6.44%) [p90 6.44%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 3689.71,
-    "ma20_raw": 3689.71,
+    "ma20": 3684.6,
+    "ma20_raw": 3684.6,
     "p75_gain_pct": 1.19,
     "p90_gain_pct": 6.44,
     "p75_raw_pct": 1.19,
@@ -875,21 +875,21 @@
     "flow_mult_ref": 1.0
    },
    "stats": {
-    "asof": "20261230",
-    "ma20": 3689.71,
-    "ma60": 3872.81,
-    "ma120": 4093.93,
+    "asof": "20261231",
+    "ma20": 3684.6,
+    "ma60": 3862.65,
+    "ma120": 4090.36,
     "below_ma60": true,
     "above_ma20": false,
     "mean_close_1y": null,
-    "up_p50_pct": 0.92,
+    "up_p50_pct": 0.93,
     "up_p75_pct": 1.7,
     "up_p90_pct": 2.3,
     "up_window": 129,
     "ma20_p75_pct": 1.19,
     "ma20_p90_pct": 6.44,
-    "near_p75_price": 3592.58,
-    "near_p90_price": 3613.59,
+    "near_p75_price": 3637.03,
+    "near_p90_price": 3658.3,
     "fb20_count": 26,
     "fb20_episodes": 32,
     "fb20_fake_ratio_pct": 81.25,
@@ -943,7 +943,7 @@
     "target": 3880.0,
     "breakout": 4000
    },
-   "state_pct_from_center": -4.26
+   "state_pct_from_center": -2.94
   },
   "USDKRW": {
    "key": "USDKRW",
@@ -953,37 +953,37 @@
    "type": "technical",
    "type_label": "20일선(MA20) 중심 · 지수·ETF·코인",
    "type_short": "MA20",
-   "asof": "20261230",
+   "asof": "20261231",
    "src": "Yahoo 일봉",
    "currency": "KRW",
    "unit": "원",
-   "price": 1335.14,
-   "prev_close": 1337.14,
-   "chg_pct": -0.15,
+   "price": 1326.89,
+   "prev_close": 1330.55,
+   "chg_pct": -0.28,
    "levels": {
-    "z1_stop": 1249.67,
-    "z2_shakeout": 1282.91,
-    "z3_center": 1329.44,
-    "z4_p75": 1336.09,
-    "z5_p90": 1362.81
+    "z1_stop": 1249.43,
+    "z2_shakeout": 1282.66,
+    "z3_center": 1329.18,
+    "z4_p75": 1335.83,
+    "z5_p90": 1362.55
    },
    "bounds": [
-    1266.29,
-    1306.18,
-    1332.76,
-    1349.45
+    1266.05,
+    1305.92,
+    1332.51,
+    1349.19
    ],
-   "zone_now": 4,
+   "zone_now": 3,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) 1,329원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 0.5%) [최근 129거래일 고가/20일선 상회율 p75 0.49% → 클램프 0.5%] · 과열 p90 = 중심 × (1 + 2.5%) [p90 1.06% → 클램프 2.5%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "중심 = 20일선(MA20) 1,329원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 0.5%) [최근 129거래일 고가/20일선 상회율 p75 0.48% → 클램프 0.5%] · 과열 p90 = 중심 × (1 + 2.5%) [p90 0.99% → 클램프 2.5%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 1329.44,
-    "ma20_raw": 1329.44,
+    "ma20": 1329.18,
+    "ma20_raw": 1329.18,
     "p75_gain_pct": 0.5,
     "p90_gain_pct": 2.5,
-    "p75_raw_pct": 0.49,
-    "p90_raw_pct": 1.06,
+    "p75_raw_pct": 0.48,
+    "p90_raw_pct": 0.99,
     "p75_clamp_pct": [
      0.5,
      15.0
@@ -997,12 +997,12 @@
     "flow_mult_ref": 1.0
    },
    "stats": {
-    "asof": "20261230",
-    "ma20": 1329.44,
-    "ma60": 1334.37,
-    "ma120": 1366.24,
-    "below_ma60": false,
-    "above_ma20": true,
+    "asof": "20261231",
+    "ma20": 1329.18,
+    "ma60": 1334.08,
+    "ma120": 1364.86,
+    "below_ma60": true,
+    "above_ma20": false,
     "mean_close_1y": null,
     "up_p50_pct": 0.16,
     "up_p75_pct": 0.62,
@@ -1010,17 +1010,17 @@
     "up_window": 129,
     "ma20_p75_pct": 0.5,
     "ma20_p90_pct": 2.5,
-    "near_p75_price": 1343.46,
-    "near_p90_price": 1351.31,
+    "near_p75_price": 1335.16,
+    "near_p90_price": 1342.96,
     "fb20_count": 21,
-    "fb20_episodes": 30,
-    "fb20_fake_ratio_pct": 70.0,
+    "fb20_episodes": 31,
+    "fb20_fake_ratio_pct": 67.74,
     "fb20_avg_pct": -0.58,
     "fb20_max_pct": -2.64,
     "fb20_same_day": 17,
-    "fb60_count": 18,
+    "fb60_count": 17,
     "fb60_episodes": 22,
-    "fb60_avg_pct": -0.66,
+    "fb60_avg_pct": -0.67,
     "shakeout_pct_used": -3.5,
     "shakeout_default": false,
     "fb20_recent": [
@@ -1036,7 +1036,7 @@
      },
      {
       "date": "20261230",
-      "depth": -0.12,
+      "depth": -0.2,
       "recover_days": 0
      }
     ]
@@ -1065,7 +1065,7 @@
     "target": 1365.0,
     "breakout": 1380
    },
-   "state_pct_from_center": 0.43
+   "state_pct_from_center": -0.17
   },
   "HYG": {
    "key": "HYG",
@@ -1079,9 +1079,9 @@
    "src": "Yahoo 일봉",
    "currency": "USD",
    "unit": "$",
-   "price": 76.1,
+   "price": 76.08,
    "prev_close": 76.28,
-   "chg_pct": -0.24,
+   "chg_pct": -0.26,
    "levels": {
     "z1_stop": 71.62,
     "z2_shakeout": 73.52,
@@ -1097,14 +1097,14 @@
    ],
    "zone_now": 3,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) $76.19 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 0.5%) [최근 129거래일 고가/20일선 상회율 p75 0.11% → 클램프 0.5%] · 과열 p90 = 중심 × (1 + 2.5%) [p90 0.35% → 클램프 2.5%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "중심 = 20일선(MA20) $76.19 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 0.5%) [최근 129거래일 고가/20일선 상회율 p75 0.12% → 클램프 0.5%] · 과열 p90 = 중심 × (1 + 2.5%) [p90 0.35% → 클램프 2.5%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
    "center_parts": {
     "basis": "MA20",
     "ma20": 76.19,
     "ma20_raw": 76.19,
     "p75_gain_pct": 0.5,
     "p90_gain_pct": 2.5,
-    "p75_raw_pct": 0.11,
+    "p75_raw_pct": 0.12,
     "p90_raw_pct": 0.35,
     "p75_clamp_pct": [
      0.5,
@@ -1132,8 +1132,8 @@
     "up_window": 129,
     "ma20_p75_pct": 0.5,
     "ma20_p90_pct": 2.5,
-    "near_p75_price": 76.28,
-    "near_p90_price": 76.34,
+    "near_p75_price": 76.26,
+    "near_p90_price": 76.32,
     "fb20_count": 27,
     "fb20_episodes": 36,
     "fb20_fake_ratio_pct": 75.0,
@@ -1187,7 +1187,7 @@
     "target": 77.8,
     "breakout": 78.5
    },
-   "state_pct_from_center": -0.12
+   "state_pct_from_center": -0.14
   },
   "SOXS": {
    "key": "SOXS",
@@ -1201,31 +1201,31 @@
    "src": "Yahoo 일봉 · ^SOX 역연동",
    "currency": "USD",
    "unit": "$",
-   "price": 39.99,
+   "price": 39.85,
    "prev_close": 38.06,
-   "chg_pct": 5.07,
+   "chg_pct": 4.7,
    "levels": {
-    "z1_stop": 31.0,
-    "z2_shakeout": 36.33,
-    "z3_center": 39.95,
-    "z4_p75": 44.15,
-    "z5_p90": 47.15
+    "z1_stop": 30.89,
+    "z2_shakeout": 36.2,
+    "z3_center": 39.81,
+    "z4_p75": 43.99,
+    "z5_p90": 46.98
    },
    "bounds": [
-    33.67,
-    38.14,
-    42.05,
-    45.65
+    33.55,
+    38.01,
+    41.9,
+    45.49
    ],
    "zone_now": 3,
    "center_basis": "MA20",
-   "center_note": "🎯 ^SOX 역연동: 기초지수 필라반도체(^SOX) 9,491.35 · 20일선(MA20) 9,494.64 · MA20 대비 −0.03% → SOXS 반대 방향 +0.03% · SOXS 가격축 −3배 환산 중심 $39.95 · 역방향 5칸: ^SOX 과열 p90 +7.45% 10,202.44→$31.00(Z1 · SOXS 가격상 손절 구간이지만 ^SOX 과열 = 헤지 검토 적기) / ^SOX 목표 p75 +3.01% 9,780.89→$36.33 / 중심 9,494.64→$39.95 / ^SOX 털기 −3.5% 9,162.33→$44.15 / ^SOX 손절 −6% 8,924.96→$47.15(Z5 · 과열 = ^SOX 바닥 → 추격 금지) · 실전 기준: 손절 −10~11%(≒ ^SOX MA20 +3.5% = $35.75 부근) · 비중 1/3 · 최대 3~5거래일 컷",
+   "center_note": "🎯 ^SOX 역연동: 기초지수 필라반도체(^SOX) 9,491.35 · 20일선(MA20) 9,494.64 · MA20 대비 −0.03% → SOXS 반대 방향 +0.03% · SOXS 가격축 −3배 환산 중심 $39.81 · 역방향 5칸: ^SOX 과열 p90 +7.45% 10,202.44→$30.89(Z1 · SOXS 가격상 손절 구간이지만 ^SOX 과열 = 헤지 검토 적기) / ^SOX 목표 p75 +3.01% 9,780.89→$36.20 / 중심 9,494.64→$39.81 / ^SOX 털기 −3.5% 9,162.33→$43.99 / ^SOX 손절 −6% 8,924.96→$46.98(Z5 · 과열 = ^SOX 바닥 → 추격 금지) · 실전 기준: 손절 −10~11%(≒ ^SOX MA20 +3.5% = $35.62 부근) · 비중 1/3 · 최대 3~5거래일 컷",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 39.95,
-    "ma20_raw": 39.95,
-    "p75_gain_pct": 10.51,
-    "p90_gain_pct": 18.02,
+    "ma20": 39.81,
+    "ma20_raw": 39.81,
+    "p75_gain_pct": 10.5,
+    "p90_gain_pct": 18.01,
     "p75_raw_pct": 3.01,
     "p90_raw_pct": 7.45,
     "p75_clamp_pct": [
@@ -1247,9 +1247,9 @@
    "stats": {
     "asof": "20261230",
     "stats_basis": "SOX(역방향)",
-    "ma20": 39.95,
-    "ma60": 30.28,
-    "ma120": 19.51,
+    "ma20": 39.81,
+    "ma60": 30.17,
+    "ma120": 19.44,
     "below_ma60": false,
     "above_ma20": true,
     "mean_close_1y": null,
@@ -1259,8 +1259,8 @@
     "up_window": 129,
     "ma20_p75_pct": 3.01,
     "ma20_p90_pct": 7.45,
-    "near_p75_price": 36.24,
-    "near_p90_price": 34.03,
+    "near_p75_price": 36.11,
+    "near_p90_price": 33.91,
     "fb20_count": 18,
     "fb20_episodes": 25,
     "fb20_fake_ratio_pct": 72.0,
@@ -1325,7 +1325,7 @@
     "state_rule": "state_pct_from_center = −(^SOX MA20 대비 이격률) = +0.03%",
     "formula": "SOXS_level_i = anchor × (1 − 3 × (^SOX_level_i ÷ ^SOX_anchor − 1)) → 레벨 순서 역배열(z1=^SOX z5 … z5=^SOX z1)",
     "anchor": {
-     "soxs_price": 39.99,
+     "soxs_price": 39.85,
      "sox_price": 9491.35,
      "asof": "20261230"
     },
@@ -1346,10 +1346,10 @@
     },
     "own_pct_from_anchor": {
      "z1_stop": -22.48,
-     "z2_shakeout": -9.15,
+     "z2_shakeout": -9.16,
      "z3_center": -0.1,
-     "z4_p75": 10.4,
-     "z5_p90": 17.9
+     "z4_p75": 10.39,
+     "z5_p90": 17.89
     },
     "pos_pct_check": {
      "sox": 49.9,
@@ -1370,30 +1370,30 @@
    "src": "Yahoo 일봉 · ^SOX 연동",
    "currency": "USD",
    "unit": "$",
-   "price": 35.37,
+   "price": 35.42,
    "prev_close": 37.2,
-   "chg_pct": -4.91,
+   "chg_pct": -4.78,
    "levels": {
-    "z1_stop": 29.04,
-    "z2_shakeout": 31.69,
-    "z3_center": 35.41,
-    "z4_p75": 38.61,
-    "z5_p90": 43.32
+    "z1_stop": 29.08,
+    "z2_shakeout": 31.74,
+    "z3_center": 35.46,
+    "z4_p75": 38.66,
+    "z5_p90": 43.38
    },
    "bounds": [
-    30.37,
-    33.55,
-    37.01,
-    40.97
+    30.41,
+    33.6,
+    37.06,
+    41.02
    ],
    "zone_now": 3,
    "center_basis": "MA20",
-   "center_note": "🎯 ^SOX 연동: 기초지수 필라반도체(^SOX) 9,491.35 · 20일선(MA20) 9,494.64 · MA20 대비 −0.03% → SOXL 가격축 3배 단기 환산 중심 $35.41 (현재가 대비 +0.11%) · ^SOX 5칸 경계 ×3: 손절 −6% 8,924.96→$29.04 / 털기 −3.5% 9,162.33→$31.69 / 중심 9,494.64→$35.41 / 목표 p75 +3.01% 9,780.89→$38.61 / 과열 p90 +7.45% 10,202.44→$43.32 · 실전 기준: 손절 −10~11%(≒ ^SOX −3.5% = $31.69 부근, 현재가 대비 −10.40%) · 비중 일반주의 1/3 · 최대 3~5거래일(1주) 컷 · 3배 ETF 변동성 끌림 때문에 SOXL 자체 MA20 대신 ^SOX MA20 기준으로 판정",
+   "center_note": "🎯 ^SOX 연동: 기초지수 필라반도체(^SOX) 9,491.35 · 20일선(MA20) 9,494.64 · MA20 대비 −0.03% → SOXL 가격축 3배 단기 환산 중심 $35.46 (현재가 대비 +0.11%) · ^SOX 5칸 경계 ×3: 손절 −6% 8,924.96→$29.08 / 털기 −3.5% 9,162.33→$31.74 / 중심 9,494.64→$35.46 / 목표 p75 +3.01% 9,780.89→$38.66 / 과열 p90 +7.45% 10,202.44→$43.38 · 실전 기준: 손절 −10~11%(≒ ^SOX −3.5% = $31.74 부근, 현재가 대비 −10.39%) · 비중 일반주의 1/3 · 최대 3~5거래일(1주) 컷 · 3배 ETF 변동성 끌림 때문에 SOXL 자체 MA20 대신 ^SOX MA20 기준으로 판정",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 35.41,
-    "ma20_raw": 35.41,
-    "p75_gain_pct": 9.04,
+    "ma20": 35.46,
+    "ma20_raw": 35.46,
+    "p75_gain_pct": 9.02,
     "p90_gain_pct": 22.34,
     "p75_raw_pct": 3.01,
     "p90_raw_pct": 7.45,
@@ -1416,9 +1416,9 @@
    "stats": {
     "asof": "20261230",
     "stats_basis": "SOX",
-    "ma20": 35.41,
-    "ma60": 43.96,
-    "ma120": 53.48,
+    "ma20": 35.46,
+    "ma60": 44.02,
+    "ma120": 53.56,
     "below_ma60": true,
     "above_ma20": false,
     "mean_close_1y": null,
@@ -1428,8 +1428,8 @@
     "up_window": 129,
     "ma20_p75_pct": 3.01,
     "ma20_p90_pct": 7.45,
-    "near_p75_price": 38.69,
-    "near_p90_price": 40.64,
+    "near_p75_price": 38.75,
+    "near_p90_price": 40.7,
     "fb20_count": 18,
     "fb20_episodes": 25,
     "fb20_fake_ratio_pct": 72.0,
@@ -1494,7 +1494,7 @@
     "state_rule": "state_pct_from_center = ^SOX MA20 대비 이격률 (9,491.35 ÷ 9,494.64 − 1 = −0.03%)",
     "formula": "SOXL_level_i = anchor × (1 + 3 × (^SOX_level_i ÷ ^SOX_anchor − 1))",
     "anchor": {
-     "soxl_price": 35.37,
+     "soxl_price": 35.42,
      "sox_price": 9491.35,
      "asof": "20261230"
     },
@@ -1515,10 +1515,10 @@
     },
     "own_pct_from_anchor": {
      "z1_stop": -17.9,
-     "z2_shakeout": -10.4,
+     "z2_shakeout": -10.39,
      "z3_center": 0.11,
-     "z4_p75": 9.16,
-     "z5_p90": 22.48
+     "z4_p75": 9.15,
+     "z5_p90": 22.47
     },
     "pos_pct_check": {
      "sox": 49.9,
@@ -1538,9 +1538,9 @@
    "src": "Yahoo 일봉",
    "currency": "USD",
    "unit": "$",
-   "price": 33.93,
+   "price": 33.92,
    "prev_close": 32.05,
-   "chg_pct": 5.87,
+   "chg_pct": 5.83,
    "levels": {
     "z1_stop": 29.72,
     "z2_shakeout": 30.51,
@@ -1591,8 +1591,8 @@
     "up_window": 129,
     "ma20_p75_pct": 12.28,
     "ma20_p90_pct": 19.72,
-    "near_p75_price": 35.99,
-    "near_p90_price": 37.53,
+    "near_p75_price": 35.98,
+    "near_p90_price": 37.52,
     "fb20_count": 20,
     "fb20_episodes": 26,
     "fb20_fake_ratio_pct": 76.92,
@@ -1642,11 +1642,11 @@
     "div_asof": null
    },
    "existing": {
-    "stop": 28.0,
-    "target": 34.0,
+    "stop": 29.72,
+    "target": 35.5,
     "breakout": 35
    },
-   "state_pct_from_center": 7.31
+   "state_pct_from_center": 7.27
   },
   "ANT": {
    "key": "ANT",
@@ -1982,7 +1982,7 @@
     "fwd_eps": null,
     "pbr": 1.5,
     "bps": 29.11,
-    "div_yield": 3.81,
+    "div_yield": 3.85,
     "dps": 1.68,
     "market_cap_eok": 451.0,
     "flow5_days": null,
@@ -3076,8 +3076,8 @@
    "valuation": {
     "per": 24.25,
     "eps": 12495.0,
-    "fwd_per": 20.93,
-    "fwd_eps": 14476.0,
+    "fwd_per": 20.91,
+    "fwd_eps": 14490.0,
     "pbr": 17.08,
     "bps": 17736.0,
     "div_yield": 1.37,
@@ -3107,36 +3107,36 @@
    "type": "technical",
    "type_label": "20일선(MA20) 중심 · 지수·ETF·코인",
    "type_short": "MA20",
-   "asof": "20261230",
+   "asof": "20261231",
    "src": "Upbit 일봉",
    "currency": "KRW",
    "unit": "원",
-   "price": 65153000.0,
-   "prev_close": 64853000.0,
-   "chg_pct": 0.46,
+   "price": 68428000.0,
+   "prev_close": 67248000.0,
+   "chg_pct": 1.75,
    "levels": {
-    "z1_stop": 59994000.0,
-    "z2_shakeout": 61589000.0,
-    "z3_center": 63823000.0,
-    "z4_p75": 66442000.0,
-    "z5_p90": 69041000.0
+    "z1_stop": 60314000.0,
+    "z2_shakeout": 61918000.0,
+    "z3_center": 64164000.0,
+    "z4_p75": 66812000.0,
+    "z5_p90": 69410000.0
    },
    "bounds": [
-    60792000.0,
-    62706000.0,
-    65133000.0,
-    67742000.0
+    61116000.0,
+    63041000.0,
+    65488000.0,
+    68111000.0
    ],
-   "zone_now": 4,
+   "zone_now": 5,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) 63,823,000원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 4.1%) [최근 129거래일 고가/20일선 상회율 p75 4.1%] · 과열 p90 = 중심 × (1 + 8.18%) [p90 8.18%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "중심 = 20일선(MA20) 64,164,000원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 4.13%) [최근 129거래일 고가/20일선 상회율 p75 4.13%] · 과열 p90 = 중심 × (1 + 8.18%) [p90 8.18%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 63823000.0,
-    "ma20_raw": 63823350.0,
-    "p75_gain_pct": 4.1,
+    "ma20": 64164000.0,
+    "ma20_raw": 64163700.0,
+    "p75_gain_pct": 4.13,
     "p90_gain_pct": 8.18,
-    "p75_raw_pct": 4.1,
+    "p75_raw_pct": 4.13,
     "p90_raw_pct": 8.18,
     "p75_clamp_pct": [
      0.5,
@@ -3151,21 +3151,21 @@
     "flow_mult_ref": 1.0
    },
    "stats": {
-    "asof": "20261230",
-    "ma20": 63823000.0,
-    "ma60": 78441000.0,
-    "ma120": 94417000.0,
+    "asof": "20261231",
+    "ma20": 64164000.0,
+    "ma60": 77869000.0,
+    "ma120": 94118000.0,
     "below_ma60": true,
     "above_ma20": true,
     "mean_close_1y": null,
     "up_p50_pct": 0.87,
     "up_p75_pct": 1.91,
-    "up_p90_pct": 3.26,
+    "up_p90_pct": 3.45,
     "up_window": 129,
-    "ma20_p75_pct": 4.1,
+    "ma20_p75_pct": 4.13,
     "ma20_p90_pct": 8.18,
-    "near_p75_price": 66395000.0,
-    "near_p90_price": 67275000.0,
+    "near_p75_price": 69733000.0,
+    "near_p90_price": 70790000.0,
     "fb20_count": 10,
     "fb20_episodes": 14,
     "fb20_fake_ratio_pct": 71.43,
@@ -3219,7 +3219,7 @@
     "target": 70000000.0,
     "breakout": 74000000
    },
-   "state_pct_from_center": 2.08
+   "state_pct_from_center": 6.65
   },
   "UPBIT_AVAX": {
    "key": "UPBIT_AVAX",
@@ -3229,36 +3229,36 @@
    "type": "technical",
    "type_label": "20일선(MA20) 중심 · 지수·ETF·코인",
    "type_short": "MA20",
-   "asof": "20261230",
+   "asof": "20261231",
    "src": "Upbit 일봉",
    "currency": "KRW",
    "unit": "원",
-   "price": 7400.0,
-   "prev_close": 7420.0,
-   "chg_pct": -0.27,
+   "price": 7710.0,
+   "prev_close": 7570.0,
+   "chg_pct": 1.78,
    "levels": {
-    "z1_stop": 7340.0,
-    "z2_shakeout": 7540.0,
-    "z3_center": 7810.0,
-    "z4_p75": 8260.0,
-    "z5_p90": 9020.0
+    "z1_stop": 7350.0,
+    "z2_shakeout": 7550.0,
+    "z3_center": 7820.0,
+    "z4_p75": 8220.0,
+    "z5_p90": 9030.0
    },
    "bounds": [
-    7440.0,
-    7680.0,
-    8040.0,
-    8640.0
+    7450.0,
+    7690.0,
+    8020.0,
+    8630.0
    ],
-   "zone_now": 1,
+   "zone_now": 3,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) 7,810원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 5.8%) [최근 129거래일 고가/20일선 상회율 p75 5.8%] · 과열 p90 = 중심 × (1 + 15.45%) [p90 15.45%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "중심 = 20일선(MA20) 7,820원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 5.08%) [최근 129거래일 고가/20일선 상회율 p75 5.08%] · 과열 p90 = 중심 × (1 + 15.45%) [p90 15.45%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 7810.0,
-    "ma20_raw": 7808.25,
-    "p75_gain_pct": 5.8,
+    "ma20": 7820.0,
+    "ma20_raw": 7816.75,
+    "p75_gain_pct": 5.08,
     "p90_gain_pct": 15.45,
-    "p75_raw_pct": 5.8,
+    "p75_raw_pct": 5.08,
     "p90_raw_pct": 15.45,
     "p75_clamp_pct": [
      0.5,
@@ -3273,21 +3273,21 @@
     "flow_mult_ref": 1.0
    },
    "stats": {
-    "asof": "20261230",
-    "ma20": 7810.0,
-    "ma60": 9010.0,
+    "asof": "20261231",
+    "ma20": 7820.0,
+    "ma60": 8940.0,
     "ma120": 10900.0,
     "below_ma60": true,
     "above_ma20": false,
     "mean_close_1y": null,
-    "up_p50_pct": 1.73,
+    "up_p50_pct": 1.77,
     "up_p75_pct": 3.67,
     "up_p90_pct": 5.39,
     "up_window": 129,
-    "ma20_p75_pct": 5.8,
+    "ma20_p75_pct": 5.08,
     "ma20_p90_pct": 15.45,
-    "near_p75_price": 7670.0,
-    "near_p90_price": 7800.0,
+    "near_p75_price": 7990.0,
+    "near_p90_price": 8120.0,
     "fb20_count": 9,
     "fb20_episodes": 16,
     "fb20_fake_ratio_pct": 56.25,
@@ -3341,7 +3341,7 @@
     "target": 8000.0,
     "breakout": 8500
    },
-   "state_pct_from_center": -5.25
+   "state_pct_from_center": -1.41
   },
   "UPBIT_XRP": {
    "key": "UPBIT_XRP",
@@ -3351,19 +3351,19 @@
    "type": "technical",
    "type_label": "20일선(MA20) 중심 · 지수·ETF·코인",
    "type_short": "MA20",
-   "asof": "20261230",
+   "asof": "20261231",
    "src": "Upbit 일봉",
    "currency": "KRW",
    "unit": "원",
-   "price": 1000.0,
-   "prev_close": 1010.0,
-   "chg_pct": -1.09,
+   "price": 1030.0,
+   "prev_close": 1020.0,
+   "chg_pct": 0.98,
    "levels": {
     "z1_stop": 985.0,
     "z2_shakeout": 1010.0,
     "z3_center": 1050.0,
     "z4_p75": 1090.0,
-    "z5_p90": 1170.0
+    "z5_p90": 1160.0
    },
    "bounds": [
     1000.0,
@@ -3371,17 +3371,17 @@
     1070.0,
     1130.0
    ],
-   "zone_now": 2,
+   "zone_now": 3,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) 1,050원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 3.74%) [최근 129거래일 고가/20일선 상회율 p75 3.74%] · 과열 p90 = 중심 × (1 + 11.28%) [p90 11.28%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "중심 = 20일선(MA20) 1,050원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 3.61%) [최근 129거래일 고가/20일선 상회율 p75 3.61%] · 과열 p90 = 중심 × (1 + 10.63%) [p90 10.63%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
    "center_parts": {
     "basis": "MA20",
     "ma20": 1050.0,
-    "ma20_raw": 1045.9,
-    "p75_gain_pct": 3.74,
-    "p90_gain_pct": 11.28,
-    "p75_raw_pct": 3.74,
-    "p90_raw_pct": 11.28,
+    "ma20_raw": 1045.6,
+    "p75_gain_pct": 3.61,
+    "p90_gain_pct": 10.63,
+    "p75_raw_pct": 3.61,
+    "p90_raw_pct": 10.63,
     "p75_clamp_pct": [
      0.5,
      15.0
@@ -3395,9 +3395,9 @@
     "flow_mult_ref": 1.0
    },
    "stats": {
-    "asof": "20261230",
+    "asof": "20261231",
     "ma20": 1050.0,
-    "ma60": 1240.0,
+    "ma60": 1230.0,
     "ma120": 1560.0,
     "below_ma60": true,
     "above_ma20": false,
@@ -3406,10 +3406,10 @@
     "up_p75_pct": 2.85,
     "up_p90_pct": 5.19,
     "up_window": 129,
-    "ma20_p75_pct": 3.74,
-    "ma20_p90_pct": 11.28,
-    "near_p75_price": 1030.0,
-    "near_p90_price": 1050.0,
+    "ma20_p75_pct": 3.61,
+    "ma20_p90_pct": 10.63,
+    "near_p75_price": 1060.0,
+    "near_p90_price": 1080.0,
     "fb20_count": 5,
     "fb20_episodes": 11,
     "fb20_fake_ratio_pct": 45.45,
@@ -3463,7 +3463,7 @@
     "target": 1125,
     "breakout": 1250
    },
-   "state_pct_from_center": -4.76
+   "state_pct_from_center": -1.9
   }
  }
 }
