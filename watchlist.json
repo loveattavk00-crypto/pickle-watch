@@ -177,17 +177,6 @@
     "wave_note": "미국 유틸리티 방어주"
   },
   {
-    "key": "CHEIL",
-    "name": "제일기획 (030000)",
-    "source": "yahoo",
-    "symbol": "030000.KS",
-    "unit": "원",
-    "target": 18260.0,
-    "stop": 17000.0,
-    "wave_mode": "reversion",
-    "wave_note": "국내 배당/광고 · 12/29 배당락 완료"
-  },
-  {
     "key": "MACQUARIE",
     "name": "맥쿼리인프라 (088980)",
     "source": "yahoo",
