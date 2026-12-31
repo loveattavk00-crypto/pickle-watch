@@ -9,11 +9,13 @@ android {
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "com.dicle.widget"
+        // v1.6: 기존 DicleWidget(com.dicle.widget · v1.3/v1.4/v1.5)을 덮어쓰지 않고
+        // 나란히 동시 설치되는 별도 앱 '날씨시계피클'. namespace(Kotlin 패키지)는 그대로 com.dicle.widget.
+        applicationId = "com.dicle.widget.dash"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5.0"
+        versionCode = 7
+        versionName = "1.6.0"
     }
 
     buildTypes {

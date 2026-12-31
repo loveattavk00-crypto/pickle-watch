@@ -8,7 +8,19 @@
 | 위젯 | 크기 | 구성 |
 |---|---|---|
 | **Dicle 4×2 컴팩트** | 4×2 | 상단 1줄 3대 신호등(VIX · VKOSPI · BTC DVOL) + 우상단 실시간 `TextClock`(HH:mm) · [↻] + 위험/경계/목표 근접 우선 핵심 4종목 2×2 |
-| **Dicle 4×4 대시보드** | 4×4 | 왼쪽 = 날씨 블록 + 초대형 `TextClock`(시간/분 2줄 스택) + 날짜 · 오른쪽 = 코스피·나스닥·S&P500·VIX(+VKOSPI)·삼성전자·앤트로픽 6줄 스파크라인 · 하단 = 뉴스 헤드라인 4줄(탭하면 원문) |
+| **Dicle 4×4 대시보드** | 4×4 | 왼쪽 = 날씨 블록 + 초대형 `TextClock`(v1.6부턴 가로 한 줄 `HH:mm`) + 날짜 · 오른쪽 = 코스피·나스닥·S&P500·VIX(+VKOSPI)·삼성전자·앤트로픽 6줄 스파크라인 · 하단 = 뉴스 헤드라인 4줄(탭하면 원문) |
+
+## v1.6 — 별도 앱 `날씨시계피클` (기존 DicleWidget 과 동시 설치)
+
+기존 `DicleWidget`(v1.3/v1.4/v1.5, `applicationId com.dicle.widget`)을 **덮어쓰지 않고 나란히 동시에 설치**되는 변형입니다.
+
+- **새 applicationId `com.dicle.widget.dash`** · 앱 이름 **`날씨시계피클`** · `versionCode 7` · `versionName "1.6.0"`. Kotlin 패키지(`namespace com.dicle.widget`)와 서명 키스토어는 그대로 — 설치하면 런처·위젯 목록에 `날씨시계피클`(4×4 · 4×2) 이 따로 보인다. 갤럭시 폴드의 위젯 스택(겹치기)에 v1.3 위젯과 함께 넣어 스와이프로 오갈 수 있다.
+- **배터리 최적화 제외(Doze 화이트리스트)**: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` 권한 추가. 첫 실행 때 아직 미허용이면 **딱 1회** `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` 시스템 허용 팝업을 띄운다(`dicle_dashboard` SharedPreferences `battery_ask_shown` 으로 중복 방지). 팝업을 못 여는 기기는 배터리 최적화 설정 목록으로 안전 폴백.
+  - 전체화면 우상단 미니 필에 **⚠(미허용 · 주황 강조) / 🔋(허용 · 흐리게)** 버튼 추가 — 누르면 재요청(이미 허용이면 설정 목록).
+  - `SettingsActivity` 에 **"배터리 최적화 제외: 허용됨 / 미허용"** 상태 표시 + `배터리 최적화 제외 허용하기 (시스템 팝업)` 버튼.
+- **뉴스 잡뉴스 필터(`NewsFilter`)**: `[인사]`·`인사]`·부고·동정·기부·나눔·사회공헌·봉사·캠페인·모집·선발·채용·취임·임명·승진·전보·화환·장학·후원·위촉·표창·훈포장·명예 같은 단순 인사·기부·행사 뉴스를 제외하고 주식·경제·실적·공시·정책·기술 핵심 뉴스만 위젯에 남긴다. 전부 걸러져 0건이면 원본을 그대로 유지(폐백).
+- **4×4 위젯 시계 한 줄**: `TextClock` 포맷을 `HH\nmm`(2줄 "14" / "25" 로 깨짐) → **`HH:mm` 한 줄**(`singleLine`, `maxLines=1`, `letterSpacing=-0.02`)로 바꿨다. 글자 크기는 `DashboardLayout.clockFontDpFor()` 가 왼쪽 패널 안쪽 가로 폭 안에 `HH:mm` 5글자가 꼭 차는 크기를 계산한다(폭 280dp 부근 ≈ 44dp).
+- 이전 v1.5 의 전체화면 몰입형 WebView 대시보드 · `FLAG_KEEP_SCREEN_ON` · 위젯 2종(4×4 · 4×2)은 그대로 유지.
 
 ## 앱 아이콘 = 전체화면 대시보드 (v1.5)
 

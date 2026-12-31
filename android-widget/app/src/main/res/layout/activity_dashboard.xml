@@ -113,6 +113,13 @@
             android:contentDescription="@string/dashboard_keep_screen"
             android:text="@string/dashboard_symbol_keep_on" />
 
+        <!-- v1.6 배터리 최적화 제외: 미허용 ⚠ 강조 / 허용 🔋 조용히 (탭 → 시스템 허용 팝업·설정) -->
+        <TextView
+            android:id="@+id/pillBattery"
+            style="@style/DashboardPillButton"
+            android:contentDescription="@string/dashboard_battery"
+            android:text="@string/dashboard_symbol_battery_warn" />
+
         <TextView
             android:id="@+id/pillSettings"
             style="@style/DashboardPillButton"

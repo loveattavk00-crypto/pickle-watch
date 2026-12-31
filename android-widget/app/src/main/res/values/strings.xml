@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DicleWidget</string>
+    <!-- v1.6: 기존 DicleWidget 과 나란히 동시 설치되는 별도 앱(applicationId com.dicle.widget.dash) -->
+    <string name="app_name">날씨시계피클</string>
     <string name="widget_title">Dicle 상황판</string>
     <string name="widget_title_desc">Dicle 상황판 웹 상황판 열기</string>
-    <string name="widget_compact_label">Dicle 4×2 컴팩트</string>
-    <string name="widget_full_label">Dicle 4×4 대시보드</string>
-    <string name="widget_compact_desc">3대 신호등과 핵심 4종목 위젯</string>
-    <string name="widget_full_desc">시계·날씨·지수 스파크라인·뉴스 대시보드 위젯</string>
+    <string name="widget_compact_label">날씨시계피클 4×2 컴팩트</string>
+    <string name="widget_full_label">날씨시계피클 4×4 대시보드</string>
+    <string name="widget_compact_desc">날씨시계피클 · 3대 신호등과 핵심 4종목 위젯</string>
+    <string name="widget_full_desc">날씨시계피클 · 시계·날씨·지수 스파크라인·뉴스 대시보드 위젯</string>
     <string name="widget_weather_desc">천안 날씨</string>
     <string name="widget_market_desc">코스피·나스닥·S&amp;P500·VIX·삼성전자·앤트로픽 스파크라인</string>
     <string name="widget_news_title">📰 주요 뉴스 · 탭하면 원문</string>
@@ -15,7 +16,7 @@
     <string name="widget_refresh_desc">지금 새로고침</string>
     <string name="widget_updated_placeholder">불러오는 중…</string>
 
-    <string name="main_subtitle">Dicle 상황판 안드로이드 네이티브 위젯</string>
+    <string name="main_subtitle">날씨시계피클 — Dicle 상황판 안드로이드 네이티브 위젯</string>
     <string name="main_preview_title">실시간 미리보기</string>
     <string name="preview_desc">위젯 투명도 실시간 미리보기</string>
     <string name="main_settings_title">터치 · 투명도 설정</string>
@@ -41,13 +42,13 @@
     <string name="main_guide">• 홈 화면을 길게 눌러 [위젯]에서도 두 위젯을 찾을 수 있습니다.\n• 4×4 대시보드: 왼쪽 날씨 + 대형 실시간 시계(TextClock) · 오른쪽 코스피·나스닥·S&amp;P500·VIX·삼성전자·앤트로픽 스파크라인 · 하단 뉴스 헤드라인(누르면 원문 열기).\n• 위젯은 15분마다 자동으로 시세를 갱신하고, 우상단 [↻]를 누르면 즉시 갱신합니다.\n• 제목(Dicle 상황판)을 누르면 웹 상황판이 열립니다. 차트·시계 터치는 기본 ‘없음’이라 실수로 눌러도 앱이 열리지 않습니다.\n• 4×2 컴팩트는 3대 신호등 + 핵심 4종목 위젯입니다.\n• 배경·카드 투명도는 0~100%까지 조절되며 글자·차트는 항상 선명하게 유지됩니다.\n• 공개 시세·공개 날씨·공개 뉴스 헤드라인만 사용하며 계좌·위치 같은 개인정보는 수집하거나 저장하지 않습니다.\n• 앱 아이콘을 누르면 Dicle 상황판이 전체화면 몰입형 대시보드(상태바 숨김)로 열리고, 우상단 [⚙] 로 이 설정 화면을 엽니다.</string>
     <string name="toast_refresh_started">새로고침 시작…</string>
     <string name="toast_refresh_running">갱신 중…</string>
-    <string name="toast_pin_unavailable">홈 화면을 길게 눌러 [위젯]에서 DicleWidget을 선택하세요.</string>
+    <string name="toast_pin_unavailable">홈 화면을 길게 눌러 [위젯]에서 날씨시계피클을 선택하세요.</string>
     <string name="toast_pin_requested">위젯 배치 창을 열었습니다.</string>
     <string name="toast_pin_failed">위젯 배치 창을 열지 못했습니다. 홈 화면 위젯 목록에서 추가하세요.</string>
     <string name="status_loading">불러오는 중…</string>
 
     <!-- v1.5 전체화면 대시보드 -->
-    <string name="settings_title">DicleWidget 위젯 설정</string>
+    <string name="settings_title">날씨시계피클 위젯 설정</string>
     <string name="dashboard_symbol_refresh">↻</string>
     <string name="dashboard_symbol_theme">🌓</string>
     <string name="dashboard_symbol_keep_on">🔆</string>
@@ -64,4 +65,15 @@
     <string name="dashboard_no_browser">열 수 있는 브라우저가 없습니다.</string>
     <string name="dashboard_keep_screen_on_toast">화면 항상 켜짐</string>
     <string name="dashboard_keep_screen_off_toast">화면 자동 꺼짐 (시스템 설정 따름)</string>
+
+    <!-- v1.6 배터리 최적화 제외 (Doze 화이트리스트) -->
+    <string name="dashboard_symbol_battery_warn">⚠</string>
+    <string name="dashboard_symbol_battery_ok">🔋</string>
+    <string name="dashboard_battery">배터리 최적화 제외 상태</string>
+    <string name="dashboard_battery_action">탭하면 시스템 허용 창·설정을 엽니다</string>
+    <string name="main_battery_title">배터리 최적화 제외 (도즈 방지)</string>
+    <string name="main_btn_battery_request">배터리 최적화 제외 허용하기 (시스템 팝업)</string>
+    <string name="main_btn_battery_settings">배터리 최적화 설정 열기</string>
+    <string name="main_battery_hint">미허용이면 태블릿을 덮었거나 절전(도즈) 상태일 때 위젯 15분 갱신과 전체화면 대시보드 갱신이 늦어질 수 있습니다. 버튼을 누르면 시스템 허용 팝업이 뜨고, [허용]을 누르면 이 앱이 배터리 최적화 제외 목록에 들어갑니다.</string>
+    <string name="main_battery_unknown">배터리 최적화 제외: 확인 중…</string>
 </resources>

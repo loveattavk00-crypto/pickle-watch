@@ -11,12 +11,15 @@ object DashboardWeb {
     /** 대시보드가 살아 있는 GitHub Pages 호스트 — 이 호스트만 WebView 안에서 연다 */
     const val DASHBOARD_HOST = "loveattavk00-crypto.github.io"
 
-    /** 앱이 1.4 와 같은 패키지·서명으로 덮어쓰기 설치되는지 확인할 때 쓰는 값 */
-    const val APP_VERSION_NAME = "1.5.0"
+    /** 앱 버전 (WebView UA 끝에 붙는다) */
+    const val APP_VERSION_NAME = "1.6.0"
 
     /** 화면 항상 켜짐 설정을 담는 SharedPreferences 이름 · 키 */
     const val PREFS = "dicle_dashboard"
     const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+
+    /** v1.6 배터리 최적화 제외 — 첫 실행 자동 팝업을 이미 띄웠는지 (중복 팝업 방지) */
+    const val KEY_BATTERY_ASKED = "battery_ask_shown"
 
     /** 같은 대시보드 호스트(하위 경로 포함)면 true → WebView 안에서 이동, 아니면 외부 브라우저 */
 

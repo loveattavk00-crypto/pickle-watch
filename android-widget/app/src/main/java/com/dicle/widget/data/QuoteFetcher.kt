@@ -443,24 +443,29 @@ object QuoteFetcher {
     const val NEWS_URL = "https://www.yna.co.kr/rss/economy.xml"
     const val NEWS_FALLBACK_URL = "https://www.yna.co.kr/rss/news.xml"
 
-    /** 연합뉴스 경제 최신기사 헤드라인 (실패·부족 시 전체 최신기사로 폴백) */
+    /**
+     * 연합뉴스 경제 최신기사 헤드라인 (실패·부족 시 전체 최신기사로 폴백).
+     * v1.6: [인사]·부고·동정·기부·채용 같은 잡뉴스를 제외하고 주식·경제·실적·공시·정책·기술 핵심 뉴스만 남긴다.
+     * 필터 후 후보가 모자라지 않도록 원문은 limit 의 4배까지 받아 걸러낸 뒤 앞 limit 건을 쓴다.
+     */
     fun fetchNews(limit: Int = 8): List<NewsItem> {
-        val out = ArrayList<NewsItem>()
+        val rawLimit = (limit * 4).coerceIn(limit, 40)
+        val raw = ArrayList<NewsItem>()
         try {
-            out.addAll(parseRss(get(NEWS_URL, 9000), limit))
+            raw.addAll(parseRss(get(NEWS_URL, 9000), rawLimit))
         } catch (_: Exception) {
         }
-        if (out.size < 3) {
+        if (raw.size < 3) {
             try {
-                val extra = parseRss(get(NEWS_FALLBACK_URL, 9000), limit)
+                val extra = parseRss(get(NEWS_FALLBACK_URL, 9000), rawLimit)
                 for (n in extra) {
-                    if (out.size >= limit) break
-                    if (out.none { it.title == n.title }) out.add(n)
+                    if (raw.size >= rawLimit) break
+                    if (raw.none { it.title == n.title }) raw.add(n)
                 }
             } catch (_: Exception) {
             }
         }
-        return out
+        return NewsFilter.filter(raw, limit)
     }
 
     /** RSS 2.0 XML → 제목·링크·게시시각 목록 (CDATA·엔티티 해석) */

@@ -96,20 +96,24 @@
                     android:contentDescription="@string/widget_weather_desc"
                     android:scaleType="fitXY" />
 
-                <!-- 네이티브 TextClock: 시스템이 매분 갱신 → Doze·배터리 최적화와 무관하게 항상 작동 -->
+                <!-- 네이티브 TextClock: 시스템이 매분 갱신 → Doze·배터리 최적화와 무관하게 항상 작동
+                     v1.6: 'HH\nmm' 2줄이 '14' / '25' 로 깨지던 것을 가로 'HH:mm' 한 줄로 고정 -->
                 <TextClock
                     android:id="@+id/widget_clock"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="0.62"
+                    android:ellipsize="none"
                     android:fontFamily="sans-serif-condensed"
-                    android:format12Hour="HH&#10;mm"
-                    android:format24Hour="HH&#10;mm"
+                    android:format12Hour="HH:mm"
+                    android:format24Hour="HH:mm"
                     android:gravity="center"
                     android:includeFontPadding="false"
-                    android:lineSpacingMultiplier="0.9"
+                    android:letterSpacing="-0.02"
+                    android:maxLines="1"
+                    android:singleLine="true"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="52dp"
+                    android:textSize="46dp"
                     android:textStyle="bold"
                     tools:ignore="SpUsage" />
 

@@ -252,6 +252,51 @@
                 android:text="@string/main_keep_screen_hint"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
+
+            <!-- v1.6 배터리 최적화 제외: 상태 표시 + 시스템 허용 팝업 버튼 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/main_battery_title"
+                android:textColor="#eaf1ff"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/batteryStatusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="false"
+                android:text="@string/main_battery_unknown"
+                android:textColor="#ffb020"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnBatteryOpt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_button"
+                android:gravity="center"
+                android:minHeight="46dp"
+                android:stateListAnimator="@null"
+                android:text="@string/main_btn_battery_request"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/main_battery_hint"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout

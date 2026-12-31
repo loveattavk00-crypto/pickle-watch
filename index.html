@@ -83,6 +83,10 @@ button { font-family: inherit; }
 .refresh-btn:active { background: #223d6f; }
 .refresh-btn.busy { opacity: .6; }
 .top-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+/* 넓은 화면(태블릿 가로·PC) 전용 큰 시계 — 모바일에서는 .brand-time 이 그대로 보이고 이 블록은 숨긴다 */
+.top-clock { display: none; }
+.tc-time { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tc-date { white-space: nowrap; }
 .theme-btn {
   width: 28px; height: 25px; padding: 0; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
@@ -452,19 +456,47 @@ button { font-family: inherit; }
 
 .chip { display: inline-block; padding: 1px 6px; border-radius: 6px; background: #1c3358; color: #9cc7ff; font-size: 10px; font-weight: 800; white-space: nowrap; }
 
-/* ---------- 넓은 화면(태블릿 가로·PC): 같은 1화면을 넓게 ---------- */
-@media (min-width: 760px) and (min-height: 560px) {
-  body { align-items: center; }
-  #app { max-width: 880px; height: min(100dvh, 900px); padding: 12px 16px; gap: 8px; }
-  .brand-name { font-size: 17px; }
-  .brand-time { font-size: 13px; }
+/* ---------- 넓은 화면(태블릿 가로·PC): 같은 1화면을 넓게 ----------
+   v1.6: 가로 폭만으로 판정한다(width >= 768px). 이전에는 min-height: 560px 도 함께 걸어
+   태블릿 브라우저의 주소창·툴바 때문에 보이는 높이가 560px 아래로 내려가면 넓은 레이아웃이
+   통째로 꺼지고 모바일 430px 열로 쪼그라들었다(사용자 태블릿 가로 캡처 문제). */
+@media (min-width: 768px) {
+  body { align-items: stretch; }
+  #app {
+    max-width: 1440px; width: 100%; margin: 0 auto;
+    height: 100vh; height: 100dvh; padding: 10px 18px calc(8px + env(safe-area-inset-bottom)); gap: 8px;
+  }
+  /* 헤더: 왼쪽 브랜드 · 가운데 큰 1초 시계(HH:MM:SS 한 줄) · 오른쪽 버튼 */
+  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 46px; gap: 10px; }
+  .brand { gap: 8px; }
+  .brand-dot { width: 9px; height: 9px; }
+  .brand-name { font-size: 19px; }
+  .brand-time { display: none; }
+  .top-clock { display: flex; align-items: baseline; justify-content: center; gap: 10px; white-space: nowrap; min-width: 0; }
+  .tc-time { font-size: 34px; font-weight: 900; line-height: 1; letter-spacing: -.01em; color: #f4f8ff; text-shadow: 0 0 16px rgba(56, 189, 248, .30); }
+  .tc-date { font-size: 13px; font-weight: 800; color: #93a9cf; font-variant-numeric: tabular-nums; }
+  .top-actions { justify-self: end; gap: 6px; }
+  .refresh-btn { height: 30px; padding: 0 14px; font-size: 13px; border-radius: 9px; }
+  .theme-btn { width: 34px; height: 30px; font-size: 15px; border-radius: 9px; }
+  .tabbar { height: 30px; }
+  .tab-btn { height: 30px; font-size: 13px; border-radius: 9px; }
   .sec-title { font-size: 13px; }
-  .signals { padding: 8px 10px 9px; }
-  .sig { padding: 6px 10px; }
-  .sig-name { font-size: 12px; }
-  .sig-state { font-size: 11px; }
-  .sig-val { font-size: 22px; }
-  .sig-sub { font-size: 10px; }
+  .signals { padding: 8px 12px 10px; }
+  .sig-head { height: 16px; margin-bottom: 5px; }
+  .sig-legend { font-size: 10.5px; }
+  .sig-row { gap: 8px; }
+  .sig { padding: 7px 12px 8px; border-radius: 10px; gap: 2px; }
+  .sig-top { height: 16px; }
+  .sig-name { font-size: 13px; }
+  .sig-state { font-size: 11.5px; }
+  .sig-val-row { height: 30px; gap: 6px; }
+  .sig-val { font-size: 27px; }
+  .sig-chg { font-size: 12px; }
+  .sig-bar { height: 13px; margin-top: 2px; }
+  .sig-track { top: 3px; height: 7px; }
+  .sig-mark { height: 13px; }
+  .sig-tick { height: 9px; }
+  .sig-sub { font-size: 11px; }
   .report { padding: 8px 12px 9px; }
   .rp-title { font-size: 15px; }
   .rp-sum { font-size: 12px; }
@@ -492,9 +524,11 @@ button { font-family: inherit; }
   .hg-zc .zp { font-size: 12.5px; }
   .hero-meta { font-size: 12px; }
 }
-@media (min-width: 1100px) and (min-height: 560px) {
-  #app { max-width: 1200px; }
-  .gauge-grid { grid-auto-rows: minmax(112px, auto); }
+@media (min-width: 1120px) {
+  #app { max-width: 1440px; }
+  .tc-time { font-size: 38px; }
+  .tc-date { font-size: 14px; }
+  .gauge-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(112px, auto); }
   .v3-r1 { height: 27px; gap: 7px; }
   .v3-r1 .g-name { font-size: 21px; }
   .v3-r1 .g-st { font-size: 13.5px; padding: 2px 10px 3px; }
@@ -511,6 +545,45 @@ button { font-family: inherit; }
   .rp-sum { display: none; }
   .g5.lg { --g5-pad: 17px; --g5-h: 20px; --g5-triw: 17px; --g5-trih: 14px; }
   .hg-zc .zp { font-size: 10px; }
+}
+/* v1.6 태블릿 가로 + 낮은 높이(브라우저 툴바 포함 ~500px): 헤더·신호등·체력 카드를 살짝 조여
+   '전 종목 5칸 게이지'가 한 화면에 더 많이 보이게 한다(널게 퍼지는 가로 배치는 그대로). */
+@media (min-width: 768px) and (max-height: 640px) {
+  #app { padding-top: 6px; gap: 6px; }
+  .topbar { height: 38px; }
+  .tc-time { font-size: 28px; }
+  .tc-date { font-size: 12px; }
+  .refresh-btn { height: 26px; font-size: 12px; padding: 0 12px; }
+  .theme-btn { width: 30px; height: 26px; }
+  .tabbar, .tab-btn { height: 26px; }
+  .tab-btn { font-size: 12px; }
+  .signals { padding: 5px 10px 6px; }
+  .sig-head { height: 14px; margin-bottom: 4px; }
+  .sig { padding: 4px 10px 5px; gap: 1px; }
+  .sig-top { height: 14px; }
+  .sig-val-row { height: 24px; }
+  .sig-val { font-size: 22px; }
+  .sig-chg { font-size: 11px; }
+  .sig-bar { height: 11px; margin-top: 1px; }
+  .sig-mark { height: 11px; }
+  .sig-sub { font-size: 10px; }
+  .report { padding: 4px 10px 5px; }
+  .hero { padding: 4px 10px 5px; }
+  .hero-head { min-height: 20px; }
+  .hero-name { font-size: 15px; }
+  .hero-btn { height: 24px; font-size: 11px; }
+  .gauge-grid { grid-auto-rows: minmax(86px, auto); gap: 5px; }
+  .gcell { padding: 4px 10px 6px; }
+  .v3-r1 { height: 21px; }
+  .v3-r1 .g-name { font-size: 17px; }
+  .v3-r1 .g-chg { font-size: 14px; }
+  .v3-r2 { height: 26px; }
+  .v3-r2 .g-price { font-size: 21px; }
+  .g5 { --g5-pad: 13px; --g5-h: 13px; --g5-triw: 12px; --g5-trih: 10px; }
+  .g5.lg { --g5-pad: 15px; --g5-h: 17px; --g5-triw: 15px; --g5-trih: 12px; }
+  .hg-zc .zl { font-size: 9px; }
+  .hg-zc .zp { font-size: 10px; }
+  .hero-meta { font-size: 10.5px; }
 }
 
 /* ====================== 라이트 테마 (data-theme="light") ======================
@@ -541,6 +614,8 @@ html[data-theme="light"] body {
 /* 헤더 */
 html[data-theme="light"] .brand-name { color: #0f172a; }
 html[data-theme="light"] .brand-time { color: #475569; }
+html[data-theme="light"] .tc-time { color: #0f172a; text-shadow: none; }
+html[data-theme="light"] .tc-date { color: #475569; }
 html[data-theme="light"] .refresh-btn,
 html[data-theme="light"] .theme-btn { background: #dce3ec; border-color: #94a3b8; color: #0f172a; }
 html[data-theme="light"] .refresh-btn:active,
@@ -711,10 +786,15 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
 .mm-foot { flex: 0 0 auto; padding: 0 2px; font-size: 9px; font-weight: 700; color: #64789c; }
 .tv-heat { flex: 1 1 auto; min-height: 360px; height: 68vh; border-radius: 10px; overflow: hidden; border: 1px solid #1d2c4b; background: #0d1830; }
 
-@media (min-width: 760px) and (min-height: 560px) {
-  .tabbar { height: 28px; }
-  .tab-btn { height: 28px; font-size: 12px; }
-  .mm-title { font-size: 14px; }
+@media (min-width: 768px) {
+  .tabbar { height: 30px; }
+  .tab-btn { height: 30px; font-size: 13px; }
+  .mm-title { font-size: 15px; }
+  .mm-title .mut { font-size: 11.5px; }
+  .mm-updated { font-size: 11px; }
+  .mm-idx { padding: 6px 10px; font-size: 12.5px; }
+  .mm-legend { font-size: 10.5px; }
+  .mm-foot { font-size: 10px; }
   .mm-sec-name { font-size: 13px; }
   .mm-sec-chg { font-size: 12.5px; }
   .mm-tiles { grid-auto-rows: 50px; }
@@ -725,6 +805,11 @@ html[data-theme="light"] .gd-avg-row button.save { background: #1d4ed8; border-c
   .mm-tile.sz4 .n { font-size: 15px; }
   .mm-tile.sz4 .c { font-size: 19px; }
   .mm-tile .p, .mm-tile.sz2 .p, .mm-tile.sz4 .p { font-size: 10px; }
+}
+@media (min-width: 1120px) {
+  .mm-body { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mm-tiles { grid-auto-rows: 54px; }
+  .tv-heat { min-height: 420px; }
 }
 html[data-theme="light"] .tab-btn { background: #dce3ec; border-color: #94a3b8; color: #334155; }
 html[data-theme="light"] .tab-btn.on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
@@ -744,6 +829,11 @@ html[data-theme="light"] .tv-heat { border-color: #94a3b8; }
       <span class="brand-dot"></span>
       <span class="brand-name">Dicle 상황판</span>
       <span id="clockText" class="brand-time">--:--:--</span>
+    </div>
+    <!-- v1.6 넓은 화면(>=768px) 전용 큰 1초 시계: HH:MM:SS 한 줄 + 날짜·요일. 좁은 화면에서는 숨김 -->
+    <div class="top-clock" aria-hidden="true">
+      <span id="clockBig" class="tc-time">--:--:--</span>
+      <span id="clockDate" class="tc-date">--</span>
     </div>
     <div class="top-actions">
       <button id="btnRefresh" class="refresh-btn" type="button">↻ 새로고침</button>
@@ -1158,10 +1248,17 @@ html[data-theme="light"] .tv-heat { border-color: #94a3b8; }
   }
 
   /* ====================== 시계 ====================== */
+  var DOW_KR = ['일', '월', '화', '수', '목', '금', '토'];
   function tickClock() {
     var p = kstParts(Date.now());
+    var hms = pad2(p.h) + ':' + pad2(p.mi) + ':' + pad2(p.s);
     var el = $('clockText');
-    if (el) el.textContent = p.mo + '/' + p.d + ' ' + pad2(p.h) + ':' + pad2(p.mi) + ':' + pad2(p.s);
+    if (el) el.textContent = p.mo + '/' + p.d + ' ' + hms;
+    /* v1.6 넓은 화면 큰 시계: HH:MM:SS 한 줄(줄바꿈 금지) + 작은 날짜·요일 */
+    var big = $('clockBig');
+    if (big) big.textContent = hms;
+    var dt = $('clockDate');
+    if (dt) dt.textContent = p.mo + '/' + p.d + ' (' + DOW_KR[p.dow] + ')';
   }
 
   /* ====================== 화면 항상 켜짐 (조용히 시도) ====================== */

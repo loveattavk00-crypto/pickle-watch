@@ -451,6 +451,21 @@ object DashboardLayout {
     const val NEWS_ROWS = 4
     const val CLOCK_PANEL_PAD_DP = 2f
 
+    /** v1.6 가로 한 줄 "HH:mm" 폭: Roboto Condensed Bold 실측 2.19em + letterSpacing -0.02em → 여유분 포함 2.25em */
+    const val CLOCK_EM = 2.25f
+    const val CLOCK_FILL = 0.97f
+
+    /**
+     * v1.6 한 줄 시계 "HH:mm" 글자 크기(dp).
+     * 예전 2줄(HH\nmm) 크기 공식(leftW*0.80)은 가로 폭을 넘어 한 줄로 두면 '14:25'가 잘렸다.
+     * 이제 시계 칸의 안쪽 가로 폭 안에 5글자가 꽉 차는 크기를 계산한다.
+     */
+    fun clockFontDpFor(leftW: Float, clockBoxH: Float): Float {
+        val innerW = (leftW - 2f * CLOCK_PANEL_PAD_DP).coerceAtLeast(20f)
+        val byWidth = innerW * CLOCK_FILL / CLOCK_EM
+        return min(clockBoxH * 0.62f, byWidth).coerceIn(16f, 120f)
+    }
+
     data class Metrics(
         val wDp: Float,
         val hDp: Float,
@@ -482,7 +497,7 @@ object DashboardLayout {
         val clockH = topH * CLOCK_FRAC
         val dateH = topH * DATE_FRAC
         val clockBoxH = (clockH - 2f * CLOCK_PANEL_PAD_DP).coerceAtLeast(20f)
-        val clockFontDp = min(clockBoxH * 0.45f, leftW * 0.80f).coerceIn(16f, 120f)
+        val clockFontDp = clockFontDpFor(leftW, clockBoxH)
         val newsRowH = ((newsH - 4f - 12f) / NEWS_ROWS).coerceAtLeast(8f)
         val newsFontDp = (newsRowH * 0.66f).coerceIn(8f, 20f)
         val newsTitleFontDp = (newsFontDp * 0.82f).coerceIn(7f, 15f)

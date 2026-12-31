@@ -51,6 +51,7 @@ class MainActivity : Activity() {
     private lateinit var btnRefresh: TextView
     private lateinit var btnTheme: TextView
     private lateinit var btnKeepScreen: TextView
+    private lateinit var btnBattery: TextView
     private lateinit var btnSettings: TextView
 
     private val handler = Handler(Looper.getMainLooper())
@@ -73,6 +74,7 @@ class MainActivity : Activity() {
         btnRefresh = findViewById(R.id.pillRefresh)
         btnTheme = findViewById(R.id.pillTheme)
         btnKeepScreen = findViewById(R.id.pillKeepScreen)
+        btnBattery = findViewById(R.id.pillBattery)
         btnSettings = findViewById(R.id.pillSettings)
 
         findViewById<Button>(R.id.btnDashboardRetry).setOnClickListener { loadDashboard() }
@@ -83,8 +85,13 @@ class MainActivity : Activity() {
 
         setupWebView()
         setupPill()
+        updateBatteryButton()
 
-        if (savedInstanceState != null) {
+        if (savedInstanceState == null) {
+            // 첫 실행: 아직 배터리 최적화 미허용이면 딱 1회 시스템 허용 팝업 (v1.6)
+            maybeAskBatteryOptOnce()
+            loadDashboard()
+        } else {
             // 프로세스 재생성 시 WebView 상태 복원 (회전은 configChanges 로 재생성 없이 처리)
             mainFrameFailed = savedInstanceState.getBoolean(KEY_MAIN_FRAME_FAILED, false)
             val restored = webView.restoreState(savedInstanceState)
@@ -94,8 +101,6 @@ class MainActivity : Activity() {
             } else {
                 loadDashboard()
             }
-        } else {
-            loadDashboard()
         }
     }
 
@@ -209,7 +214,13 @@ class MainActivity : Activity() {
         btnRefresh.setOnTouchListener(wake)
         btnTheme.setOnTouchListener(wake)
         btnKeepScreen.setOnTouchListener(wake)
+        btnBattery.setOnTouchListener(wake)
         btnSettings.setOnTouchListener(wake)
+
+        btnBattery.setOnClickListener {
+            // 허용되어 있으면 설정 목록 열기, 아니면 시스템 허용 팝업 요청(실패 시 설정 목록 폴백)
+            BatteryOpt.requestIgnore(this)
+        }
 
         btnRefresh.setOnClickListener { refreshDashboard() }
 
@@ -242,6 +253,28 @@ class MainActivity : Activity() {
         actionPill.alpha = 1f
         handler.removeCallbacks(dimRunnable)
         handler.postDelayed(dimRunnable, PILL_IDLE_MS)
+    }
+
+    /* ====================== 배터리 최적화 제외 (v1.6) ====================== */
+
+    /** 첫 실행 시 아직 미허용이면 딱 1회 시스템 허용 팝업을 띄운다 (pref 로 중복 방지) */
+    private fun maybeAskBatteryOptOnce() {
+        val ignoring = BatteryOpt.isIgnoring(this)
+        if (!BatteryOpt.shouldAskOnFirstLaunch(ignoring, DashboardPrefs.wasBatteryAskShown(this))) return
+        DashboardPrefs.setBatteryAskShown(this, true)
+        // 대시보드가 먼저 뜬 뒤 시스템 팝업이 그 위에 오도록 살짝 늦춘다
+        window.decorView.postDelayed({
+            if (!isFinishing && !isDestroyed) BatteryOpt.requestIgnore(this)
+        }, 900L)
+    }
+
+    /** 우상단 미니 필의 배터리 버튼: 미허용 ⚠ 강조 · 허용 🔋 조용히 */
+    private fun updateBatteryButton() {
+        val ok = BatteryOpt.isIgnoring(this)
+        btnBattery.text = BatteryOpt.pillText(ok)
+        btnBattery.alpha = BatteryOpt.pillAlpha(ok)
+        btnBattery.setTextColor(if (ok) Color.parseColor("#eaf1ff") else Color.parseColor("#ffb020"))
+        btnBattery.contentDescription = BatteryOpt.statusText(ok) + " · " + getString(R.string.dashboard_battery_action)
     }
 
     /** 강제 새로고침: 페이지의 refreshAll()(no-store 재수집)을 부르고, 실패 시 전체 reload */
@@ -305,6 +338,8 @@ class MainActivity : Activity() {
             applyKeepScreenFlag()
             updateKeepScreenButton()
         }
+        // 시스템 허용 창에서 돌아왔을 수 있으니 배터리 최적화 상태를 다시 읽는다
+        updateBatteryButton()
         wakePill()
     }
 

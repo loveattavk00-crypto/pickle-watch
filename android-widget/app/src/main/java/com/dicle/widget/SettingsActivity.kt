@@ -4,6 +4,7 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -44,6 +45,8 @@ class SettingsActivity : Activity() {
     private lateinit var seekCardTransparency: SeekBar
     private lateinit var bgTransparencyValue: TextView
     private lateinit var cardTransparencyValue: TextView
+    private lateinit var batteryStatusText: TextView
+    private lateinit var btnBatteryOpt: Button
 
     private var settingsState = WidgetSettings.State()
     private var updatingUi = false
@@ -107,6 +110,14 @@ class SettingsActivity : Activity() {
         checkKeepScreen.setOnCheckedChangeListener { _, checked ->
             DashboardPrefs.setKeepScreenOn(this, checked)
         }
+
+        // v1.6 배터리 최적화 제외: 상태 표시 + 클릭 시 시스템 허용 팝업(실패 시 설정 목록) 호출
+        batteryStatusText = findViewById(R.id.batteryStatusText)
+        btnBatteryOpt = findViewById(R.id.btnBatteryOpt)
+        btnBatteryOpt.setOnClickListener {
+            BatteryOpt.requestIgnore(this)
+        }
+        updateBatteryUi()
 
         previewImage.post { renderPreview() }
         RefreshScheduler.schedulePeriodic(this)
@@ -246,6 +257,20 @@ class SettingsActivity : Activity() {
         super.onResume()
         handler.post(ticker)
         previewImage.post { renderPreview() }
+        // 시스템 허용 창에서 돌아왔을 수 있으므로 배터리 최적화 상태를 다시 읽는다
+        updateBatteryUi()
+    }
+
+    /** v1.6 배터리 최적화 제외 상태/버튼 갱신 (허용됨 초록 · 미허용 주황 강조) */
+    private fun updateBatteryUi() {
+        val ok = BatteryOpt.isIgnoring(this)
+        batteryStatusText.text = BatteryOpt.statusText(ok)
+        batteryStatusText.setTextColor(if (ok) Color.parseColor("#5ee592") else Color.parseColor("#ffb020"))
+        btnBatteryOpt.text = BatteryOpt.buttonText(
+            ok,
+            getString(R.string.main_btn_battery_request),
+            getString(R.string.main_btn_battery_settings)
+        )
     }
 
     override fun onPause() {
