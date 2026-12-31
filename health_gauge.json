@@ -1,7 +1,7 @@
 {
  "version": "1.0",
  "title": "Dicle 5칸 체력 게이지",
- "updated_at": "2026-12-31T15:54:55+09:00",
+ "updated_at": "2026-12-31T16:06:19+09:00",
  "disclosure": "공개 시세·밸류 지표만 수록합니다. 보유수량·평단가·계좌 정보는 포함하지 않습니다. 내 평단(▼)은 브라우저 localStorage에만 저장됩니다.",
  "method": {
   "summary": "MA20 + -6%/-3.5% + 129d p75/p90",
@@ -957,29 +957,29 @@
    "src": "Yahoo 일봉",
    "currency": "KRW",
    "unit": "원",
-   "price": 1326.89,
+   "price": 1328.18,
    "prev_close": 1330.55,
-   "chg_pct": -0.28,
+   "chg_pct": -0.18,
    "levels": {
-    "z1_stop": 1249.43,
-    "z2_shakeout": 1282.66,
-    "z3_center": 1329.18,
-    "z4_p75": 1335.83,
-    "z5_p90": 1362.55
+    "z1_stop": 1249.49,
+    "z2_shakeout": 1282.73,
+    "z3_center": 1329.25,
+    "z4_p75": 1335.9,
+    "z5_p90": 1362.62
    },
    "bounds": [
-    1266.05,
-    1305.92,
-    1332.51,
-    1349.19
+    1266.11,
+    1305.99,
+    1332.58,
+    1349.26
    ],
    "zone_now": 3,
    "center_basis": "MA20",
    "center_note": "중심 = 20일선(MA20) 1,329원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 0.5%) [최근 129거래일 고가/20일선 상회율 p75 0.48% → 클램프 0.5%] · 과열 p90 = 중심 × (1 + 2.5%) [p90 0.99% → 클램프 2.5%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 1329.18,
-    "ma20_raw": 1329.18,
+    "ma20": 1329.25,
+    "ma20_raw": 1329.25,
     "p75_gain_pct": 0.5,
     "p90_gain_pct": 2.5,
     "p75_raw_pct": 0.48,
@@ -998,9 +998,9 @@
    },
    "stats": {
     "asof": "20261231",
-    "ma20": 1329.18,
-    "ma60": 1334.08,
-    "ma120": 1364.86,
+    "ma20": 1329.25,
+    "ma60": 1334.1,
+    "ma120": 1364.87,
     "below_ma60": true,
     "above_ma20": false,
     "mean_close_1y": null,
@@ -1010,8 +1010,8 @@
     "up_window": 129,
     "ma20_p75_pct": 0.5,
     "ma20_p90_pct": 2.5,
-    "near_p75_price": 1335.16,
-    "near_p90_price": 1342.96,
+    "near_p75_price": 1336.46,
+    "near_p90_price": 1344.27,
     "fb20_count": 21,
     "fb20_episodes": 31,
     "fb20_fake_ratio_pct": 67.74,
@@ -1065,7 +1065,7 @@
     "target": 1365.0,
     "breakout": 1380
    },
-   "state_pct_from_center": -0.17
+   "state_pct_from_center": -0.08
   },
   "HYG": {
    "key": "HYG",
@@ -3111,29 +3111,29 @@
    "src": "Upbit 일봉",
    "currency": "KRW",
    "unit": "원",
-   "price": 68428000.0,
+   "price": 68300000.0,
    "prev_close": 67248000.0,
-   "chg_pct": 1.75,
+   "chg_pct": 1.56,
    "levels": {
-    "z1_stop": 60314000.0,
-    "z2_shakeout": 61918000.0,
-    "z3_center": 64164000.0,
-    "z4_p75": 66812000.0,
-    "z5_p90": 69410000.0
+    "z1_stop": 60308000.0,
+    "z2_shakeout": 61912000.0,
+    "z3_center": 64157000.0,
+    "z4_p75": 66805000.0,
+    "z5_p90": 69402000.0
    },
    "bounds": [
-    61116000.0,
-    63041000.0,
-    65488000.0,
-    68111000.0
+    61110000.0,
+    63035000.0,
+    65481000.0,
+    68104000.0
    ],
    "zone_now": 5,
    "center_basis": "MA20",
-   "center_note": "중심 = 20일선(MA20) 64,164,000원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 4.13%) [최근 129거래일 고가/20일선 상회율 p75 4.13%] · 과열 p90 = 중심 × (1 + 8.18%) [p90 8.18%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
+   "center_note": "중심 = 20일선(MA20) 64,157,000원 (최근 20거래일 종가 평균) · 목표 p75 = 중심 × (1 + 4.13%) [최근 129거래일 고가/20일선 상회율 p75 4.13%] · 과열 p90 = 중심 × (1 + 8.18%) [p90 8.18%] · 손절 −6% · 털기 −3.5% · 수급보정은 중심 계산에서 제외(참고용 valuation.flow_mult)",
    "center_parts": {
     "basis": "MA20",
-    "ma20": 64164000.0,
-    "ma20_raw": 64163700.0,
+    "ma20": 64157000.0,
+    "ma20_raw": 64157300.0,
     "p75_gain_pct": 4.13,
     "p90_gain_pct": 8.18,
     "p75_raw_pct": 4.13,
@@ -3152,9 +3152,9 @@
    },
    "stats": {
     "asof": "20261231",
-    "ma20": 64164000.0,
-    "ma60": 77869000.0,
-    "ma120": 94118000.0,
+    "ma20": 64157000.0,
+    "ma60": 77867000.0,
+    "ma120": 94117000.0,
     "below_ma60": true,
     "above_ma20": true,
     "mean_close_1y": null,
@@ -3164,8 +3164,8 @@
     "up_window": 129,
     "ma20_p75_pct": 4.13,
     "ma20_p90_pct": 8.18,
-    "near_p75_price": 69733000.0,
-    "near_p90_price": 70790000.0,
+    "near_p75_price": 69602000.0,
+    "near_p90_price": 70657000.0,
     "fb20_count": 10,
     "fb20_episodes": 14,
     "fb20_fake_ratio_pct": 71.43,
@@ -3219,7 +3219,7 @@
     "target": 70000000.0,
     "breakout": 74000000
    },
-   "state_pct_from_center": 6.65
+   "state_pct_from_center": 6.46
   },
   "UPBIT_AVAX": {
    "key": "UPBIT_AVAX",
@@ -3233,9 +3233,9 @@
    "src": "Upbit 일봉",
    "currency": "KRW",
    "unit": "원",
-   "price": 7710.0,
+   "price": 7690.0,
    "prev_close": 7570.0,
-   "chg_pct": 1.78,
+   "chg_pct": 1.59,
    "levels": {
     "z1_stop": 7350.0,
     "z2_shakeout": 7550.0,
@@ -3255,7 +3255,7 @@
    "center_parts": {
     "basis": "MA20",
     "ma20": 7820.0,
-    "ma20_raw": 7816.75,
+    "ma20_raw": 7816.0,
     "p75_gain_pct": 5.08,
     "p90_gain_pct": 15.45,
     "p75_raw_pct": 5.08,
@@ -3286,8 +3286,8 @@
     "up_window": 129,
     "ma20_p75_pct": 5.08,
     "ma20_p90_pct": 15.45,
-    "near_p75_price": 7990.0,
-    "near_p90_price": 8120.0,
+    "near_p75_price": 7970.0,
+    "near_p90_price": 8100.0,
     "fb20_count": 9,
     "fb20_episodes": 16,
     "fb20_fake_ratio_pct": 56.25,
@@ -3341,7 +3341,7 @@
     "target": 8000.0,
     "breakout": 8500
    },
-   "state_pct_from_center": -1.41
+   "state_pct_from_center": -1.66
   },
   "UPBIT_XRP": {
    "key": "UPBIT_XRP",
@@ -3357,7 +3357,7 @@
    "unit": "원",
    "price": 1030.0,
    "prev_close": 1020.0,
-   "chg_pct": 0.98,
+   "chg_pct": 0.69,
    "levels": {
     "z1_stop": 985.0,
     "z2_shakeout": 1010.0,
@@ -3377,7 +3377,7 @@
    "center_parts": {
     "basis": "MA20",
     "ma20": 1050.0,
-    "ma20_raw": 1045.6,
+    "ma20_raw": 1045.45,
     "p75_gain_pct": 3.61,
     "p90_gain_pct": 10.63,
     "p75_raw_pct": 3.61,
@@ -3408,7 +3408,7 @@
     "up_window": 129,
     "ma20_p75_pct": 3.61,
     "ma20_p90_pct": 10.63,
-    "near_p75_price": 1060.0,
+    "near_p75_price": 1050.0,
     "near_p90_price": 1080.0,
     "fb20_count": 5,
     "fb20_episodes": 11,
